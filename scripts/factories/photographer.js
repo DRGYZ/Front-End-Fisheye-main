@@ -38,9 +38,9 @@ export function photographerFactory(person, mediaItems = []) {
     const portraitSrc = portraitSources(person);
     const avatar = document.createElement('img');
     avatar.className = 'folio-avatar';
-    avatar.src = portraitSrc.full;
-    avatar.srcset = portraitSrc.preview + ' 480w, ' + portraitSrc.full + ' 1000w';
-    avatar.sizes = '56px';
+    avatar.src = portraitSrc.thumbnail;
+    avatar.width = avatar.height = 56;
+    avatar.loading = 'lazy';
     avatar.alt = 'Portrait de ' + name;
     avatar.decoding = 'async';
 
@@ -69,7 +69,7 @@ export function photographerFactory(person, mediaItems = []) {
     quote.className = 'folio-tagline';
     quote.textContent = tagline;
 
-    // 3-frame interactive triptych using full/preview resolution (no low-res thumbs)
+    // Promote a side thumbnail to a larger preview only when selected.
     const triptych = document.createElement('div');
     triptych.className = 'triptych';
 
@@ -79,6 +79,7 @@ export function photographerFactory(person, mediaItems = []) {
 
     const leadImg = document.createElement('img');
     leadImg.decoding = 'async';
+    leadImg.loading = 'lazy';
     const leadLabel = document.createElement('span');
     leadLabel.className = 'triptych-lead-label';
     leadImg.lang = 'en';
@@ -124,7 +125,11 @@ export function photographerFactory(person, mediaItems = []) {
         const frame = previewFrames[idx];
         button.dataset.frame = String(idx);
         button.setAttribute('aria-label', 'Aperçu : ' + frame.title);
-        button.firstElementChild.src = mediaSources(frame).preview;
+        const { thumbnail, preview } = mediaSources(frame);
+        const img = button.firstElementChild;
+        img.sizes = 'auto, (max-width: 760px) 38vw, 212px';
+        img.srcset = thumbnail + ' 192w, ' + preview + ' 760w';
+        img.src = thumbnail;
       });
     }
 
