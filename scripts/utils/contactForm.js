@@ -10,7 +10,19 @@ const review = document.getElementById('contact-review');
 const preview = document.getElementById('contact-preview');
 const controls = Array.from(form.querySelectorAll('[required]'));
 const notes = document.getElementById('work-notes');
-const fields = notes.querySelector('div');
+const fields = document.getElementById('work-fields');
+const all = document.querySelector('#include-all input');
+
+function setIncluded(box, checked) {
+  box.checked = checked;
+  const note = box.closest('div').querySelector('textarea');
+  note.disabled = note.hidden = !checked;
+}
+
+all.addEventListener('change', () => {
+  for (const box of fields.querySelectorAll('input')) setIncluded(box, all.checked);
+  showReferences();
+});
 
 function noteField(work) {
   const row = document.createElement('div');
@@ -36,7 +48,7 @@ function noteField(work) {
   label.append(include, image, name);
   row.append(label, input);
   include.addEventListener('change', () => {
-    input.disabled = input.hidden = !include.checked;
+    setIncluded(include, include.checked);
     showReferences();
   });
   return row;
@@ -62,10 +74,20 @@ function includedWorks() {
 function showReferences() {
   const references = document.getElementById('contact-references');
   const works = includedWorks();
-  references.hidden = !selectedWorks.length;
-  references.textContent = works.length
-    ? 'Références jointes · ' + works.map(item => item.title).join(' · ')
-    : 'Demande sans référence.';
+  const total = selectedWorks.length;
+  all.parentElement.hidden = total < 2;
+  all.checked = works.length === total;
+  all.indeterminate = works.length > 0 && works.length < total;
+  document.getElementById('included-count').textContent = '· ' + works.length + ' / ' + total;
+  references.hidden = !total;
+  if (!works.length) references.textContent = 'Demande sans référence.';
+  else if (total > 2) {
+    // Keep a long board from pushing the first form field off screen.
+    const label = works.length === 1 ? ' référence jointe' : ' références jointes';
+    references.textContent = works.length + label + ' sur ' + total + '.';
+  } else {
+    references.textContent = 'Références jointes · ' + works.map(item => item.title).join(' · ');
+  }
 }
 
 export function openContactModal(name, trigger, works = []) {
@@ -91,6 +113,7 @@ function clearDraft() {
   validate();
   preview.textContent = '';
   selectedWorks = [];
+  showReferences();
   review.hidden = true;
   form.hidden = false;
 }

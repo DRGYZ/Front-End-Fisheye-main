@@ -171,7 +171,11 @@
           <details id="work-notes" hidden>
             <summary>Choisir et annoter les références</summary>
             <p>Décochez une œuvre pour l’exclure avec sa note. Votre planche reste intacte. Les notes sont facultatives.</p>
-            <div></div>
+            <label id="include-all">
+              <input type="checkbox" autocomplete="off" checked>
+              <span>Tout joindre <span id="included-count"></span></span>
+            </label>
+            <div id="work-fields"></div>
           </details>
           <div class="form-actions">
             <button class="primary-button" type="submit">Relire la demande</button>
