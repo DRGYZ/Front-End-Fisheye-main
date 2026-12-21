@@ -1254,7 +1254,7 @@ dialog::backdrop {
   color: #14171c;
   background: white;
 }
-#share-work {
+#choose-work, #share-work {
   border-radius: 999px;
   border: 1px solid #8a847c;
   background: #1b1f27;
@@ -1264,7 +1264,14 @@ dialog::backdrop {
   cursor: pointer;
 }
 #share-work:focus-visible { outline: 2px solid white; outline-offset: 3px; }
-#share-work:hover { background: #383e4d; }
+#choose-work:hover, #share-work:hover { background: #383e4d; }
+#choose-work[aria-pressed="true"] { color: #14171c; background: #ffb7ab; }
+@media (max-width: 460px) {
+  .lightbox { padding-inline: 8px; }
+  .lightbox-header { gap: 5px; }
+  #choose-work, #share-work { font-size: 12px; padding: 9px 5px; }
+  #lightbox-position { white-space: nowrap; }
+}
 .filter-pill:disabled { opacity: .55; cursor: default; }
 
 .proofs {

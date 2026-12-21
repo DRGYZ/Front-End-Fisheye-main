@@ -21,7 +21,12 @@ async function check(page, width) {
   await lead.click()
   await page.locator('#lightbox[open]').waitFor()
   assert((await page.locator('#lightbox-title').textContent()).includes(chosen))
+  await page.locator('#choose-work').click()
+  assert.equal(await page.locator('#choose-work').getAttribute('aria-pressed'), 'true')
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.locator('#choose-work').getAttribute('aria-pressed'), 'false')
   await page.keyboard.press('Escape')
+  assert.equal(await page.locator('.proof-toggle[aria-pressed=true]').count(), 1)
   await page.locator('.back-link').click()
   await page.locator('.folio-name a:focus').waitFor()
   assert.equal(await page.locator('[data-category="voyage-arch"]').getAttribute('aria-pressed'), 'true')
@@ -49,6 +54,8 @@ async function check(page, width) {
   await page.waitForFunction(() => !document.querySelector('#message').value)
   await page.locator('.media-title-btn').first().click()
   assert((await page.locator('#lightbox-title').innerText()).includes(title))
+  assert.equal(await page.locator('#choose-work').getAttribute('aria-pressed'), 'true')
+  assert(await page.locator('#lightbox').evaluate(el => el.scrollWidth <= el.clientWidth))
   // Simulate denied clipboard access without writing to the system clipboard.
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
     value: { writeText: async () => { throw new Error('denied') } },

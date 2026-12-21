@@ -43,10 +43,23 @@ share.addEventListener('click', async () => {
 let activeIndex = 0;
 let mediaItems = [];
 let opener;
+let project;
+const choose = document.getElementById('choose-work');
+
+function showSelection(selected) {
+  choose.setAttribute('aria-pressed', String(selected));
+  choose.textContent = selected ? '✓ Projet' : '+ Projet';
+}
+
+choose.addEventListener('click', () => {
+  showSelection(project.toggle(mediaItems[activeIndex]));
+});
 
 function render(direction = 0) {
   const media = mediaItems[activeIndex];
   setWork(media.id);
+  choose.setAttribute('aria-label', 'Référence pour mon projet : ' + media.title);
+  showSelection(project.isSelected(media));
   const asset = mediaFactory(media).getLightboxDOM();
   mediaContainer.replaceChildren(asset);
   const year = media.date ? media.date.slice(0, 4) : '';
@@ -78,7 +91,8 @@ function move(offset, animate) {
   render(animate ? offset : 0);
 }
 
-export function openLightbox(index, items, trigger) {
+export function openLightbox(index, items, trigger, board) {
+  project = board;
   activeIndex = index;
   mediaItems = items;
   opener = trigger;

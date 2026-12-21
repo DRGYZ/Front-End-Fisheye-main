@@ -55,4 +55,4 @@ Si Chromium est déjà installé, définissez `CHROMIUM_PATH` avec le chemin de 
 
 Depuis l’annuaire, une vignette change l’aperçu. Le grand aperçu ouvre directement l’œuvre tandis que le nom et le bouton ouvrent le portfolio. Le lien de retour « Photographes » conserve la catégorie et replace le focus sur le nom. En cas de refus du presse-papiers, le lien de l’œuvre apparaît sélectionné pour une copie manuelle.
 
-Le récapitulatif et le fichier texte contiennent un lien par œuvre choisie. Les liens ne reprennent que les identifiants du photographe et de l’œuvre. Les coordonnées restent dans le texte du projet.
+Dans la visionneuse, le bouton « + Projet » ajoute l’œuvre à la même sélection que les boutons de la grille. Une nouvelle pression la retire. Le récapitulatif et le fichier texte contiennent un lien par œuvre choisie. Les liens ne reprennent que les identifiants du photographe et de l’œuvre. Les coordonnées restent dans le texte du projet.

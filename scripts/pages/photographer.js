@@ -77,6 +77,20 @@ function renderArtistSwitcher(photographers, activeId) {
 
 const references = new Set();
 
+function toggleReference(item) {
+  if (references.has(item)) references.delete(item);
+  else references.add(item);
+  syncProofs();
+  return references.has(item);
+}
+
+function showWork(index, trigger) {
+  openLightbox(index, currentGallery, trigger, {
+    isSelected: item => references.has(item),
+    toggle: toggleReference,
+  });
+}
+
 function contactArtist(person, trigger) {
   openContactModal(person.name, trigger, [...references]);
 }
@@ -96,8 +110,7 @@ function syncProofs() {
     thumbnail.alt = '';
     remove.append(thumbnail, textElement('span', '', '×'));
     remove.addEventListener('click', () => {
-      references.delete(item);
-      syncProofs();
+      toggleReference(item);
       (strip.firstElementChild || mediaFilters.querySelector('[aria-pressed="true"]')).focus();
     });
     return remove;
@@ -242,7 +255,7 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
     card.dataset.mediaId = String(media.id);
 
     const preview = mediaFactory(media, index < 3).getCardDOM();
-    preview.addEventListener('click', () => openLightbox(currentGallery.indexOf(media), currentGallery, preview));
+    preview.addEventListener('click', () => showWork(currentGallery.indexOf(media), preview));
 
     const caption = document.createElement('div');
     caption.className = 'media-caption';
@@ -250,7 +263,7 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
     const titleBtn = document.createElement('button');
     titleBtn.type = 'button';
     titleBtn.className = 'media-title-btn';
-    titleBtn.addEventListener('click', () => openLightbox(currentGallery.indexOf(media), currentGallery, titleBtn));
+    titleBtn.addEventListener('click', () => showWork(currentGallery.indexOf(media), titleBtn));
 
     const title = textElement('span', 'media-title', media.title);
     title.lang = 'en';
@@ -267,11 +280,7 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
     choose.className = 'proof-toggle';
     choose.dataset.id = media.id;
     choose.setAttribute('aria-label', 'Référence pour mon projet : ' + media.title);
-    choose.addEventListener('click', () => {
-      if (references.has(media)) references.delete(media);
-      else references.add(media);
-      syncProofs();
-    });
+    choose.addEventListener('click', () => toggleReference(media));
     card.append(preview, caption, choose);
     cardCache.set(media, card);
     return card;
@@ -389,7 +398,7 @@ async function init() {
     const index = sorted.findIndex((item) => String(item.id) === requested);
     if (index >= 0) {
       const trigger = gallery.children[index].querySelector('.media-title-btn');
-      openLightbox(index, sorted, trigger);
+      showWork(index, trigger);
     } else if (requested !== null) {
       status.textContent = 'Cette œuvre est introuvable. Voici le portfolio complet.';
       status.hidden = false;
