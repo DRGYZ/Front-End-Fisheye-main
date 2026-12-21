@@ -136,6 +136,12 @@ async function check(page, width) {
 }
 
 async function checkCatalogueRecovery(page) {
+  const direct = origin + '/photographer.html?id=82&oeuvre=342550'
+  await page.route('**/scripts/utils/lightbox.js', route => route.abort(), { times: 1 })
+  await page.goto(direct)
+  await page.getByRole('button', { name: 'Recharger la page' }).click()
+  await page.locator('#lightbox[open]').waitFor()
+  assert.equal(page.url(), direct)
   const data = '**/data/photographers.json'
   const retry = page.getByRole('button', { name: 'Réessayer' })
   for (const target of ['/?categorie=voyage-arch', '/photographer.html?id=82&oeuvre=342550']) {

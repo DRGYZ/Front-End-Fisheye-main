@@ -39,7 +39,19 @@
     </header>
 
     <main class="shell profile" id="main" tabindex="-1">
-      <p class="page-status" id="profile-status" role="status">Chargement du portfolio…</p>
+      <p class="page-status" id="profile-status" role="status" hidden>Chargement du portfolio…</p>
+      <noscript>Activez JavaScript pour parcourir les portfolios et les œuvres.</noscript>
+      <button type="button" class="filter-pill" id="restart" hidden>Recharger la page</button>
+      <script>
+        const loading = document.querySelector('.page-status');
+        loading.hidden = false;
+        document.querySelector('script[type="module"]').addEventListener('error', () => {
+          loading.textContent = 'Impossible de charger la galerie. Vérifiez votre connexion.';
+          const retry = document.getElementById('restart');
+          retry.hidden = false;
+          retry.addEventListener('click', () => location.reload());
+        });
+      </script>
 
       <nav class="artist-switcher" id="artist-switcher" aria-label="Changer de photographe" hidden></nav>
 

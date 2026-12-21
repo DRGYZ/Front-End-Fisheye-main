@@ -44,7 +44,19 @@
         </div>
       </section>
 
-      <p id="directory-status" class="page-status" role="status">Chargement des portfolios…</p>
+      <p id="directory-status" class="page-status" role="status" hidden>Chargement des portfolios…</p>
+      <noscript>Activez JavaScript pour parcourir les portfolios et les œuvres.</noscript>
+      <button type="button" class="filter-pill" id="restart" hidden>Recharger la page</button>
+      <script>
+        const loading = document.querySelector('.page-status');
+        loading.hidden = false;
+        document.querySelector('script[type="module"]').addEventListener('error', () => {
+          loading.textContent = 'Impossible de charger la galerie. Vérifiez votre connexion.';
+          const retry = document.getElementById('restart');
+          retry.hidden = false;
+          retry.addEventListener('click', () => location.reload());
+        });
+      </script>
 
       <div id="directory-browser" hidden>
         <div class="filter-bar" id="directory-filters" role="group" aria-label="Filtrer par spécialité"></div>
