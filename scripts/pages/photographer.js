@@ -96,6 +96,7 @@ function selectBoardLink() {
 boardLink.addEventListener('focus', selectBoardLink);
 boardLink.addEventListener('click', selectBoardLink);
 
+document.getElementById('proof-print').addEventListener('click', () => window.print());
 const review = document.getElementById('proof-review');
 // Keep this viewing order stable so a removed work can be restored before closing.
 review.addEventListener('click', () => showWork(0, review, [...references]));
@@ -134,9 +135,17 @@ function syncProofs() {
     remove.dataset.id = item.id;
     remove.setAttribute('aria-label', 'Retirer ' + item.title);
     const thumbnail = document.createElement('img');
-    thumbnail.src = mediaSources(item).thumbnail;
+    // The contact sheet uses the full composition, unlike the cropped strip.
+    thumbnail.src = mediaSources(item).preview;
+    thumbnail.addEventListener('error', () => {
+      thumbnail.alt = item.title;
+      thumbnail.src = mediaSources(item).thumbnail;
+    }, { once: true });
     thumbnail.alt = '';
-    remove.append(thumbnail, textElement('span', '', '×'));
+    const title = textElement('strong', '', item.title);
+    title.lang = 'en';
+    const meta = textElement('small', '', (item.video ? 'Vidéo' : 'Photo') + ' · ' + workDetails(item));
+    remove.append(thumbnail, textElement('span', '', '×'), title, meta);
     remove.addEventListener('click', () => {
       const next = remove.nextElementSibling || remove.previousElementSibling;
       toggleReference(item);

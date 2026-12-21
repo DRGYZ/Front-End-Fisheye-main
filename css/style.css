@@ -1449,3 +1449,45 @@ dialog::backdrop {
   .contact-dialog .icon-button, .lightbox .icon-button { min-width: 44px; min-height: 44px; }
   .contact-dialog input, .contact-dialog textarea { font-size: 16px; }
 }
+
+#proof-strip :is(strong, small) { display: none; }
+
+@media print {
+  /* Keep the same order as the selection, independent of gallery filters. */
+  body:has(.proofs:not([hidden])) { background: white; color: black; overflow: visible; }
+  body:has(.proofs:not([hidden])) > :not(main),
+  .profile:has(.proofs:not([hidden])) > :not(#photographer-info, #portfolio),
+  #portfolio:has(.proofs:not([hidden])) > :not(.proofs),
+  .profile:has(.proofs:not([hidden])) #photographer-info :not(.profile-copy, .profile-title),
+  .proofs > :not(div), .proofs p, #proof-strip span { display: none !important; }
+  .profile:has(.proofs:not([hidden])),
+  .profile:has(.proofs:not([hidden])) :is(#photographer-info, #portfolio, .proofs) {
+    display: block;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: white;
+  }
+  .profile:has(.proofs:not([hidden])) .profile-title { font: 500 24pt/1.1 var(--font-display); margin: 0; }
+  .proofs h2 { font: 500 10pt/1.4 var(--font-mono); border-bottom: 1pt solid; padding-bottom: 3mm; }
+  .proofs h2::before { content: "FishEye · Planche-contact / "; color: var(--accent-hover); }
+  #proof-strip {
+    margin-top: 5mm;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5mm 4mm;
+    counter-reset: work;
+  }
+  #proof-strip button { break-inside: avoid; text-align: center; counter-increment: work; }
+  #proof-strip img { width: 100%; height: 38mm; object-fit: contain; border-radius: 0; }
+  #proof-strip strong { display: block; font: 600 10pt/1.25 var(--font-sans); margin-top: 2mm; }
+  #proof-strip strong::before { content: counter(work, decimal-leading-zero) " / "; color: var(--accent-hover); }
+  #proof-strip small { display: block; font: 400 8pt/1.5 var(--font-mono); }
+  #proof-strip:has(> :nth-child(-n+6):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #proof-strip:has(> :nth-child(-n+6):last-child) img { height: 53mm; }
+  #proof-strip:has(> :nth-child(-n+4):last-child) img { height: 83mm; }
+  #proof-strip:has(> :nth-child(-n+2):last-child) { grid-template-columns: 1fr; }
+  #proof-strip:has(> :only-child) img { height: 175mm; }
+}
