@@ -97,6 +97,7 @@ function renderProfile(person, items) {
   contact.type = 'button';
   contact.setAttribute('aria-haspopup', 'dialog');
   contact.addEventListener('click', () => contactArtist(person, contact));
+  document.getElementById('proof-artist').textContent = person.name;
   const prepare = document.getElementById('proof-contact');
   prepare.addEventListener('click', () => contactArtist(person, prepare));
 

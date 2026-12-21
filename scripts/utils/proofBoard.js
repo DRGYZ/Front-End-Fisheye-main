@@ -106,7 +106,7 @@ function syncProofs() {
   const strip = document.getElementById('proof-strip');
   // The set keeps insertion order. Retain the other thumbnails on removal.
   document.getElementById('proof-notice').hidden = true;
-  review.removeAttribute('aria-describedby');
+  review.setAttribute('aria-describedby', 'proof-count proof-artist');
   const toAdd = new Set(Array.from(references, item => String(item.id)));
   for (const button of strip.querySelectorAll('button')) {
     if (!toAdd.delete(button.dataset.id)) button.remove();
@@ -158,13 +158,14 @@ export function restoreBoard(value, items, focusReview) {
     const notice = document.getElementById('proof-notice');
     notice.textContent = 'Sélection partielle. Les doublons et les œuvres absentes de ce portfolio ont été écartés.';
     notice.hidden = false;
-    review.setAttribute('aria-describedby', notice.id);
+    review.setAttribute('aria-describedby', 'proof-count proof-artist ' + notice.id);
   }
   if (focusReview) {
-    review.focus();
-    // Keep the count and recovery notice above the fold when the whole
-    // board fits. On short screens the focused action takes priority.
-    if (panel.offsetHeight <= window.innerHeight - 160) panel.scrollIntoView({ block: 'nearest' });
+    review.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (review.getBoundingClientRect().bottom > window.innerHeight) {
+      review.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
   }
   return true;
 }

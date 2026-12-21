@@ -263,6 +263,11 @@ async function check(page, width) {
   await page.goto(board + '&references=99999999')
   await page.locator('#proof-review:focus').waitFor()
   assert(await page.locator('#proof-notice').isVisible())
+  assert.equal(await page.locator('#proof-artist').textContent(), await page.locator('.profile-title').textContent())
+  assert(await page.locator('#proof-count').evaluate(el => {
+    const rect = el.getBoundingClientRect()
+    return document.elementFromPoint(rect.left + 2, rect.top + 2) === el
+  }))
   assert.equal(await boardField.inputValue(), board)
   await page.locator('#proof-strip button').last().click()
   assert(await page.locator('#proof-notice').isHidden())
