@@ -95,7 +95,7 @@
         <button class="icon-button" id="contact-close" type="button" aria-label="Fermer le formulaire">×</button>
       </div>
       <div class="dialog-body">
-        <p id="contact-hint" class="form-hint">Formulaire de démonstration : aucun message n’est transmis en ligne.</p>
+        <p id="contact-hint" class="form-hint">Démonstration locale. Aucun message envoyé. Fermer efface le brouillon.</p>
         <p id="contact-references" hidden></p>
         <form id="contact-form">
           <div class="name-fields">
@@ -113,10 +113,18 @@
             <textarea id="message" name="message" rows="4" required></textarea>
           </label>
           <div class="form-actions">
-            <button class="primary-button" type="submit">Simuler la demande</button>
+            <button class="primary-button" type="submit">Relire la demande</button>
           </div>
-          <p class="form-status" id="contact-status" role="status"></p>
         </form>
+        <section id="contact-review" hidden>
+          <h3 tabindex="-1">Aperçu de la demande</h3>
+          <p id="contact-preview"></p>
+          <div class="review-actions">
+            <button type="button" class="primary-button" id="edit-contact">Modifier</button>
+            <button type="button" class="filter-pill" id="save-contact">Télécharger le texte</button>
+          </div>
+          <p class="form-hint">Le fichier contient vos coordonnées et votre message. Fermer cette fenêtre efface le brouillon.</p>
+        </section>
       </div>
     </dialog>
 

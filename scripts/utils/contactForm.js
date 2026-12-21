@@ -1,9 +1,12 @@
+import { projectBrief } from './projectBrief.js';
 import { closeOnBackdrop } from './dialog.js';
 
 const dialog = document.getElementById('contact-modal');
 const title = document.getElementById('contact-title');
 const form = document.getElementById('contact-form');
-const status = document.getElementById('contact-status');
+const review = document.getElementById('contact-review');
+const preview = document.getElementById('contact-preview');
+let selectedTitles = [];
 let opener;
 let currentRecipient = '';
 
@@ -14,22 +17,51 @@ export function openContactModal(name, trigger, titles = []) {
   opener = trigger;
   currentRecipient = name;
   title.textContent = 'Contacter ' + name;
-  status.textContent = '';
+  selectedTitles = titles;
   dialog.showModal();
 }
 
 document.getElementById('contact-close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => opener?.focus());
+dialog.addEventListener('close', () => {
+  form.reset();
+  for (const control of form.querySelectorAll('input, textarea')) control.setCustomValidity('');
+  preview.textContent = '';
+  review.hidden = true;
+  form.hidden = false;
+  opener?.focus();
+});
 closeOnBackdrop(dialog);
+
+for (const control of form.querySelectorAll('input, textarea')) {
+  control.addEventListener('input', () => control.setCustomValidity(''));
+}
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  const firstName = new FormData(form).get('firstName') || '';
-  form.reset();
-  status.textContent =
-    'Merci ' +
-    String(firstName).trim() +
-    ', message prêt pour ' +
-    (currentRecipient || 'cet artiste') +
-    ' (démonstration locale).';
+  for (const control of form.querySelectorAll('input, textarea')) {
+    if (!control.value.trim()) {
+      control.setCustomValidity('Remplissez ce champ sans utiliser uniquement des espaces.');
+      control.reportValidity();
+      return;
+    }
+  }
+  preview.textContent = projectBrief(currentRecipient, Object.fromEntries(new FormData(form)), selectedTitles);
+  form.hidden = true;
+  review.hidden = false;
+  review.querySelector('h3').focus();
+});
+
+document.getElementById('edit-contact').addEventListener('click', () => {
+  review.hidden = true;
+  form.hidden = false;
+  form.elements.message.focus();
+});
+
+document.getElementById('save-contact').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([preview.textContent], { type: 'text/plain;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'projet-fisheye.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 });

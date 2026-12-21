@@ -1025,20 +1025,16 @@ dialog::backdrop {
   border-color: var(--accent);
 }
 
-.form-status {
-  margin: 4px 0 0;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: #141413;
-  color: #FFFFFF;
-  border-left: 4px solid var(--accent);
-  font-size: 0.88rem;
-  font-weight: 600;
+#contact-preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 500 .95rem/1.65 var(--font-sans);
+  padding: 1rem;
+  background: white;
+  border-left: 3px solid var(--accent);
 }
-
-.form-status:empty {
-  display: none;
-}
+.review-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.review-actions .filter-pill { min-height: 44px; }
 
 /* =====================================================
    FULL-RESOLUTION LIGHTBOX DIALOG

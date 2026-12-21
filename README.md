@@ -38,3 +38,5 @@ Ouvrir un média et utiliser « Copier le lien » ou copier l’adresse du navig
 ### Préparer une demande avec des références
 
 « Ajouter au projet » rassemble les œuvres dans une planche de références. Changez de filtre ou de tri, puis ouvrez « Préparer ma demande » pour retrouver les titres dans le formulaire. Les références sont indépendantes des mentions J’aime et restent en mémoire uniquement sur la page courante. Aucun message n’est envoyé.
+
+Le formulaire propose une relecture modifiable et un téléchargement volontaire en texte brut. Le fichier inclut les coordonnées saisies, le message et les références. Fermer la fenêtre efface les champs et l’aperçu. Le site ne conserve pas de copie et ne transmet rien au photographe.
