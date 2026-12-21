@@ -143,6 +143,15 @@ test('French articles need not occur in the author, title or description', () =>
   assert.deepEqual(hits('l’architecture'), hits('architecture'));
 });
 
+test('the monochrome collection excludes colour films of black and white animals', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  const hits = search('En noir et blanc');
+  assert.equal(hits.length, 7);
+  assert(hits.every(entry => entry.work.description.includes('en noir et blanc')));
+  assert.equal(search('portraits en noir et blanc').length, 5);
+  assert.equal(search('chiot noir et blanc')[0].work.title, 'Cute puppy on sunset');
+});
+
 test('all six films describe the action independently of their posters', () => {
   const films = catalogue.media.filter(work => work.video);
   assert.equal(films.length, 6);

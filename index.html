@@ -86,12 +86,8 @@
         </header>
         <label for="work-query">Sujet, titre ou photographe · tous portfolios</label>
         <input id="work-query" type="search" autocomplete="off" maxlength="100" autofocus>
-        <div class="search-examples">
-          <button type="button" class="filter-pill">Mariage</button>
-          <button type="button" class="filter-pill">Lac</button>
-          <button type="button" class="filter-pill">Noir et blanc</button>
-        </div>
         <p id="search-count" role="status"></p>
+        <div class="search-examples" role="group" aria-label="Explorer par sujet"></div>
         <ul id="search-hits"></ul>
         <template id="search-hit">
           <li>

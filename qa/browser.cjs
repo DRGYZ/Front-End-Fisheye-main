@@ -443,6 +443,17 @@ async function checkWorkSearch(page) {
   await page.locator('#work-query:focus').waitFor()
   const y = (await query.boundingBox()).y
   const hits = page.locator('#search-hits a')
+  const examples = page.locator('.search-examples button')
+  assert.equal(await examples.count(), 6)
+  await audit(page, 'Sujets')
+  for (const example of await examples.all()) {
+    const total = Number(await example.locator('small').innerText())
+    const subject = await example.locator('span').innerText()
+    await example.click()
+    assert.equal(await query.inputValue(), subject)
+    assert.equal(await hits.count(), total)
+    await query.fill('')
+  }
   await query.fill('crinière')
   assert.match(await hits.first().innerText(), /crinière/)
   await query.fill('photos de Mimi')
@@ -633,7 +644,7 @@ async function checkMediaRecovery(page) {
     return image?.naturalWidth > 0 && image.currentSrc.includes('/previews/')
   })
   await page.locator('#open-search').click()
-  await page.locator('#work-query').fill('lac')
+  await page.locator('.search-examples button').filter({ hasText: 'Lac' }).click()
   await page.waitForFunction(() => {
     const image = document.querySelector('#search-hits a img')
     return image?.naturalWidth > 0 && image.currentSrc.includes('/previews/')

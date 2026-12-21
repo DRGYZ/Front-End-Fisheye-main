@@ -18,7 +18,7 @@ Ouvrez [127.0.0.1:5173](http://127.0.0.1:5173).
 
 ## Retrouver une œuvre
 
-Dans **Chercher une œuvre**, saisissez « lac ». Entrée place le focus sur le premier résultat. Les flèches permettent de passer d’une photo à l’autre. Ouvrez le lien choisi pour voir le portfolio à cet endroit.
+Dans **Chercher une œuvre**, choisissez la vignette **Lac** ou saisissez « lac ». Entrée place le focus sur le premier résultat. Les flèches permettent de passer d’une photo à l’autre. Ouvrez le lien choisi pour voir le portfolio à cet endroit.
 
 ![Deux photos de lac trouvées chez deux photographes](docs/screenshots/recherche.jpg)
 

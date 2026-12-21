@@ -43,7 +43,8 @@ export function createWorkSearch(photographers, media) {
     const type = work.video ? 'Vidéo' : 'Photo';
     const theme = series.get((work.image ?? work.video).split('_')[0].toLowerCase());
     const terms = searchWords([name, work.title, work.description, work.scene, type, theme].join(' '));
-    return { work, name, type, theme, terms };
+    const monochrome = work.description.toLowerCase().includes('en noir et blanc');
+    return { work, name, type, theme, terms, monochrome };
   });
   return (query, previous) => {
     if (previous) return entries.filter(entry => previous.has(workKey(entry.work)));
@@ -51,8 +52,11 @@ export function createWorkSearch(photographers, media) {
     const content = parts.filter(word => !articles.has(word));
     const tokens = content.length ? content : parts;
     if (!tokens.length) return [];
-    return entries.filter(({ terms }) => tokens.every(token =>
-      terms.some(term => token.length < 4 ? term === token : term.startsWith(token))));
+    // “En noir et blanc” is a photographic treatment. A black and
+    // white animal in a colour film can still match “chiot noir et blanc”.
+    const monochromeOnly = /\ben noir et blanc\b/.test(parts.join(' '));
+    return entries.filter(({ terms, monochrome }) => (!monochromeOnly || monochrome) &&
+      tokens.every(token => terms.some(term => token.length < 4 ? term === token : term.startsWith(token))));
   };
 }
 
@@ -67,11 +71,46 @@ export function setupWorkSearch(photographers, media, directory) {
   const hits = document.getElementById('search-hits');
   const template = document.getElementById('search-hit');
   const search = createWorkSearch(photographers, media);
+  const examples = dialog.querySelector('.search-examples');
+
+  // Use the same search for counts and activation. Fetch the six small
+  // covers only when the visitor first opens the empty search.
+  function showSubjects() {
+    if (examples.childElementCount) return;
+    for (const [subject, cover] of [
+      ['Mariage', 65235234], ['Lac', 95293534], ['En noir et blanc', 34513453],
+      ['Vidéos', 394583434], ['Architecture', 777723343], ['Sport', 235343222],
+    ]) {
+      const results = search(subject);
+      if (!results.length) continue;
+      const { work } = results.find(entry => entry.work.id === cover) ?? results[0];
+      const button = document.createElement('button');
+      button.type = 'button';
+      const image = document.createElement('img');
+      image.alt = '';
+      // Keep browsing light when the thumbnail store is offline.
+      image.addEventListener('error', () => image.remove(), { once: true });
+      image.src = mediaSources(work).thumbnail;
+      const label = document.createElement('span');
+      label.textContent = subject;
+      const total = document.createElement('small');
+      total.textContent = results.length;
+      button.append(image, label, total);
+      button.addEventListener('click', () => {
+        input.value = subject;
+        render();
+        input.focus();
+        input.select();
+      });
+      examples.append(button);
+    }
+  }
 
   function render(previous) {
     const matches = search(input.value, previous);
     const total = matches.length;
-    dialog.querySelector('.search-examples').hidden = total > 0;
+    examples.hidden = total > 0;
+    if (!total) showSubjects();
     count.textContent = previous ? 'Résultats précédents · ' + total
       : !input.value.trim() ? media.length + ' œuvres à explorer'
       : !total ? 'Aucune œuvre trouvée. Essayez un autre mot.'
@@ -106,13 +145,6 @@ export function setupWorkSearch(photographers, media, directory) {
     dialog.showModal();
     input.select();
   });
-  for (const button of dialog.querySelectorAll('.search-examples button')) {
-    button.addEventListener('click', () => {
-      input.value = button.textContent;
-      render();
-      input.select();
-    });
-  }
   input.addEventListener('input', () => render());
   input.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !event.isComposing) {
