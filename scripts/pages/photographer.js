@@ -10,7 +10,7 @@ import {
 } from '../catalogue.js';
 import { catalogueWithRetry } from '../utils/catalogueRetry.js';
 import { mediaFactory } from '../factories/media.js';
-import { textElement } from '../utils/dom.js';
+import { portraitFallback, textElement } from '../utils/dom.js';
 import {
   createProofButton, contactArtist, restoreBoard, showWork, syncProofButtons,
 } from '../utils/proofBoard.js';
@@ -50,6 +50,7 @@ function renderArtistSwitcher(photographers, activeId, category, byRate) {
       }
 
       const avatar = document.createElement('img');
+      portraitFallback(avatar, artist.name);
       avatar.src = portraitSources(artist).thumbnail;
       avatar.alt = '';
       avatar.width = 24;
@@ -122,7 +123,7 @@ function renderProfile(person, items) {
   const portraitSrc = portraitSources(person);
   const portrait = document.createElement('img');
   portrait.src = portraitSrc.preview;
-  portrait.addEventListener('error', () => { portrait.src = portraitSrc.thumbnail; }, { once: true });
+  portraitFallback(portrait, person.name, portraitSrc.thumbnail);
   portrait.alt = 'Portrait de ' + person.name;
   portrait.decoding = 'async';
   frame.append(portrait);

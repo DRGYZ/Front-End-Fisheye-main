@@ -83,7 +83,9 @@ export function setupWorkSearch(photographers, media) {
       url.searchParams.set('oeuvre', work.id);
       link.href = url.href;
       link.dataset.work = workKey(work);
-      row.querySelector('img').src = mediaSources(work).thumbnail;
+      const image = row.querySelector('img');
+      image.addEventListener('error', () => image.remove(), { once: true });
+      image.src = mediaSources(work).thumbnail;
       row.querySelector('strong').textContent = work.title;
       row.querySelector('small').textContent = [name, type, theme].filter(Boolean).join(' · ');
       row.querySelector('span span').textContent = work.scene || work.description;

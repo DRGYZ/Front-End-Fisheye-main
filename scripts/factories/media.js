@@ -1,3 +1,4 @@
+import { previewFallback, textElement } from '../utils/dom.js';
 import { mediaSources, videoInfo } from '../catalogue.js';
 import { whenNearby } from '../utils/nearby.js';
 
@@ -19,9 +20,9 @@ export function mediaFactory(media, aboveFold = false) {
       img.src = sources.preview;
     }
     img.alt = '';
-    img.addEventListener('error', () => {
-      img.src = sources.thumbnail;
-    }, { once: true });
+    previewFallback(img, sources.thumbnail, () => {
+      img.replaceWith(textElement('span', 'media-description', media.description));
+    });
     img.loading = aboveFold ? 'eager' : 'lazy';
     img.decoding = 'async';
     if (aboveFold) loadPreview();

@@ -572,6 +572,28 @@ async function checkCatalogueRecovery(page) {
 }
 
 async function checkMediaRecovery(page) {
+  const previews = '**/*.webp'
+  const offline = route => route.abort()
+  await page.route(previews, offline)
+  await page.goto(origin)
+  await page.locator('.folio-avatar.monogram').first().waitFor()
+  const lead = page.locator('.triptych-lead').first()
+  await lead.locator('img[hidden]').waitFor({ state: 'attached' })
+  const thumb = page.locator('.triptych-thumb').first()
+  const next = await thumb.getAttribute('data-title')
+  await thumb.click()
+  assert.equal(await lead.innerText(), next)
+  await lead.locator('img[hidden]').waitFor({ state: 'attached' })
+  await page.unroute(previews, offline)
+  await lead.press('End')
+  await page.waitForFunction(() => document.querySelector('.triptych-lead img:not([hidden])')?.naturalWidth)
+  await page.route(previews, offline)
+  await page.goto(origin + '/photographer.html?id=243')
+  await page.locator('.profile-portrait .monogram').waitFor()
+  const card = page.locator('.media-button').first()
+  assert.equal(await card.locator('.media-description').innerText(), await card.getAttribute('aria-description'))
+  await page.unroute(previews, offline)
+
   const full = '**/82/Fashion_Yellow_Beach.jpg'
   const preview = '**/previews/82/Fashion_Yellow_Beach.webp'
   const reject = route => route.abort()
@@ -605,6 +627,7 @@ async function checkMediaRecovery(page) {
   await page.route(preview, reject)
   await page.reload()
   await page.getByText(/Photo indisponible · Modèle en tenue jaune/).waitFor()
+  await page.locator('#proof-strip button:not(:has(img)) strong').waitFor({ state: 'attached' })
   const unavailableFrame = page.locator('.lightbox-frame[aria-pressed=true]')
   await unavailableFrame.filter({ hasText: /^\d+$/ }).waitFor()
   assert.equal(await unavailableFrame.textContent(), (await page.locator('#lightbox-position').innerText()).split(' ')[0])

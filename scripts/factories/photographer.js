@@ -1,3 +1,4 @@
+import { portraitFallback } from '../utils/dom.js';
 import { whenNearby } from '../utils/nearby.js';
 import { enableSwipe } from '../utils/swipe.js';
 import {
@@ -43,6 +44,7 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
     const portraitSrc = portraitSources(person);
     const avatar = document.createElement('img');
     avatar.className = 'folio-avatar';
+    portraitFallback(avatar, name);
     avatar.alt = '';
     avatar.width = avatar.height = 56;
     avatar.loading = 'lazy';
@@ -82,6 +84,7 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
     leadLink.href = portfolioHref;
 
     const leadImg = document.createElement('img');
+    leadImg.addEventListener('error', () => { leadImg.hidden = true; });
     leadImg.alt = '';
     leadImg.decoding = 'async';
     leadImg.loading = 'lazy';
@@ -103,6 +106,7 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
 
       if (ready) {
         const sources = mediaSources(lead);
+        leadImg.hidden = false;
         leadImg.src = sources.preview;
       }
       if (leadLabel.textContent !== lead.title) leadLabel.textContent = lead.title;
@@ -128,11 +132,13 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
         const button = side.children[slot];
         const frame = previewFrames[idx];
         button.dataset.frame = String(idx);
+        button.dataset.title = frame.title;
         button.setAttribute('aria-description', frame.description);
         button.setAttribute('aria-label', 'Aperçu : ' + frame.title);
         if (!ready) return;
         const { thumbnail, preview } = mediaSources(frame);
         const img = button.firstElementChild;
+        img.hidden = false;
         img.sizes = 'auto, (max-width: 760px) 38vw, 212px';
         img.srcset = thumbnail + ' 192w, ' + preview + ' 760w';
         img.src = thumbnail;
@@ -145,6 +151,7 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
       button.type = 'button';
       button.className = 'triptych-thumb';
       const img = document.createElement('img');
+      img.addEventListener('error', () => { img.hidden = true; });
       img.alt = '';
       img.decoding = 'async';
       img.loading = 'lazy';

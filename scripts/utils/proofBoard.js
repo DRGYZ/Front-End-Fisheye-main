@@ -1,6 +1,6 @@
 import { updateVisit } from './history.js';
 import { mediaSources, workDetails } from '../catalogue.js';
-import { textElement } from './dom.js';
+import { previewFallback, textElement } from './dom.js';
 import { restoreReferences, selectionLink } from './projectBrief.js';
 import { openLightbox } from './lightbox.js';
 import { openContactModal } from './contactForm.js';
@@ -119,11 +119,9 @@ function syncProofs() {
     remove.setAttribute('aria-label', 'Retirer ' + item.title);
     const thumbnail = document.createElement('img');
     // The contact sheet uses the full composition, unlike the cropped strip.
-    thumbnail.src = mediaSources(item).preview;
-    thumbnail.addEventListener('error', () => {
-      thumbnail.alt = item.title;
-      thumbnail.src = mediaSources(item).thumbnail;
-    }, { once: true });
+    const sources = mediaSources(item);
+    previewFallback(thumbnail, sources.thumbnail, () => thumbnail.remove());
+    thumbnail.src = sources.preview;
     thumbnail.alt = '';
     const title = textElement('strong', '', item.title);
     title.lang = 'en';
