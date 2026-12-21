@@ -1,11 +1,11 @@
 import {
   CATEGORIES,
   dailyRate,
-  loadCatalogue,
   mediaSources,
   photographerSpecialty,
   portraitSources,
 } from '../catalogue.js';
+import { catalogueWithRetry } from '../utils/catalogueRetry.js';
 import { mediaFactory } from '../factories/media.js';
 import { openContactModal } from '../utils/contactForm.js';
 import { openLightbox } from '../utils/lightbox.js';
@@ -331,7 +331,7 @@ async function init() {
   }
 
   try {
-    const { photographers, media } = await loadCatalogue();
+    const { photographers, media } = await catalogueWithRetry(status);
     const person = photographers.find((photographer) => photographer.id === id);
     if (!person) {
       status.textContent = 'Ce portfolio est introuvable.';

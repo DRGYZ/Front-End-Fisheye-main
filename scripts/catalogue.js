@@ -26,9 +26,16 @@ const SPECIALTY_LABELS = {
 };
 
 export async function loadCatalogue() {
-  const response = await fetch(catalogueURL, { cache: 'no-cache' });
+  const response = await fetch(catalogueURL, {
+    cache: 'no-cache',
+    signal: AbortSignal.timeout?.(10000),
+  });
   if (!response.ok) throw new Error('Catalogue indisponible');
-  return response.json();
+  const catalogue = await response.json();
+  if (!Array.isArray(catalogue?.photographers) || !Array.isArray(catalogue.media)) {
+    throw new Error('Catalogue invalide');
+  }
+  return catalogue;
 }
 
 export function portraitSources({ portrait }) {

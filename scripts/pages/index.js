@@ -1,8 +1,8 @@
 import {
   CATEGORIES,
-  loadCatalogue,
   photographerTags,
 } from '../catalogue.js';
+import { catalogueWithRetry } from '../utils/catalogueRetry.js';
 import { photographerFactory } from '../factories/photographer.js';
 
 const status = document.getElementById('directory-status');
@@ -91,7 +91,7 @@ function renderRoster(animate = false) {
 }
 
 try {
-  const { photographers, media } = await loadCatalogue();
+  const { photographers, media } = await catalogueWithRetry(status);
   entries = photographers.map((person) => {
     const items = media.filter((item) => item.photographerId === person.id);
     const card = photographerFactory(person, items).getCardDOM();

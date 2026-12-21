@@ -127,6 +127,27 @@ async function check(page, width) {
   await page.waitForFunction(() => !location.search.includes('oeuvre'))
 }
 
+async function checkCatalogueRecovery(page) {
+  const data = '**/data/photographers.json'
+  const retry = page.getByRole('button', { name: 'Réessayer' })
+  for (const target of ['/?categorie=voyage-arch', '/photographer.html?id=82&oeuvre=342550']) {
+    await page.route(data, route => route.fulfill({ json: {} }), { times: 1 })
+    await page.route(data, route => route.fulfill({ status: 503 }), { times: 1 })
+    await page.goto(origin + target)
+    await retry.click()
+    await page.locator('button.filter-pill:focus').waitFor()
+    await retry.press('Enter')
+    if (target.startsWith('/?')) {
+      await page.locator('[data-category="voyage-arch"][aria-pressed=true]').waitFor()
+      await page.locator('main:focus').waitFor()
+    } else {
+      await page.locator('#lightbox[open]').waitFor()
+    }
+    assert.equal(page.url(), origin + target)
+    assert.equal(await retry.count(), 0)
+  }
+}
+
 async function checkMediaRecovery(page) {
   const full = '**/82/Fashion_Yellow_Beach.jpg'
   const preview = '**/previews/82/Fashion_Yellow_Beach.webp'
@@ -188,6 +209,7 @@ async function run() {
         return route.fulfill({ path: file })
       })
       await check(page, width)
+      await checkCatalogueRecovery(page)
       await checkMediaRecovery(page)
       assert.deepEqual(errors, [])
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

@@ -48,6 +48,8 @@ Depuis l’annuaire, une vignette change l’aperçu. Le grand aperçu ouvre dir
 - La galerie plein écran et le formulaire utilisent des boîtes de dialogue natives. La galerie se parcourt avec les flèches, les touches Début et Fin ou les miniatures. Faites glisser les photos horizontalement pour avancer ou reculer. Une seule vignette reçoit la tabulation, les flèches permettent de parcourir la bande. Les vidéos conservent leurs commandes natives. Si la photo originale est indisponible, la galerie tente un aperçu. En cas d’échec, « Réessayer » recharge uniquement l’œuvre en cours et conserve les références sélectionnées. Les photos plein écran et les vidéos se chargent à l’ouverture du média.
 - Les mentions J’aime sont conservées pendant le tri. Vos ajouts disparaissent au rechargement. Le formulaire valide les champs dans le navigateur.
 
+Si le chargement du catalogue échoue, « Réessayer » relance la lecture sans perdre la catégorie ou le lien vers une œuvre.
+
 Le catalogue se trouve dans `data/photographers.json`. Les pages et interactions sont dans `scripts/`, les aperçus dans `assets/previews/` et les fichiers plein écran dans `assets/photographers/`.
 
 Les polices variables Newsreader, Plus Jakarta Sans, JetBrains Mono proviennent de Fontsource 5.3.1 (sous-ensemble latin). Les fichiers WOFF2 et leurs licences SIL OFL 1.1 sont dans `assets/fonts/`. Le navigateur charge les polices depuis le site.
