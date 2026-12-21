@@ -1,3 +1,4 @@
+import { loadThumbnail } from './dom.js';
 import { updateVisit } from './history.js';
 import { mediaSources, portfolioPath } from '../catalogue.js';
 import { closeOnBackdrop } from './dialog.js';
@@ -81,8 +82,7 @@ export function setupWorkSearch(photographers, media, directory) {
       link.href = portfolioPath(work.photographerId, directory(), work.id);
       link.dataset.work = workKey(work);
       const image = row.querySelector('img');
-      image.addEventListener('error', () => image.remove(), { once: true });
-      image.src = mediaSources(work).thumbnail;
+      loadThumbnail(image, mediaSources(work));
       row.querySelector('strong').textContent = work.title;
       row.querySelector('small').textContent = [name, type, theme].filter(Boolean).join(' · ');
       row.querySelector('span span').textContent = work.scene || work.description;

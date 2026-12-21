@@ -1,5 +1,5 @@
 import { hasContent, mediaSources } from '../catalogue.js';
-import { textElement } from './dom.js';
+import { loadThumbnail, textElement } from './dom.js';
 import { projectBrief } from './projectBrief.js';
 import { closeOnBackdrop } from './dialog.js';
 
@@ -35,9 +35,7 @@ function noteField(work) {
   include.setAttribute('aria-label', 'Joindre ' + work.title);
   const image = document.createElement('img');
   image.alt = '';
-  image.addEventListener('error', () => image.remove(), { once: true });
-  image.src = mediaSources(work).thumbnail;
-  image.loading = 'lazy';
+  loadThumbnail(image, mediaSources(work));
   const name = textElement('span', '', work.title);
   name.lang = 'en';
   const input = document.createElement('textarea');

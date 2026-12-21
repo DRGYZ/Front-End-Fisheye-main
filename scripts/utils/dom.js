@@ -5,13 +5,19 @@ export function textElement(tag, className, text) {
   return element;
 }
 
-// Try the small local copy once. Never fetch the full original automatically.
-export function previewFallback(image, thumbnail, unavailable) {
+// Try the other local WebP once. Never fetch the full original automatically.
+export function previewFallback(image, alternate, unavailable) {
   image.addEventListener('error', () => {
-    if (!thumbnail) return unavailable();
+    if (!alternate) return unavailable();
     image.addEventListener('error', unavailable, { once: true });
-    image.src = thumbnail;
+    image.src = alternate;
   }, { once: true });
+}
+
+export function loadThumbnail(image, { thumbnail, preview }, unavailable = () => image.remove()) {
+  image.loading = 'lazy';
+  previewFallback(image, preview, unavailable);
+  image.src = thumbnail;
 }
 
 // The photographer's name remains visible alongside each portrait.

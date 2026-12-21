@@ -1,3 +1,4 @@
+import { loadThumbnail } from './dom.js';
 import { bindLike } from './likes.js';
 import { updateVisit } from './history.js';
 import { workLink } from './projectBrief.js';
@@ -215,12 +216,10 @@ export function openLightbox(index, items, board) {
       button.setAttribute('aria-pressed', 'false');
 
       const frame = document.createElement('img');
-      frame.addEventListener('error', () => {
+      loadThumbnail(frame, mediaSources(item), () => {
         button.textContent = String(idx + 1);
-      }, { once: true });
-      frame.src = mediaSources(item).thumbnail;
+      });
       frame.alt = '';
-      frame.loading = 'lazy';
       frame.decoding = 'async';
       button.append(frame);
 

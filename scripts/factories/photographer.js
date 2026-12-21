@@ -18,12 +18,10 @@ function loadFrame(img, frame, lead = false) {
   img.dataset.work = frame.id;
   img.hidden = false;
   img.onerror = () => {
-    if (img.currentSrc.endsWith('/' + preview)) {
-      img.removeAttribute('srcset');
-      img.src = thumbnail;
-    } else {
-      img.hidden = true;
-    }
+    const alternate = lead || img.currentSrc.endsWith('/' + preview) ? thumbnail : preview;
+    img.onerror = () => { img.hidden = true; };
+    img.removeAttribute('srcset');
+    img.src = alternate;
   };
   if (lead) {
     img.src = preview;

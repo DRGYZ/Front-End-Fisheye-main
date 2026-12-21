@@ -624,6 +624,21 @@ async function checkMediaRecovery(page) {
     const image = document.querySelector('.triptych-lead img')
     return image?.naturalWidth > 0 && image.currentSrc.includes('/previews/')
   })
+  const smallPreviews = '**/thumbs/**/*.webp'
+  const missingSmall = route => route.abort()
+  await page.route(smallPreviews, missingSmall)
+  await page.goto(origin)
+  await page.waitForFunction(() => {
+    const image = document.querySelector('.triptych-thumb img')
+    return image?.naturalWidth > 0 && image.currentSrc.includes('/previews/')
+  })
+  await page.locator('#open-search').click()
+  await page.locator('#work-query').fill('lac')
+  await page.waitForFunction(() => {
+    const image = document.querySelector('#search-hits a img')
+    return image?.naturalWidth > 0 && image.currentSrc.includes('/previews/')
+  })
+  await page.unroute(smallPreviews, missingSmall)
   const previews = '**/*.webp'
   const offline = route => route.abort()
   await page.route(previews, offline)
