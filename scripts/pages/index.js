@@ -123,7 +123,6 @@ try {
   });
 
   if (entries.length) {
-    setupWorkSearch(photographers, media);
     renderFilterPills();
     renderRoster(false);
     browser.hidden = false;
@@ -131,6 +130,7 @@ try {
       document.getElementById(location.hash.slice(1))?.querySelector('.folio-name a')?.focus();
     }
     status.hidden = true;
+    setupWorkSearch(photographers, media);
   } else {
     status.textContent = 'Aucun portfolio disponible.';
   }
