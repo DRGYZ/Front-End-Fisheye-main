@@ -175,7 +175,7 @@ function renderProfile(person, items) {
   const sep1 = textElement('span', '', '·');
   const heroLikes = document.createElement('span');
   heroLikes.id = 'hero-total-likes';
-  const sep2 = textElement('span', '', '·');
+  const sep2 = textElement('span', 'rate-separator', '·');
   const rateSpan = textElement('span', 'profile-rate', dailyRate(person.price));
   metrics.append(countSpan, sep1, heroLikes, sep2, rateSpan);
 

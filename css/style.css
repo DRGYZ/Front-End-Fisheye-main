@@ -1387,8 +1387,17 @@ dialog::backdrop {
   .folio-name { overflow-wrap: anywhere; }
   .folio-loc { overflow-wrap: anywhere; }
   .folio-rate { font-size: 11px; }
-  .profile-header { padding: 16px; gap: 12px; }
-  .profile-portrait { width: 76px; }
+  .profile-header { padding: 16px; gap: 6px 12px; grid-template-columns: 64px minmax(0, 1fr); }
+  .profile-copy { display: contents; }
+  .profile-header .profile-portrait { grid-row: 1 / 3; grid-column: 1; width: 64px; }
+  .profile-location, .profile-title { grid-column: 2; overflow-wrap: anywhere; }
+  .profile-location { align-self: end; margin: 0; font-size: 11px; }
+  .profile-title { align-self: start; font-size: 27px; }
+  .profile-tagline, .profile-actions { grid-column: 1 / -1; }
+  .profile-tagline { margin-block: 4px 8px; }
+  .profile-metrics { gap: 6px 9px; }
+  .rate-separator { display: none; }
+  .profile-rate { flex-basis: 100%; }
   .artist-switcher { flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px 8px; }
   .artist-chip { flex: 0 0 auto; }
 }
