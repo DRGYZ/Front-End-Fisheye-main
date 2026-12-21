@@ -373,6 +373,19 @@ async function checkCatalogueRecovery(page) {
   await page.locator('.media-title').first().click()
   await page.locator('#lightbox[open]').waitFor()
   const sharedWork = page.url()
+  // Keep the address usable even after exceeding WebKit's history limit.
+  const finalWork = await page.evaluate(() => {
+    const next = document.querySelector('#lightbox-next')
+    for (let i = 0; i < 121; i++) next.click()
+    const title = document.querySelector('#lightbox-title').textContent
+    return Array.from(document.querySelectorAll('.media-card')).find(card =>
+      card.querySelector('.media-title').textContent === title).dataset.mediaId
+  })
+  await page.waitForFunction(id => new URL(location.href).searchParams.get('oeuvre') === id, finalWork)
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !location.search.includes('oeuvre'))
+  await page.locator('.media-title').first().click()
+  await page.waitForURL(sharedWork)
   await page.reload()
   await page.locator('#lightbox[open]').waitFor()
   assert.equal(await page.locator('#sort-select').inputValue(), 'title')

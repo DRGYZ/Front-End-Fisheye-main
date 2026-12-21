@@ -8,6 +8,8 @@ J’ai développé ce site pour le parcours front-end d’OpenClassrooms. On peu
 
 [Voir une page portfolio](docs/screenshots/portfolio.webp)
 
+Dans la visionneuse, maintenez une flèche pour parcourir les œuvres. La barre d’adresse regroupe les changements rapides, tandis que « Copier le lien » vise toujours l’œuvre affichée. Fermer la visionneuse retire le paramètre de l’œuvre.
+
 ## Lancer le projet
 
 Le site utilise HTML, CSS et JavaScript. Il peut être servi directement depuis la racine du dépôt.

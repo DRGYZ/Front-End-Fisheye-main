@@ -16,15 +16,34 @@ const next = document.getElementById('lightbox-next');
 const manualLink = document.getElementById('work-link');
 const share = document.getElementById('share-work');
 
+// WebKit limits history writes across the whole page. Keep ordinary steps
+// synchronous, but coalesce held arrows so closing can still clear the URL.
+let addressTimer;
+let nextWrite = 0;
+function syncAddress(id) {
+  clearTimeout(addressTimer);
+  function write() {
+    const url = new URL(location.href);
+    if (id == null) url.searchParams.delete('oeuvre');
+    else url.searchParams.set('oeuvre', id);
+    if (url.href !== location.href) updateVisit(url);
+  }
+  const now = performance.now();
+  // Allow a short burst, then wait for the visitor to settle on a frame.
+  if (id != null && nextWrite > now + 3200) {
+    addressTimer = setTimeout(write, 180);
+    return;
+  }
+  nextWrite = Math.max(now, nextWrite) + 400;
+  write();
+}
+
 // The same work can be revisited before a clipboard promise settles.
 // Each visit and copy attempt supersedes the last one.
 let copyAttempt = 0;
 function setWork(id) {
   copyAttempt++;
-  const url = new URL(location.href);
-  if (id == null) url.searchParams.delete('oeuvre');
-  else url.searchParams.set('oeuvre', id);
-  updateVisit(url);
+  syncAddress(id);
   manualLink.hidden = true;
   manualLink.value = '';
   share.hidden = false;
