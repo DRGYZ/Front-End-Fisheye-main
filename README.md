@@ -8,7 +8,7 @@ J’ai développé ce site pour le parcours front-end d’OpenClassrooms. On peu
 
 [Voir une page portfolio](docs/screenshots/portfolio.webp)
 
-« Chercher une œuvre » explore les six portfolios, quelle que soit la spécialité affichée. Essayez « lac », « mariage Mimi », « sport » ou « vidéo montagne ». Entrée place le focus sur le premier résultat. Chaque lien ouvre l’œuvre directement. Précédent retrouve la liste et le dernier lien choisi. Seuls les identifiants publics des œuvres sont ajoutés à l’historique, jamais la saisie. Les mots sont comparés sans accents. À partir de quatre lettres, on peut saisir le début d’un mot.
+« Chercher une œuvre » explore les six portfolios, quelle que soit la spécialité affichée. Essayez « lac », « mariage Mimi », « sport » ou « vidéo montagne ». Entrée place le focus sur le premier résultat. Les flèches haut et bas parcourent les œuvres. Depuis le premier lien, la flèche haut revient au champ de recherche. Chaque lien ouvre l’œuvre directement. Précédent retrouve la liste et le dernier lien choisi. Seuls les identifiants publics des œuvres sont ajoutés à l’historique, jamais la saisie. Les mots sont comparés sans accents. À partir de quatre lettres, on peut saisir le début d’un mot.
 
 ![Deux photos de lac trouvées chez deux photographes](docs/screenshots/recherche.jpg)
 

@@ -50,6 +50,7 @@ export function setupWorkSearch(photographers, media) {
   function render(previous) {
     const matches = search(input.value, previous);
     const total = matches.length;
+    dialog.querySelector('.search-examples').hidden = total > 0;
     count.textContent = previous ? 'Résultats précédents · ' + total
       : !input.value.trim() ? media.length + ' œuvres à explorer'
       : !total ? 'Aucune œuvre trouvée. Essayez un autre mot.'
@@ -99,9 +100,23 @@ export function setupWorkSearch(photographers, media) {
       event.preventDefault();
       dialog.close();
     }
-    if (event.key === 'Enter' && !event.isComposing) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (['Enter', 'ArrowDown'].includes(event.key) && !event.isComposing && hits.firstElementChild) {
       event.preventDefault();
       hits.querySelector('a')?.focus();
+    }
+  });
+
+  hits.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const row = event.target.closest('li');
+    if (!row || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const destination = event.key === 'ArrowUp'
+      ? row.previousElementSibling?.querySelector('a') ?? input
+      : row.nextElementSibling?.querySelector('a');
+    if (destination) {
+      event.preventDefault();
+      destination.focus();
     }
   });
 
