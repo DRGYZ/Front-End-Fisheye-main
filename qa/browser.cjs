@@ -380,9 +380,16 @@ async function checkCatalogueRecovery(page) {
   const details = page.locator('[data-media-id="73852953"] .media-sub')
   assert.match(await details.textContent(), /février 2013 · 70/)
   assert.equal(await page.locator('#lightbox-details').textContent(), await details.textContent())
-  await page.goto(origin + '/photographer.html?id=082')
-  await page.getByText('Ce portfolio est introuvable.').waitFor()
+  for (const id of ['082', '82&id=195']) {
+    await page.goto(origin + '/photographer.html?id=' + id)
+    await page.getByText('Ce portfolio est introuvable.').waitFor()
+    assert.equal(await page.locator('.back-link').evaluate(link => link.hash), '')
+  }
   const profile = origin + '/photographer.html?id=82'
+  await page.goto(profile + '&oeuvre=342550&oeuvre=8328953')
+  await page.getByText(/Ce lien désigne plusieurs œuvres/).waitFor()
+  assert.equal(await page.locator('#lightbox[open]').count(), 0)
+  assert(await page.locator('.media-title').first().isVisible())
   await page.goto(profile)
   await page.locator('#media-filters button').nth(1).click()
   await page.locator('#sort-select').selectOption('title')

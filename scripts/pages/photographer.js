@@ -207,7 +207,8 @@ function renderGallery(visibleItems, animateFlip = false) {
 
 async function init() {
   const params = new URLSearchParams(location.search);
-  const rawId = params.get('id');
+  const ids = params.getAll('id');
+  const rawId = ids.length === 1 ? ids[0] : null;
   const id = Number(rawId);
   const category = CATEGORIES.find(entry =>
     entry.id === params.get('categorie') && photographerTags(id).includes(entry.id));
@@ -246,7 +247,8 @@ async function init() {
 
     // Keep view preferences with this visit. Copied links still open the full
     // gallery, independently of the sender's sort, density and media filter.
-    const requested = params.get('oeuvre');
+    const works = params.getAll('oeuvre');
+    const requested = works.length === 1 ? works[0] : null;
     const saved = history.state?.gallery;
     const type = saved?.type;
     const target = items.find(item => String(item.id) === requested);
@@ -340,6 +342,9 @@ async function init() {
       back.href = destination.href;
       const trigger = gallery.children[index].querySelector('.media-title-btn');
       showWork(index, trigger, sorted);
+    } else if (works.length > 1) {
+      status.textContent = 'Ce lien désigne plusieurs œuvres. Choisissez-en une dans le portfolio.';
+      status.hidden = false;
     } else if (requested !== null) {
       status.textContent = 'Cette œuvre est introuvable. Voici le portfolio complet.';
       status.hidden = false;

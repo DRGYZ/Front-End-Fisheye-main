@@ -48,11 +48,11 @@
           const params = new URLSearchParams(location.search);
           const link = document.querySelector('.back-link');
           const url = new URL(link.href);
-          const id = params.get('id');
+          const ids = params.getAll('id');
           const category = params.get('categorie');
           if (/^[a-z-]{1,48}$/.test(category || '')) url.searchParams.set('categorie', category);
           if (params.get('tarif') === 'croissant') url.searchParams.set('tarif', 'croissant');
-          if (/^[1-9]\d*$/.test(id)) url.hash = 'artiste-' + id;
+          if (ids.length === 1 && /^[1-9]\d*$/.test(ids[0])) url.hash = 'artiste-' + ids[0];
           link.href = url.href;
         }
         const loading = document.querySelector('.page-status');
