@@ -1190,7 +1190,7 @@ dialog::backdrop {
   .roster-grid,
   .media-grid,
   .media-grid[data-density="2"] {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     padding-bottom: 0;
   }
@@ -1300,4 +1300,21 @@ dialog::backdrop {
   border: 1px solid currentColor;
   border-radius: 8px;
   line-height: 1.5;
+}
+
+@media (max-width: 420px) {
+  .masthead { gap: 8px; min-height: 60px; }
+  .masthead .brand { gap: 6px; }
+  .brand-wordmark { font-size: 22px; }
+  .back-link { padding: 8px; }
+  .folio-card, .media-card { min-width: 0; }
+  .media-title { white-space: normal; overflow-wrap: anywhere; }
+  .folio-head, .folio-foot { flex-wrap: wrap; gap: 8px; }
+  .folio-name { overflow-wrap: anywhere; }
+  .folio-loc { overflow-wrap: anywhere; }
+  .folio-rate { font-size: 11px; }
+  .profile-header { padding: 16px; gap: 12px; }
+  .profile-portrait { width: 76px; }
+  .artist-switcher { flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px 8px; }
+  .artist-chip { flex: 0 0 auto; }
 }

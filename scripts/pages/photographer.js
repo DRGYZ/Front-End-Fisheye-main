@@ -66,6 +66,12 @@ function renderArtistSwitcher(photographers, activeId) {
     }),
   );
   switcher.hidden = false;
+  document.fonts.ready.then(() => {
+    const active = switcher.querySelector('[aria-current="page"]');
+    if (!active || switcher.scrollWidth <= switcher.clientWidth) return;
+    switcher.scrollLeft += active.getBoundingClientRect().left - switcher.getBoundingClientRect().left -
+      (switcher.clientWidth - active.offsetWidth) / 2;
+  });
 }
 
 const references = new Set();
