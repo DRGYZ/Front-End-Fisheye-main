@@ -151,7 +151,7 @@ function showAsset(media) {
       asset.replaceWith(poster);
       if (focused) retry.focus({ preventScroll: true });
     } else {
-      message.textContent = 'Photo indisponible';
+      message.textContent = 'Photo indisponible · ' + media.description;
       asset.remove();
     }
   });
@@ -159,6 +159,11 @@ function showAsset(media) {
 }
 
 function render(direction = 0) {
+  // A focused retry button disappears with its asset. Keep the next
+  // keystroke inside the dialog after switching works.
+  if (mediaContainer.contains(document.activeElement)) {
+    document.getElementById('lightbox-close').focus({ preventScroll: true });
+  }
   const media = mediaItems[activeIndex];
   setWork(media.id);
   bindLike(document.getElementById('like-work'), media);
@@ -210,6 +215,9 @@ export function openLightbox(index, items, board) {
       button.setAttribute('aria-pressed', 'false');
 
       const frame = document.createElement('img');
+      frame.addEventListener('error', () => {
+        button.textContent = String(idx + 1);
+      }, { once: true });
       frame.src = mediaSources(item).thumbnail;
       frame.alt = '';
       frame.loading = 'lazy';

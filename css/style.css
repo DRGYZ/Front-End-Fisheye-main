@@ -1248,7 +1248,10 @@ dialog::backdrop {
 /* Keep the native playback controls available during a slow download. */
 video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
 
-.media-notice:only-child { position: static; }
+/* When even the preview is missing the caption can outgrow a short
+   viewport. Let the dialog scroll instead of clipping the retry button. */
+.lightbox-media:has(> .media-notice:only-child) { min-height: max-content; }
+.media-notice:only-child { position: static; overflow-wrap: anywhere; }
 
 .media-notice button {
   min-height: 36px;
