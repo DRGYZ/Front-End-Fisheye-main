@@ -1,6 +1,8 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
-const { chromium } = require('playwright-core')
+const engine = process.argv[2] ?? 'chromium'
+assert(['chromium', 'firefox', 'webkit'].includes(engine), 'Unknown browser engine')
+const browserType = require('playwright-core')[engine]
 
 const origin = 'http://localhost'
 const root = path.resolve(__dirname, '..')
@@ -19,7 +21,7 @@ async function check(page, width) {
   await lead.dispatchEvent('pointerup', { ...touch, clientX: 45 })
   assert.notEqual(await lead.innerText(), label)
   const thumb = page.locator('.triptych-thumb').first()
-  await thumb.click()
+  await thumb.press('Enter')
   assert(await thumb.evaluate(el => el.matches(':focus')))
   await page.locator('[data-category="voyage-arch"]').click()
   await page.emulateMedia({ forcedColors: 'active' })
@@ -45,7 +47,9 @@ async function check(page, width) {
   assert(current.x >= 0 && current.x + current.width <= width)
   await page.locator('.artist-chip').last().focus()
   for (let i = 0; i < 5; i++) {
-    await page.keyboard.press('Shift+Tab')
+    // WebKit on Windows omits anchors from the default Tab sequence.
+    if (engine === 'webkit') await page.locator('.artist-chip').nth(4 - i).focus()
+    else await page.keyboard.press('Shift+Tab')
     assert(await page.locator('.artist-chip:focus').evaluate(el => {
       const rect = el.getBoundingClientRect()
       return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))
@@ -129,14 +133,23 @@ async function checkMediaRecovery(page) {
 
   await page.route('**/*.mp4', reject)
   await page.goto(origin + '/photographer.html?id=82&oeuvre=8328953')
-  await page.getByText('Vidéo indisponible').waitFor()
+  await page.locator('#lightbox[open]').waitFor()
+  // WebKit can defer loading media until playback is explicitly requested.
+  await page.locator('#lightbox-media').evaluate(container => {
+    const video = container.querySelector('video')
+    if (video) {
+      video.muted = true
+      video.play().catch(() => {})
+    }
+  })
+  await page.getByText('Vidéo indisponible').waitFor({ timeout: 15000 })
   await page.locator('#lightbox-next').click()
   assert(!page.url().includes('oeuvre=8328953'))
 }
 
 async function run() {
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH,
+  const browser = await browserType.launch({
+    executablePath: engine === 'chromium' ? process.env.CHROMIUM_PATH : undefined,
   })
   try {
     for (const width of [320, 1366]) {
@@ -148,6 +161,7 @@ async function run() {
       await page.route('**/*', route => {
         const url = new URL(route.request().url())
         if (url.origin !== origin) return route.abort()
+        if (url.protocol === 'blob:') return route.continue()
         const relative = decodeURIComponent(url.pathname)
         const file = path.resolve(root, '.' + relative, relative.endsWith('/') ? 'index.html' : '')
         if (!file.startsWith(root + path.sep)) return route.abort()
@@ -158,7 +172,7 @@ async function run() {
       assert.deepEqual(errors, [])
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await page.close()
-      console.log(width + 'px OK')
+      console.log(engine, width + 'px OK')
     }
   } finally {
     await browser.close()

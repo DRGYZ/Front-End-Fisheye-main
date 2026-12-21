@@ -53,6 +53,16 @@ node qa/browser.cjs
 
 Si Chromium est déjà installé, définissez `CHROMIUM_PATH` avec le chemin de son exécutable et ignorez la commande d’installation du navigateur.
 
+Pour exécuter le même parcours dans Firefox ou WebKit, installez les moteurs souhaités après Playwright.
+
+```sh
+node qa/node_modules/playwright-core/cli.js install firefox webkit
+node qa/browser.cjs firefox
+node qa/browser.cjs webkit
+```
+
+Le test utilise les fichiers locaux. Les vérifications sur les moteurs de bureau ne couvrent pas les appareils mobiles réels. Sous Windows, WebKit ignore certains liens avec Tab. Le test place alors directement le focus sur ces liens.
+
 Depuis l’annuaire, une vignette change l’aperçu. Le grand aperçu ouvre directement l’œuvre tandis que le nom et le bouton ouvrent le portfolio. Le lien de retour « Photographes » conserve la catégorie et replace le focus sur le nom. En cas de refus du presse-papiers, le lien de l’œuvre apparaît sélectionné pour une copie manuelle.
 
 Dans la visionneuse, le bouton « + Projet » ajoute l’œuvre à la même sélection que les boutons de la grille. Une nouvelle pression la retire. Le récapitulatif et le fichier texte contiennent un lien par œuvre choisie. Les liens ne reprennent que les identifiants du photographe et de l’œuvre. Les coordonnées restent dans le texte du projet.
