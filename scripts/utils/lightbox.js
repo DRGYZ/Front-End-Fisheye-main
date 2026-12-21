@@ -175,6 +175,8 @@ document.getElementById('lightbox-close').addEventListener('click', () => dialog
 closeOnBackdrop(dialog);
 
 dialog.addEventListener('close', () => {
+  // A second work may already be open when the queued event arrives.
+  if (dialog.open) return;
   setWork(null);
   mediaContainer.replaceChildren();
   strip.replaceChildren();

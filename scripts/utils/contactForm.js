@@ -20,6 +20,8 @@ let opener;
 let currentRecipient = '';
 
 export function openContactModal(name, trigger, works = []) {
+  // Clear a previous draft even if its close event has not fired yet.
+  clearDraft();
   const references = document.getElementById('contact-references');
   references.hidden = !works.length;
   references.textContent = works.length ? 'Références du projet · ' + works.map(item => item.title).join(' · ') : '';
@@ -42,6 +44,7 @@ function clearDraft() {
   form.hidden = false;
 }
 dialog.addEventListener('close', () => {
+  if (dialog.open) return;
   clearDraft();
   opener?.focus();
 });

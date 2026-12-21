@@ -96,6 +96,18 @@ async function check(page, width) {
   await page.waitForFunction(() => document.querySelector('.media-card:last-child .media-button img')?.naturalWidth > 0)
   await page.locator('#sort-select').selectOption('title')
   assert(await image.evaluate(el => el.isConnected))
+  // Synchronous reopening leaves the old close event in the browser queue.
+  await page.locator('.media-title-btn').first().click()
+  await page.evaluate(async () => {
+    const dialog = document.querySelector('#lightbox')
+    const closed = new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }))
+    dialog.close()
+    document.querySelectorAll('.media-title-btn')[1].click()
+    await closed
+  })
+  assert.equal(await page.locator('#lightbox-media :is(img,video)').count(), 1)
+  assert.equal(new URL(page.url()).searchParams.get('oeuvre'), await page.locator('.proof-toggle').nth(1).getAttribute('data-id'))
+  await page.keyboard.press('Escape')
   const workId = await page.locator('.proof-toggle').first().getAttribute('data-id')
   await page.locator('.proof-toggle').first().click()
   const title = await page.locator('.media-title').first().innerText()
