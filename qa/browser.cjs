@@ -242,6 +242,23 @@ async function check(page, width) {
   assert((await page.locator('#lightbox-title').innerText()).includes(title))
   assert.equal(await page.locator('#choose-work').getAttribute('aria-pressed'), 'true')
   assert(await page.locator('#lightbox').evaluate(el => el.scrollWidth <= el.clientWidth))
+  // A delayed clipboard response must not steal focus after another visit
+  // to the same work. Use a stub so the real clipboard is never touched.
+  const interrupted = await page.evaluate(async () => {
+    let reject
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => new Promise((_, fail) => { reject = fail }) },
+    })
+    document.querySelector('#share-work').click()
+    document.querySelector('#lightbox-next').click()
+    document.querySelector('#lightbox-prev').click()
+    document.querySelector('#choose-work').focus()
+    reject(new Error('denied'))
+    await Promise.resolve()
+    return !document.querySelector('#work-link').hidden || document.activeElement.id !== 'choose-work'
+  })
+  assert.equal(interrupted, false)
   // Simulate denied clipboard access without writing to the system clipboard.
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
     value: { writeText: async () => { throw new Error('denied') } },

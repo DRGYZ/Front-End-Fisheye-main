@@ -16,7 +16,11 @@ const next = document.getElementById('lightbox-next');
 const manualLink = document.getElementById('work-link');
 const share = document.getElementById('share-work');
 
+// The same work can be revisited before a clipboard promise settles.
+// Each visit and copy attempt supersedes the last one.
+let copyAttempt = 0;
 function setWork(id) {
+  copyAttempt++;
   const url = new URL(location.href);
   if (id == null) url.searchParams.delete('oeuvre');
   else url.searchParams.set('oeuvre', id);
@@ -29,12 +33,13 @@ function setWork(id) {
 
 share.addEventListener('click', async () => {
   const work = mediaItems[activeIndex];
+  const attempt = ++copyAttempt;
   const url = workLink(work, location.href);
   try {
     await navigator.clipboard.writeText(url);
-    if (mediaItems[activeIndex] === work && dialog.open) share.textContent = 'Lien copié';
+    if (attempt === copyAttempt && dialog.open) share.textContent = 'Lien copié';
   } catch {
-    if (mediaItems[activeIndex] !== work || !dialog.open) return;
+    if (attempt !== copyAttempt || !dialog.open) return;
     share.hidden = true;
     manualLink.hidden = false;
     manualLink.value = url;
