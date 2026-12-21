@@ -1,0 +1,72 @@
+const assert = require('node:assert/strict')
+const path = require('node:path')
+const { chromium } = require('playwright-core')
+
+const origin = 'http://localhost'
+const root = path.resolve(__dirname, '..')
+
+async function check(page, width) {
+  await page.goto(origin)
+  const thumb = page.locator('.triptych-thumb').first()
+  await thumb.click()
+  assert(await thumb.evaluate(el => el.matches(':focus')))
+  await page.goto(origin + '/photographer.html?id=195')
+  await page.locator('.media-title').first().waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  const current = await page.locator('.artist-chip[aria-current]').boundingBox()
+  assert(current.x >= 0 && current.x + current.width <= width)
+  await page.locator('.proof-toggle').first().click()
+  const title = await page.locator('.media-title').first().innerText()
+  await page.locator('#proof-contact').click()
+  assert((await page.locator('#contact-references').innerText()).includes(title))
+  for (const [id, value] of Object.entries({
+    'first-name': 'Ada', 'last-name': 'Test', email: 'demo@example.org', message: 'Test <studio>',
+  })) await page.locator('#' + id).fill(value)
+  await page.locator('#contact-form button').click()
+  assert((await page.locator('#contact-preview').innerText()).includes('Test <studio>'))
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !document.querySelector('#message').value)
+  await page.locator('.media-title-btn').first().click()
+  await page.keyboard.press('ArrowRight')
+  const work = await page.locator('#lightbox-title').innerText()
+  await page.reload()
+  await page.locator('#lightbox[open]').waitFor()
+  assert.equal(await page.locator('#lightbox-title').innerText(), work)
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !location.search.includes('oeuvre'))
+}
+
+async function run() {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  })
+  try {
+    for (const width of [320, 1366]) {
+      const page = await browser.newPage({ viewport: { width, height: 820 }, reducedMotion: 'reduce' })
+      page.setDefaultTimeout(5000)
+      const errors = []
+      page.on('pageerror', error => errors.push(error.message))
+      // Serve only the checkout. The test never depends on remote services.
+      await page.route('**/*', route => {
+        const url = new URL(route.request().url())
+        if (url.origin !== origin) return route.abort()
+        const relative = decodeURIComponent(url.pathname)
+        const file = path.resolve(root, '.' + relative, relative.endsWith('/') ? 'index.html' : '')
+        if (!file.startsWith(root + path.sep)) return route.abort()
+        return route.fulfill({ path: file })
+      })
+      await check(page, width)
+      assert.deepEqual(errors, [])
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await page.close()
+      console.log(width + 'px OK')
+    }
+  } finally {
+    await browser.close()
+  }
+}
+
+run().catch(error => {
+  console.error(error)
+  process.exitCode = 1
+})
