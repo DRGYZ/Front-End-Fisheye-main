@@ -43,19 +43,25 @@ function validDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === full;
 }
 
+// Letters, symbols and punctuation count. Blank fillers and isolated
+// accents do not. This checks presence without rewriting anyone's text.
+export function hasContent(value) {
+  return typeof value === 'string' &&
+    /[\p{L}\p{N}\p{P}\p{S}]/u.test(value.replace(/[\p{Default_Ignorable_Code_Point}\u2800]/gu, ''));
+}
+
 // Validate before mounting either page so a malformed record uses the same
 // retry control as a failed download, without leaving a partial portfolio.
 export function validateCatalogue(catalogue) {
   if (!Array.isArray(catalogue?.photographers) || !Array.isArray(catalogue.media)) {
     throw new Error('Catalogue invalide');
   }
-  const text = value => typeof value === 'string' && value.trim().length > 0;
   const id = value => Number.isSafeInteger(value) && value > 0;
   const price = value => Number.isFinite(value) && value >= 0;
   const artists = new Set();
   for (const person of catalogue.photographers) {
     if (!id(person?.id) || artists.has(person.id) || !price(person.price) ||
-        ![person.name, person.city, person.country, person.tagline, person.portrait].every(text)) {
+        ![person.name, person.city, person.country, person.tagline, person.portrait].every(hasContent)) {
       throw new Error('Photographe invalide');
     }
     artists.add(person.id);
@@ -63,8 +69,8 @@ export function validateCatalogue(catalogue) {
 
   const references = new Set();
   for (const work of catalogue.media) {
-    if (!id(work?.id) || !artists.has(work.photographerId) || !text(work.title) || !text(work.description) ||
-        !text(work.image ?? work.video) || (work.image != null && work.video != null) ||
+    if (!id(work?.id) || !artists.has(work.photographerId) || !hasContent(work.title) || !hasContent(work.description) ||
+        !hasContent(work.image ?? work.video) || (work.image != null && work.video != null) ||
         !price(work.price) || !Number.isSafeInteger(work.likes) || work.likes < 0 ||
         !validDate(work.date)) {
       throw new Error('Œuvre invalide');

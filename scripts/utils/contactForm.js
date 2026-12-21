@@ -1,4 +1,4 @@
-import { mediaSources } from '../catalogue.js';
+import { hasContent, mediaSources } from '../catalogue.js';
 import { textElement } from './dom.js';
 import { projectBrief } from './projectBrief.js';
 import { closeOnBackdrop } from './dialog.js';
@@ -23,6 +23,7 @@ function noteField(work) {
   include.setAttribute('aria-label', 'Joindre ' + work.title);
   const image = document.createElement('img');
   image.alt = '';
+  image.addEventListener('error', () => image.remove(), { once: true });
   image.src = mediaSources(work).thumbnail;
   image.loading = 'lazy';
   const name = textElement('span', '', work.title);
@@ -120,7 +121,7 @@ function validate() {
   for (const control of controls) {
     const hint = document.getElementById(control.id + '-error');
     let message = '';
-    if (attempted && !/[^\s\p{Cf}]/u.test(control.value)) message = prompts[control.name];
+    if (attempted && !hasContent(control.value)) message = prompts[control.name];
     else if (attempted && control.validity.typeMismatch) message = 'Vérifiez le format de l’adresse e-mail.';
     if (message) {
       firstInvalid ??= control;

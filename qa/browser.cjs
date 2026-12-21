@@ -246,6 +246,8 @@ async function check(page, width) {
   await note.fill('Lumière <douce>')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.locator('#first-name').fill(' \u200b ')
+  await page.locator('#last-name').fill('\u3164\u2800')
+  await page.locator('#message').fill('\u0301')
   await page.locator('#email').fill('incomplete')
   await page.locator('#contact-form button').click()
   assert.equal(await page.locator('#contact-form [aria-invalid=true]').count(), 4)

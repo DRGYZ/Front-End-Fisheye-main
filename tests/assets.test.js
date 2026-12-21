@@ -56,7 +56,7 @@ test('catalogue records have unambiguous references and usable sorting data', ()
   const photo = catalogue.media[0];
   const check = changes => validateCatalogue({ ...catalogue, media: [{ ...photo, ...changes }] });
   for (const changes of [{ likes: '2' }, { photographerId: 0 }, { date: null },
-    { title: '' }, { description: ' ' }, { video: 'duplicate.mp4' }, { image: undefined }]) {
+    { title: '' }, { title: '\u3164' }, { description: '\u200b' }, { description: ' ' }, { video: 'duplicate.mp4' }, { image: undefined }]) {
     assert.throws(() => check(changes), /Œuvre/);
   }
   assert.throws(() => validateCatalogue({ ...catalogue, media: [photo, photo] }), /double/);
