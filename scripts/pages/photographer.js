@@ -83,7 +83,7 @@ function renderArtistSwitcher(photographers, activeId, category) {
   });
 }
 
-const references = new Set();
+let references = new Set();
 
 function toggleReference(item) {
   if (references.has(item)) references.delete(item);
@@ -120,7 +120,51 @@ function contactArtist(person, trigger) {
   openContactModal(person.name, trigger, [...references]);
 }
 
+const order = document.getElementById('proof-order');
+const orderStatus = order.querySelector('[role="status"]');
+
+function reorder(index, shift) {
+  const items = [...references];
+  const [moved] = items.splice(index, 1);
+  const position = index + shift;
+  items.splice(position, 0, moved);
+  references = new Set(items);
+
+  // Move the existing thumbnail so its loaded preview survives the edit.
+  const strip = document.getElementById('proof-strip');
+  const sibling = strip.children[position];
+  sibling[shift < 0 ? 'before' : 'after'](strip.children[index]);
+  syncProofs();
+  orderStatus.textContent = moved.title + ' · position ' + (position + 1) + ' sur ' + items.length;
+  const row = order.querySelector('ol').children[position];
+  const target = row.querySelector(shift < 0 ? 'button:first-of-type' : 'button:last-of-type');
+  (target.disabled ? row.querySelector('button:enabled') : target).focus();
+}
+
+function syncOrder() {
+  order.hidden = references.size < 2;
+  if (order.hidden) order.open = false;
+  orderStatus.textContent = '';
+  const rows = Array.from(references, (item, index) => {
+    const row = document.createElement('li');
+    const title = textElement('span', '', item.title);
+    title.lang = 'en';
+    row.append(title);
+    for (const shift of [-1, 1]) {
+      const button = textElement('button', 'filter-pill', shift < 0 ? '↑' : '↓');
+      button.type = 'button';
+      button.setAttribute('aria-label', (shift < 0 ? 'Monter ' : 'Descendre ') + item.title);
+      button.disabled = index + shift < 0 || index + shift >= references.size;
+      button.addEventListener('click', () => reorder(index, shift));
+      row.append(button);
+    }
+    return row;
+  });
+  order.querySelector('ol').replaceChildren(...rows);
+}
+
 function syncProofs() {
+  syncOrder();
   const panel = document.querySelector('.proofs');
   panel.hidden = !references.size;
   boardLink.value = selectionLink([...references], location.href);

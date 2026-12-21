@@ -1349,6 +1349,13 @@ dialog::backdrop {
   border-radius: var(--radius-card);
   margin: 0 0 22px;
 }
+#proof-order { min-width: 0; }
+#proof-order[open] { flex-basis: 100%; }
+#proof-order summary { cursor: pointer; font-weight: 600; padding-block: 12px; }
+#proof-order ol { padding-left: 1.6rem; margin-block: 8px; }
+#proof-order li { padding-block: 4px; border-bottom: 1px solid var(--border); }
+#proof-order li span { display: inline-block; vertical-align: middle; width: calc(100% - 100px); overflow-wrap: anywhere; }
+#proof-order button { margin-left: 4px; width: 44px; height: 44px; padding: 0; justify-content: center; }
 .proof-share { min-width: 0; max-width: 100%; }
 .proof-share summary { cursor: pointer; font-weight: 600; padding-block: 12px; }
 .proof-share label { display: block; font-size: .9rem; }

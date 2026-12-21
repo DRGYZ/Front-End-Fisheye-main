@@ -69,6 +69,10 @@ npm ci
 npm run verify
 ```
 
+## Ordre des références
+
+À partir de deux œuvres, ouvrez « Modifier l’ordre ». Les flèches permettent de monter ou descendre chaque œuvre au clavier ou au toucher. Le lien de la sélection, la planche imprimable, la prochaine relecture et le texte de la demande reprennent ce même ordre. Le tri de la galerie reste indépendant.
+
 ## Parcours navigateur facultatif
 
 Avec Node.js 24, depuis la racine du dépôt, Playwright vérifie le parcours à 320 et 1366 px sans serveur ni requêtes externes. Le moteur de test reste séparé de l’application.
