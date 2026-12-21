@@ -1075,7 +1075,7 @@ dialog::backdrop {
 
 .name-fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 12px;
 }
 
@@ -1111,6 +1111,7 @@ dialog::backdrop {
 
 .contact-dialog input,
 .contact-dialog textarea {
+  font-size: max(1rem, 16px);
   width: 100%;
   min-height: 44px;
   padding: 10px 13px;
@@ -1575,7 +1576,6 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   .primary-button, .brand, .filter-pill, .back-link, .artist-chip, .open-portfolio-btn, .sort-select,
   .media-title-btn, .like-button, .proof-toggle, #choose-work, #share-work { min-height: 44px; }
   .contact-dialog .icon-button, .lightbox .icon-button { min-width: 44px; min-height: 44px; }
-  .contact-dialog input, .contact-dialog textarea { font-size: 16px; }
 }
 
 #proof-strip :is(strong, small) { display: none; }
