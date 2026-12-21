@@ -1,7 +1,7 @@
 import { updateVisit } from './history.js';
 import { workLink } from './projectBrief.js';
 import { enableSwipe } from './swipe.js';
-import { mediaSources, workDetails } from '../catalogue.js';
+import { mediaSources, videoInfo, workDetails } from '../catalogue.js';
 import { mediaFactory } from '../factories/media.js';
 import { closeOnBackdrop } from './dialog.js';
 
@@ -145,7 +145,8 @@ function render(direction = 0) {
   showSelection(project.isSelected(media));
   const asset = showAsset(media);
   title.textContent = media.title;
-  document.getElementById('lightbox-details').textContent = workDetails(media);
+  document.getElementById('lightbox-details').textContent = workDetails(media) +
+    (media.video ? ' · ' + videoInfo(media) : '');
   position.textContent = (activeIndex + 1) + ' / ' + mediaItems.length;
   previous.disabled = next.disabled = mediaItems.length < 2;
 

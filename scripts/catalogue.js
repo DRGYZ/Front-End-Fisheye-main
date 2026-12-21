@@ -108,6 +108,15 @@ const euro = new Intl.NumberFormat('fr-FR', {
 const month = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', month: 'long', year: 'numeric' });
 const day = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
 
+const megabytes = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
+
+// Show the cost of playback without making a metadata request for every film.
+export function videoInfo(media) {
+  if (!Number.isSafeInteger(media.seconds) || !Number.isSafeInteger(media.bytes) ||
+      media.seconds <= 0 || media.bytes <= 0) return 'MP4';
+  return media.seconds + ' s · ' + megabytes.format(media.bytes / 1e6) + ' Mo';
+}
+
 export function workDetails(work) {
   const format = work.date.length === 7 ? month : day;
   return format.format(new Date(work.date)) + ' · ' + euro.format(work.price);

@@ -1,4 +1,4 @@
-import { mediaSources } from '../catalogue.js';
+import { mediaSources, videoInfo } from '../catalogue.js';
 import { whenNearby } from '../utils/nearby.js';
 
 export function mediaFactory(media, aboveFold = false) {
@@ -8,7 +8,7 @@ export function mediaFactory(media, aboveFold = false) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'media-button';
-    button.setAttribute('aria-label', (media.video ? 'Ouvrir la vidéo MP4 : ' : 'Ouvrir la photo : ') + media.title);
+    button.setAttribute('aria-label', (media.video ? 'Ouvrir la vidéo MP4 (' + videoInfo(media) + ') : ' : 'Ouvrir la photo : ') + media.title);
     button.setAttribute('aria-haspopup', 'dialog');
 
     const img = document.createElement('img');
@@ -35,7 +35,7 @@ export function mediaFactory(media, aboveFold = false) {
     if (media.video) {
       const badge = document.createElement('span');
       badge.className = 'media-type-badge';
-      badge.textContent = 'VIDÉO MP4';
+      badge.textContent = videoInfo(media);
 
       const play = document.createElement('span');
       play.className = 'media-play';
@@ -50,11 +50,11 @@ export function mediaFactory(media, aboveFold = false) {
   function getLightboxDOM() {
     if (media.video) {
       const video = document.createElement('video');
+      video.preload = 'none';
       video.src = sources.full;
       video.poster = sources.preview;
       video.controls = true;
       video.playsInline = true;
-      video.preload = 'metadata';
       video.setAttribute('aria-label', media.title);
       return video;
     }

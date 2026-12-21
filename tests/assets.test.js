@@ -3,7 +3,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { mediaSources, portraitSources, validateCatalogue, workDetails } from '../scripts/catalogue.js';
+import { mediaSources, portraitSources, validateCatalogue, videoInfo, workDetails } from '../scripts/catalogue.js';
 
 const root = new URL('../', import.meta.url);
 const catalogue = JSON.parse(await readFile(new URL('data/photographers.json', root), 'utf8'));
@@ -81,4 +81,14 @@ test('work details preserve month precision and the calendar day', () => {
   const details = date => workDetails({ date, price: 70 }).replace(/\s/g, ' ');
   assert.equal(details('2013-02'), 'février 2013 · 70 €');
   assert.match(details('2020-03-01'), /^1 mars 2020 · 70 €/);
+});
+
+test('video labels use local file sizes and rounded playback durations', async () => {
+  for (const item of catalogue.media.filter(work => work.video)) {
+    const file = await stat(new URL(mediaSources(item).full, root));
+    assert.equal(item.bytes, file.size);
+    assert.match(videoInfo(item), /^\d+ s · [0-9,]+ Mo$/);
+  }
+  assert.equal(videoInfo({ seconds: 11, bytes: 1223798 }), '11 s · 1,2 Mo');
+  assert.equal(videoInfo({}), 'MP4');
 });

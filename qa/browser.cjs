@@ -424,10 +424,16 @@ async function checkMediaRecovery(page) {
   assert(await active.evaluate(el => el.matches(':focus') && el.getAttribute('aria-pressed') === 'true'))
 
   const videoLink = origin + '/photographer.html?id=82&oeuvre=8328953'
-  await page.route('**/*.mp4', reject)
+  const clips = []
+  await page.route('**/*.mp4', route => {
+    clips.push(route.request().url())
+    return reject(route)
+  })
   await page.goto(videoLink)
   await page.locator('#lightbox[open]').waitFor()
-  // WebKit can defer loading media until playback is explicitly requested.
+  assert.match(await page.locator('#lightbox-details').innerText(), /11 s · 1,2 Mo/)
+  assert.equal(await page.locator('#lightbox-media video').getAttribute('preload'), 'none')
+  assert.deepEqual(clips, [])
   await page.locator('#lightbox-media').evaluate(container => {
     const video = container.querySelector('video')
     if (video) {
@@ -449,7 +455,7 @@ async function checkMediaRecovery(page) {
   await page.locator('#sort-select').selectOption('title')
   assert.equal(await page.locator('#sort-select').inputValue(), 'title')
 
-  await page.unroute('**/*.mp4', reject)
+  await page.unroute('**/*.mp4')
   let finish
   const held = new Promise(resolve => { finish = resolve })
   await page.route('**/*.mp4', async route => {
