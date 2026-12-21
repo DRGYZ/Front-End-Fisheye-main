@@ -35,6 +35,14 @@ async function check(page, width) {
   await page.evaluate(() => document.fonts.ready)
   const current = await page.locator('.artist-chip[aria-current]').boundingBox()
   assert(current.x >= 0 && current.x + current.width <= width)
+  await page.locator('.artist-chip').last().focus()
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press('Shift+Tab')
+    assert(await page.locator('.artist-chip:focus').evaluate(el => {
+      const rect = el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))
+    }))
+  }
   const image = await page.locator('.media-button img').first().elementHandle()
   await page.locator('#sort-select').selectOption('title')
   assert(await image.evaluate(el => el.isConnected))

@@ -66,6 +66,11 @@ function renderArtistSwitcher(photographers, activeId) {
       return link;
     }),
   );
+  switcher.addEventListener('focusin', ({ target }) => {
+    if (switcher.scrollWidth > switcher.clientWidth) {
+      target.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+  });
   switcher.hidden = false;
   document.fonts.ready.then(() => {
     const active = switcher.querySelector('[aria-current="page"]');
