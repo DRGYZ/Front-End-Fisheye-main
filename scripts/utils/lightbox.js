@@ -1,3 +1,4 @@
+import { enableSwipe } from './swipe.js';
 import { mediaSources } from '../catalogue.js';
 import { mediaFactory } from '../factories/media.js';
 import { closeOnBackdrop } from './dialog.js';
@@ -100,6 +101,10 @@ export function openLightbox(index, items, trigger) {
   render();
 }
 
+enableSwipe(mediaContainer, step => {
+  if (mediaItems.length > 1 && !mediaContainer.querySelector('video')) move(step, true);
+});
+
 previous.addEventListener('click', (event) => move(-1, event.detail > 0));
 next.addEventListener('click', (event) => move(1, event.detail > 0));
 document.getElementById('lightbox-close').addEventListener('click', () => dialog.close());
@@ -113,7 +118,14 @@ dialog.addEventListener('close', () => {
 });
 
 dialog.addEventListener('keydown', (event) => {
-  if (mediaItems.length < 2 || event.target instanceof HTMLVideoElement || event.altKey) return;
+  if (mediaItems.length < 2 || event.target instanceof HTMLVideoElement || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'Home' || event.key === 'End') {
+    event.preventDefault();
+    activeIndex = event.key === 'Home' ? 0 : mediaItems.length - 1;
+    render();
+    if (strip.contains(event.target)) strip.children[activeIndex].focus({ preventScroll: true });
+    return;
+  }
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     move(event.key === 'ArrowLeft' ? -1 : 1, false);

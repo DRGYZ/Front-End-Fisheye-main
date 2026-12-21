@@ -7,6 +7,12 @@ const root = path.resolve(__dirname, '..')
 
 async function check(page, width) {
   await page.goto(origin)
+  const lead = page.locator('.triptych-lead').first()
+  const label = await lead.innerText()
+  const touch = { pointerType: 'touch', isPrimary: true, pointerId: 7, clientY: 100 }
+  await lead.dispatchEvent('pointerdown', { ...touch, clientX: 120 })
+  await lead.dispatchEvent('pointerup', { ...touch, clientX: 45 })
+  assert.notEqual(await lead.innerText(), label)
   const thumb = page.locator('.triptych-thumb').first()
   await thumb.click()
   assert(await thumb.evaluate(el => el.matches(':focus')))
@@ -28,6 +34,7 @@ async function check(page, width) {
   await page.waitForFunction(() => !document.querySelector('#message').value)
   await page.locator('.media-title-btn').first().click()
   await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('End')
   const work = await page.locator('#lightbox-title').innerText()
   await page.reload()
   await page.locator('#lightbox[open]').waitFor()

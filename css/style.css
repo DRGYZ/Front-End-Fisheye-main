@@ -1318,3 +1318,5 @@ dialog::backdrop {
   .artist-switcher { flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px 8px; }
   .artist-chip { flex: 0 0 auto; }
 }
+
+.triptych-lead, .lightbox-media:has(> img) { touch-action: pan-y pinch-zoom; }

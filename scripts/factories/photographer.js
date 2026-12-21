@@ -1,3 +1,4 @@
+import { enableSwipe } from '../utils/swipe.js';
 import {
   dailyRate,
   mediaSources,
@@ -139,6 +140,12 @@ export function photographerFactory(person, mediaItems = []) {
         syncTriptych(true);
       });
       side.append(button);
+    }
+    if (previewFrames.length > 1) {
+      enableSwipe(leadLink, step => {
+        focusIdx = (focusIdx + step + previewFrames.length) % previewFrames.length;
+        syncTriptych(true);
+      });
     }
     syncTriptych(false);
     triptych.append(leadLink, side);
