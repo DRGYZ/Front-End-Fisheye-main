@@ -246,7 +246,7 @@ async function init() {
 
     if (!items.length) {
       portfolio.querySelector('.gallery-toolbar').hidden = true;
-      document.getElementById('floating-summary').hidden = true;
+      document.getElementById('portfolio-totals').hidden = true;
       gallery.append(textElement('p', 'page-status', 'Aucun média dans ce portfolio.'));
       return;
     }

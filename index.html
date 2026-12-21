@@ -38,10 +38,10 @@
     <main class="shell directory" id="main" tabindex="-1">
       <section class="dir-hero" aria-labelledby="directory-heading">
         <div>
-          <p class="eyebrow">Collection printemps</p>
-          <h1 id="directory-heading" class="dir-title">Six regards sur le monde</h1>
-          <p class="dir-lead">Changez d’aperçu avec les vignettes ou ouvrez la grande image.</p>
+          <p class="eyebrow">Les portfolios</p>
+          <h1 id="directory-heading" class="dir-title">Six regards <em>sur le monde</em></h1>
         </div>
+        <p class="dir-lead">Changez d’aperçu avec les vignettes ou ouvrez la grande image.</p>
       </section>
 
       <p id="directory-status" class="page-status" role="status" hidden>Chargement des portfolios…</p>
@@ -69,7 +69,12 @@
       <div id="directory-browser" hidden>
         <div class="filter-bar">
           <div id="directory-filters" role="group" aria-label="Filtrer par spécialité"></div>
-          <button type="button" class="filter-pill" id="open-search" aria-haspopup="dialog">Chercher une œuvre</button>
+          <button type="button" class="filter-pill" id="open-search" aria-haspopup="dialog">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/>
+            </svg>
+            Chercher une œuvre
+          </button>
           <button type="button" class="filter-pill" id="rate-order" aria-pressed="false" aria-controls="photographer-roster">Tarif journalier croissant <span aria-hidden="true">↑</span></button>
         </div>
         <div class="roster-grid" id="photographer-roster"></div>

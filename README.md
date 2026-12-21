@@ -4,6 +4,8 @@ J’ai développé ce site pour le parcours front-end d’OpenClassrooms. On peu
 
 [Voir la démo GitHub Pages](https://drgyz.github.io/Front-End-Fisheye-main/) · [Guide détaillé](docs/guide.md) · [Tests navigateur](qa/README.md)
 
+![Annuaire des photographes et triptyques de Mimi Keel et Ellie-Rose Wilkens](docs/screenshots/accueil.jpg)
+
 ## Lancer le projet
 
 Le site utilise HTML, CSS et JavaScript. Il peut être servi directement depuis la racine du dépôt.
@@ -26,7 +28,7 @@ Ouvrez le portfolio de Mimi Keel, filtrez les photos et ouvrez « Lonesome ». A
 
 Réorganisez la sélection pour préparer une planche imprimable. Les annotations restent dans la demande à télécharger. Aucune demande n’est envoyée par le site.
 
-[Voir une page portfolio](docs/screenshots/portfolio.webp)
+[Voir une page portfolio](docs/screenshots/photographe.jpg)
 
 Le catalogue se trouve dans `data/photographers.json`. Les pages et interactions sont dans `scripts/`, les aperçus dans `assets/previews/` et les fichiers plein écran dans `assets/photographers/`.
 

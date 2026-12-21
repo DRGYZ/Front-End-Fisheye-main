@@ -408,6 +408,9 @@ async function check(page, width) {
 async function checkWorkSearch(page) {
   await page.goto(origin)
   const open = page.locator('#open-search')
+  // The key press can race the catalogue fetch. Only a visible trigger
+  // is reachable from the keyboard, even after the document loads.
+  await open.waitFor()
   await open.press('Enter')
   const query = page.locator('#work-query')
   await page.locator('#work-query:focus').waitFor()
