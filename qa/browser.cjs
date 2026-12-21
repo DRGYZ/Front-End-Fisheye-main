@@ -398,6 +398,9 @@ async function checkWorkSearch(page) {
   await page.locator('#work-query:focus').waitFor()
   const y = (await query.boundingBox()).y
   const hits = page.locator('#search-hits a')
+  await query.fill('vidéos chevaux montagnes')
+  assert.equal(await hits.count(), 1)
+  assert.match(await hits.first().innerText(), /Wild horses in the mountains/)
   await query.fill('introuvable')
   await page.getByText(/Aucune œuvre trouvée/).waitFor()
   await page.locator('.search-examples button').first().click()

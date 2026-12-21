@@ -6,7 +6,7 @@
 
 ![L’annuaire des photographes](screenshots/directory.webp)
 
-« Chercher une œuvre » explore les six portfolios, quelle que soit la spécialité affichée. Essayez « lac », « mariage Mimi », « sport » ou « vidéo montagne ». Entrée place le focus sur le premier résultat. Les flèches haut et bas parcourent les œuvres. Depuis le premier lien, la flèche haut revient au champ de recherche. Chaque lien ouvre l’œuvre directement. Précédent retrouve la liste et le dernier lien choisi. Seuls les identifiants publics des œuvres sont ajoutés à l’historique, jamais la saisie. Les mots sont comparés sans accents. À partir de quatre lettres, on peut saisir le début d’un mot.
+« Chercher une œuvre » explore les six portfolios, quelle que soit la spécialité affichée. Essayez « lac », « mariage Mimi », « sport » ou « vidéo montagne ». Entrée place le focus sur le premier résultat. Les flèches haut et bas parcourent les œuvres. Depuis le premier lien, la flèche haut revient au champ de recherche. Chaque lien ouvre l’œuvre directement. Précédent retrouve la liste et le dernier lien choisi. Seuls les identifiants publics des œuvres sont ajoutés à l’historique, jamais la saisie. Les mots sont comparés sans accents. Les sujets courants acceptent le singulier et le pluriel. « Vidéos chevaux montagnes » retrouve ainsi le même film que « vidéo cheval montagne ». À partir de quatre lettres, on peut saisir le début d’un mot.
 
 Les 59 descriptions françaises portent sur les photos ou les affiches des vidéos. Les titres originaux restent visibles. Les séries proviennent des noms de fichiers du catalogue.
 

@@ -7,6 +7,22 @@ function words(text) {
     .replace(/\p{M}/gu, '').match(/[\p{L}\d]+/gu) ?? [];
 }
 
+// Normalize the collection's subject vocabulary only. A blanket rule
+// dropping the last s would change names such as Paris and Buenos Aires.
+const subjects = new Map([
+  ['chevaux', 'cheval'], ['animaux', 'animal'], ['oiseaux', 'oiseau'],
+  ['bateaux', 'bateau'], ['yeux', 'oeil'],
+]);
+for (const word of [
+  'photo', 'video', 'mariage', 'portrait', 'voyage', 'evenement', 'sport',
+  'montagne', 'lac', 'pont', 'concert', 'plage', 'ville', 'rue', 'tour',
+  'chien', 'chiot', 'modele', 'femme', 'homme', 'enfant', 'couple', 'arbre',
+]) subjects.set(word + 's', word);
+
+function searchWords(text) {
+  return words(text).map(word => subjects.get(word) ?? word);
+}
+
 // The supplied filenames identify the series even when the English title
 // does not mention it (e.g. Jump! belongs to Sport).
 const series = new Map([
@@ -23,12 +39,12 @@ export function createWorkSearch(photographers, media) {
     const name = names.get(work.photographerId);
     const type = work.video ? 'Vidéo' : 'Photo';
     const theme = series.get((work.image ?? work.video).split('_')[0].toLowerCase());
-    const terms = words([name, work.title, work.description, type, theme].join(' '));
+    const terms = searchWords([name, work.title, work.description, type, theme].join(' '));
     return { work, name, type, theme, terms };
   });
   return (query, previous) => {
     if (previous) return entries.filter(entry => previous.has(workKey(entry.work)));
-    const tokens = words(query);
+    const tokens = searchWords(query);
     if (!tokens.length) return [];
     return entries.filter(({ terms }) => tokens.every(token =>
       terms.some(term => token.length < 4 ? term === token : term.startsWith(token))));

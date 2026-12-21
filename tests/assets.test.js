@@ -113,3 +113,22 @@ test('each work has a distinct description and is findable by title', () => {
     assert(search(work.title).some(entry => entry.work === work && entry.theme), work.title);
   }
 });
+
+test('singular and plural subjects find the same works without shortening proper names', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  const hits = query => search(query).map(entry => entry.work.id);
+  for (const [one, many] of [
+    ['photo', 'photos'], ['video', 'vidéos'], ['lac', 'lacs'], ['mariage', 'mariages'],
+    ['portrait', 'portraits'], ['cheval', 'chevaux'], ['animal', 'animaux'],
+    ['montagne', 'montagnes'], ['oiseau', 'oiseaux'],
+  ]) {
+    assert.ok(hits(one).length, one);
+    assert.deepEqual(hits(one), hits(many), one);
+  }
+  assert.equal(hits('photos').length, 53);
+  assert.equal(hits('vidéos').length, 6);
+  assert.equal(hits('photos vidéos').length, 0);
+  assert.deepEqual(hits('vidéos chevaux montagnes'), hits('vidéo cheval montagne'));
+  assert.ok(hits('vidéo cheval montagne').length);
+  assert.equal(hits('Paris').length, 1);
+});
