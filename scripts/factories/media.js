@@ -1,5 +1,18 @@
 import { mediaSources } from '../catalogue.js';
 
+// Gallery cards stay cached through sorting and filtering. Promote their
+// previews once, when close to view, with sizes matching the grid density.
+const pending = new WeakMap();
+const nearby = typeof IntersectionObserver === 'undefined' ? null :
+  new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting || !target.isConnected) continue;
+      nearby.unobserve(target);
+      pending.get(target)?.();
+      pending.delete(target);
+    }
+  }, { rootMargin: '300px 0px' });
+
 export function mediaFactory(media, aboveFold = false) {
   const sources = mediaSources(media);
 
@@ -11,10 +24,12 @@ export function mediaFactory(media, aboveFold = false) {
     button.setAttribute('aria-haspopup', 'dialog');
 
     const img = document.createElement('img');
-    img.src = media.image ? sources.full : sources.preview;
-    if (media.image) {
-      img.srcset = sources.preview + ' 760w, ' + sources.full + ' 1600w';
-      img.sizes = '(max-width: 760px) 100vw, (max-width: 1024px) 50vw, 440px';
+    function loadPreview() {
+      if (media.image) {
+        img.sizes = 'auto, (max-width: 760px) 100vw, (max-width: 1024px) 50vw, 440px';
+        img.srcset = sources.preview + ' 760w, ' + sources.full + ' 1600w';
+      }
+      img.src = sources.preview;
     }
     img.alt = '';
     img.addEventListener('error', () => {
@@ -23,6 +38,11 @@ export function mediaFactory(media, aboveFold = false) {
     }, { once: true });
     img.loading = aboveFold ? 'eager' : 'lazy';
     img.decoding = 'async';
+    if (aboveFold || !nearby) loadPreview();
+    else {
+      pending.set(img, loadPreview);
+      nearby.observe(img);
+    }
     button.append(img);
 
     const plate = document.createElement('span');

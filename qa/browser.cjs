@@ -65,6 +65,10 @@ async function check(page, width) {
     }))
   }
   const image = await page.locator('.media-button img').first().elementHandle()
+  const distant = page.locator('.media-button img').last()
+  if (width === 320) assert.equal(await distant.getAttribute('src'), null)
+  await distant.scrollIntoViewIfNeeded()
+  await page.waitForFunction(() => document.querySelector('.media-card:last-child .media-button img')?.naturalWidth > 0)
   await page.locator('#sort-select').selectOption('title')
   assert(await image.evaluate(el => el.isConnected))
   const workId = await page.locator('.proof-toggle').first().getAttribute('data-id')

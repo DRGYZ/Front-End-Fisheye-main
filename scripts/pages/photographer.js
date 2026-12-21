@@ -267,7 +267,7 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
     card.className = 'media-card';
     card.dataset.mediaId = String(media.id);
 
-    const preview = mediaFactory(media, index < 3).getCardDOM();
+    const preview = mediaFactory(media, index === 0).getCardDOM();
     preview.addEventListener('click', () => showWork(currentGallery.indexOf(media), preview));
 
     const caption = document.createElement('div');
