@@ -1,3 +1,4 @@
+import { updateVisit } from '../utils/history.js';
 import {
   CATEGORIES,
   dailyRate,
@@ -324,12 +325,13 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
 
 async function init() {
   const params = new URLSearchParams(location.search);
-  const id = Number(params.get('id'));
+  const rawId = params.get('id');
+  const id = Number(rawId);
   const category = CATEGORIES.find(entry => entry.id === params.get('categorie'));
   const back = document.querySelector('.back-link');
   if (category) back.search = '?categorie=' + category.id;
   if (id) back.hash = 'artiste-' + id;
-  if (!Number.isSafeInteger(id) || id <= 0) {
+  if (!Number.isSafeInteger(id) || id <= 0 || rawId !== String(id)) {
     status.textContent = 'Ce portfolio est introuvable.';
     return;
   }
@@ -355,7 +357,20 @@ async function init() {
       return;
     }
 
-    let activeType = 'all';
+    // Keep view preferences with this visit. Copied links still open the full
+    // gallery, independently of the sender's sort, density and media filter.
+    const requested = params.get('oeuvre');
+    const saved = history.state?.gallery;
+    const type = saved?.type;
+    const target = items.find(item => String(item.id) === requested);
+    let activeType = ['image', 'video'].includes(type) && items.some(item => item[type]) &&
+      (!target || target[type]) ? type : 'all';
+    sort.value = Object.hasOwn(sortBy, saved?.sort) ? saved.sort : 'popularity';
+
+    function rememberView() {
+      const view = { type: activeType, sort: sort.value, density: gallery.dataset.density };
+      updateVisit(location.href, { ...history.state, gallery: view });
+    }
 
     function renderMediaFilters() {
       const types = [
@@ -377,6 +392,7 @@ async function init() {
             for (const filter of mediaFilters.children) {
               filter.setAttribute('aria-pressed', String(filter === btn));
             }
+            rememberView();
             applySort(false);
           });
           return btn;
@@ -396,21 +412,29 @@ async function init() {
     }
 
     if (densityToggle) {
-      densityToggle.querySelectorAll('[data-density]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          gallery.dataset.density = btn.dataset.density;
-          densityToggle.querySelectorAll('[data-density]').forEach((other) => {
-            other.setAttribute('aria-pressed', String(other === btn));
-          });
+      const choices = densityToggle.querySelectorAll('[data-density]');
+      function setDensity(value) {
+        gallery.dataset.density = value;
+        for (const button of choices) {
+          button.setAttribute('aria-pressed', String(button.dataset.density === value));
+        }
+      }
+      setDensity(saved?.density === '2' ? '2' : '3');
+      for (const button of choices) {
+        button.addEventListener('click', () => {
+          setDensity(button.dataset.density);
+          rememberView();
         });
-      });
+      }
     }
 
     renderMediaFilters();
-    sort.addEventListener('change', () => applySort(true));
+    sort.addEventListener('change', () => {
+      rememberView();
+      applySort(true);
+    });
     const sorted = applySort(false);
     updateLikesTotal(items);
-    const requested = params.get('oeuvre');
     if (params.has('references')) {
       for (const work of restoreReferences(params.get('references'), items)) references.add(work);
       if (references.size) {

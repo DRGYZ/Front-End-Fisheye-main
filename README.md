@@ -42,7 +42,7 @@ Un clic accidentel autour du formulaire laisse le brouillon ouvert dès qu’un 
 
 ### Partager une œuvre
 
-Ouvrir un média et utiliser « Copier le lien » ou copier l’adresse du navigateur. Le paramètre `oeuvre` suit les flèches et les vignettes. Un lien partagé ouvre l’œuvre dans le portfolio complet, avec le tri par défaut. Échap retire le paramètre et rend le focus à la carte. Un identifiant inconnu laisse la galerie accessible.
+Ouvrir un média et utiliser « Copier le lien » ou copier l’adresse du navigateur. Le paramètre `oeuvre` suit les flèches et les vignettes. Le rechargement retrouve le tri, la densité et le filtre de cette visite. Si le filtre masque l’œuvre demandée, la galerie affiche tous les médias. Un lien partagé ouvre l’œuvre dans le portfolio complet, avec le tri par défaut. Échap retire le paramètre et rend le focus à la carte. Un identifiant inconnu laisse la galerie accessible.
 
 Depuis l’annuaire, une vignette change l’aperçu. Le grand aperçu ouvre directement l’œuvre tandis que le nom et le bouton ouvrent le portfolio. Le lien de retour « Photographes » conserve la catégorie, retrouve l’aperçu ouvert depuis l’annuaire et replace le focus sur le nom. Sur la planche, les flèches gauche et droite changent l’aperçu, Début et Fin rejoignent le premier et le dernier cadre. En cas de refus du presse-papiers, le lien de l’œuvre apparaît sélectionné pour une copie manuelle.
 

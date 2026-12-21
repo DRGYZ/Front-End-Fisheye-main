@@ -1,3 +1,4 @@
+import { updateVisit } from '../utils/history.js';
 import {
   CATEGORIES,
   photographerTags,
@@ -38,7 +39,7 @@ function renderFilterPills() {
         url.hash = '';
         if (activeCategory === 'all') url.searchParams.delete('categorie');
         else url.searchParams.set('categorie', activeCategory);
-        history.replaceState(history.state, '', url);
+        updateVisit(url);
         for (const pill of filtersBar.children) {
           pill.setAttribute('aria-pressed', String(pill === button));
         }

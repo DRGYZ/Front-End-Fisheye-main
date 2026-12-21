@@ -1,3 +1,4 @@
+import { updateVisit } from './history.js';
 import { workLink } from './projectBrief.js';
 import { enableSwipe } from './swipe.js';
 import { mediaSources, workDetails } from '../catalogue.js';
@@ -19,7 +20,7 @@ function setWork(id) {
   const url = new URL(location.href);
   if (id == null) url.searchParams.delete('oeuvre');
   else url.searchParams.set('oeuvre', id);
-  history.replaceState(history.state, '', url);
+  updateVisit(url);
   manualLink.hidden = true;
   manualLink.value = '';
   share.hidden = false;

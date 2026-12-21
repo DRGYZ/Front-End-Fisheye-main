@@ -189,6 +189,29 @@ async function checkCatalogueRecovery(page) {
   const details = page.locator('[data-media-id="73852953"] .media-sub')
   assert.match(await details.textContent(), /février 2013 · 70/)
   assert.equal(await page.locator('#lightbox-details').textContent(), await details.textContent())
+  await page.goto(origin + '/photographer.html?id=082')
+  await page.getByText('Ce portfolio est introuvable.').waitFor()
+  const profile = origin + '/photographer.html?id=82'
+  await page.goto(profile)
+  await page.locator('#media-filters button').nth(1).click()
+  await page.locator('#sort-select').selectOption('title')
+  const compact = page.locator('button[data-density="2"]')
+  if (await compact.isVisible()) await compact.click()
+  const titles = await page.locator('.media-title').allTextContents()
+  await page.locator('.media-title').first().click()
+  await page.locator('#lightbox[open]').waitFor()
+  const sharedWork = page.url()
+  await page.reload()
+  await page.locator('#lightbox[open]').waitFor()
+  assert.equal(await page.locator('#sort-select').inputValue(), 'title')
+  assert.deepEqual(await page.locator('.media-title').allTextContents(), titles)
+  if (await compact.isVisible()) assert.equal(await compact.getAttribute('aria-pressed'), 'true')
+  await page.goto(origin)
+  await page.goto(sharedWork)
+  await page.locator('#lightbox[open]').waitFor()
+  assert.equal(await page.locator('#sort-select').inputValue(), 'popularity')
+  assert(await page.locator('.media-title').count() > titles.length)
+
   const direct = origin + '/photographer.html?id=82&oeuvre=342550'
   await page.route('**/scripts/utils/lightbox.js', route => route.abort(), { times: 1 })
   await page.goto(direct)
@@ -253,6 +276,15 @@ async function checkMediaRecovery(page) {
   await page.getByText('Vidéo indisponible').waitFor({ timeout: 15000 })
   await page.locator('#lightbox-next').click()
   assert(!page.url().includes('oeuvre=8328953'))
+  await page.evaluate(() => {
+    history.replaceState = () => { throw new DOMException('Denied', 'SecurityError') }
+  })
+  const title = await page.locator('#lightbox-title').innerText()
+  await page.locator('#lightbox-next').click()
+  assert.notEqual(await page.locator('#lightbox-title').innerText(), title)
+  await page.keyboard.press('Escape')
+  await page.locator('#sort-select').selectOption('title')
+  assert.equal(await page.locator('#sort-select').inputValue(), 'title')
 }
 
 async function checkTouch(page) {
