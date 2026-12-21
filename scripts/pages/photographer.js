@@ -181,6 +181,14 @@ function renderGallery(visibleItems, animateFlip = false) {
     title.id = 'work-title-' + media.id;
     const choose = createProofButton(media, title.id);
     card.append(preview, caption, choose);
+    if (media.video && media.scene) {
+      const scene = document.createElement('details');
+      scene.className = 'film-description';
+      const summary = textElement('summary', '', 'Déroulé de la vidéo');
+      summary.setAttribute('aria-label', 'Déroulé de la vidéo · ' + media.title);
+      scene.append(summary, textElement('p', '', media.scene));
+      card.append(scene);
+    }
     cardCache.set(media, card);
     return card;
   });

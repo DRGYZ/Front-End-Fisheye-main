@@ -142,3 +142,14 @@ test('French articles need not occur in the author, title or description', () =>
   assert.deepEqual(hits('les vidéos des chevaux'), hits('vidéos chevaux'));
   assert.deepEqual(hits('l’architecture'), hits('architecture'));
 });
+
+test('all six films describe the action independently of their posters', () => {
+  const films = catalogue.media.filter(work => work.video);
+  assert.equal(films.length, 6);
+  for (const film of films) {
+    assert.ok(film.scene.trim());
+    assert.notEqual(film.scene, film.description);
+  }
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  assert.deepEqual(search('crinière').map(entry => entry.work.title), ['Wooden sculpture of a horse']);
+});

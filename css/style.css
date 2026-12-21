@@ -909,6 +909,15 @@ img, svg, video { display: block; max-width: 100%; }
   overflow-wrap: anywhere;
 }
 
+.film-description {
+  padding: 0 12px;
+  font-size: .9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.film-description summary { padding-block: 12px; cursor: pointer; font-weight: 600; }
+.film-description p { margin: 0 0 14px; }
+
 .media-sub {
   display: block;
   margin-top: 2px;
@@ -1620,7 +1629,7 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   }
   .media-caption::before { content: counter(plate, decimal-leading-zero); font: 9pt var(--font-mono); }
   .media-card:has(.media-play) .media-title::after { content: " · Vidéo"; color: var(--accent-hover); }
-  .media-button, .like-button, .proof-toggle { display: none; }
+  .media-button, .like-button, .proof-toggle, .film-description { display: none; }
   .media-title-btn { display: flex; justify-content: space-between; align-items: baseline; gap: 5mm; padding-block: 3mm; }
   .media-sub { font-size: 9pt; white-space: nowrap; }
 

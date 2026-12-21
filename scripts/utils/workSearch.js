@@ -41,7 +41,7 @@ export function createWorkSearch(photographers, media) {
     const name = names.get(work.photographerId);
     const type = work.video ? 'Vidéo' : 'Photo';
     const theme = series.get((work.image ?? work.video).split('_')[0].toLowerCase());
-    const terms = searchWords([name, work.title, work.description, type, theme].join(' '));
+    const terms = searchWords([name, work.title, work.description, work.scene, type, theme].join(' '));
     return { work, name, type, theme, terms };
   });
   return (query, previous) => {
@@ -86,7 +86,7 @@ export function setupWorkSearch(photographers, media) {
       row.querySelector('img').src = mediaSources(work).thumbnail;
       row.querySelector('strong').textContent = work.title;
       row.querySelector('small').textContent = [name, type, theme].filter(Boolean).join(' · ');
-      row.querySelector('span span').textContent = work.description;
+      row.querySelector('span span').textContent = work.scene || work.description;
       return row;
     }));
   }

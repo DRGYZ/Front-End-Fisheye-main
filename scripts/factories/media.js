@@ -57,7 +57,7 @@ export function mediaFactory(media, aboveFold = false) {
       video.controls = true;
       video.playsInline = true;
       video.setAttribute('aria-label', media.title);
-      video.setAttribute('aria-description', 'Affiche · ' + media.description);
+      video.setAttribute('aria-description', media.scene || 'Affiche · ' + media.description);
       return video;
     }
 
