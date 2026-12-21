@@ -222,13 +222,28 @@ async function checkMediaRecovery(page) {
   assert(!page.url().includes('oeuvre=8328953'))
 }
 
+async function checkTouch(page) {
+  await page.goto(origin + '/photographer.html?id=243')
+  await page.locator('.proof-toggle').first().tap()
+  await page.locator('#proof-review').tap()
+  const close = page.locator('#lightbox-close')
+  assert((await close.boundingBox()).width >= 44)
+  await close.tap()
+  await page.locator('#proof-contact').tap()
+  await page.locator('#contact-form button').tap()
+  assert.equal(await page.locator('[aria-invalid=true]').count(), 4)
+  await page.locator('#contact-close').tap()
+}
+
 async function run() {
   const browser = await browserType.launch({
     executablePath: engine === 'chromium' ? process.env.CHROMIUM_PATH : undefined,
   })
   try {
-    for (const width of [320, 1366]) {
-      const page = await browser.newPage({ viewport: { width, height: 820 }, reducedMotion: 'reduce' })
+    const cases = [{ width: 320 }, { width: 1366 }]
+    if (engine === 'chromium') cases.push({ width: 360, touch: true })
+    for (const { width, touch = false } of cases) {
+      const page = await browser.newPage({ viewport: { width, height: 820 }, hasTouch: touch, reducedMotion: 'reduce' })
       page.setDefaultTimeout(5000)
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
@@ -242,13 +257,17 @@ async function run() {
         if (!file.startsWith(root + path.sep)) return route.abort()
         return route.fulfill({ path: file })
       })
-      await check(page, width)
-      await checkCatalogueRecovery(page)
-      await checkMediaRecovery(page)
+      if (touch) {
+        await checkTouch(page)
+      } else {
+        await check(page, width)
+        await checkCatalogueRecovery(page)
+        await checkMediaRecovery(page)
+      }
       assert.deepEqual(errors, [])
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await page.close()
-      console.log(engine, width + 'px OK')
+      console.log(engine, width + 'px', touch ? 'touch OK' : 'OK')
     }
   } finally {
     await browser.close()

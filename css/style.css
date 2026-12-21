@@ -1368,6 +1368,7 @@ dialog::backdrop {
   border-color: var(--accent);
 }
 #contact-references {
+  margin-bottom: 16px;
   font-size: .9rem;
   padding: .8rem;
   border: 1px solid currentColor;
@@ -1406,4 +1407,12 @@ dialog::backdrop {
     height: max(120px, calc(100dvh - 9rem));
     max-height: none;
   }
+}
+
+@media screen and (pointer: coarse) {
+  .folio-name a { display: inline-flex; align-items: center; min-height: 44px; }
+  .primary-button, .brand, .filter-pill, .back-link, .artist-chip, .open-portfolio-btn, .sort-select,
+  .media-title-btn, .like-button, .proof-toggle, #choose-work, #share-work { min-height: 44px; }
+  .contact-dialog .icon-button, .lightbox .icon-button { min-width: 44px; min-height: 44px; }
+  .contact-dialog input, .contact-dialog textarea { font-size: 16px; }
 }
