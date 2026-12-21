@@ -137,7 +137,7 @@ try {
     browser.hidden = false;
     artist?.card.querySelector('.folio-name a')?.focus();
     status.hidden = true;
-    if (media.length) setupWorkSearch(photographers, media);
+    if (media.length) setupWorkSearch(photographers, media, () => ({ category: activeCategory, byRate }));
     else document.getElementById('open-search').hidden = true;
   } else {
     status.textContent = 'Aucun portfolio disponible.';

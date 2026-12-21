@@ -130,6 +130,16 @@ export function photographerTags(id) {
   return SPECIALTIES[id] ?? [];
 }
 
+// A global search or an artist switch can leave the active category.
+// Only carry directory choices that still allow a return to this person.
+export function portfolioPath(id, { category, byRate }, workId) {
+  const params = new URLSearchParams({ id });
+  if (workId != null) params.set('oeuvre', workId);
+  if (photographerTags(id).includes(category)) params.set('categorie', category);
+  if (byRate) params.set('tarif', 'croissant');
+  return 'photographer.html?' + params;
+}
+
 export function photographerSpecialty(id) {
   return SPECIALTY_LABELS[id] ?? 'Photographie';
 }

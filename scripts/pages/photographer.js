@@ -5,6 +5,7 @@ import {
   dailyRate,
   photographerSpecialty,
   portraitSources,
+  portfolioPath,
   photographerTags,
   workDetails,
 } from '../catalogue.js';
@@ -39,12 +40,7 @@ function renderArtistSwitcher(photographers, activeId, category, byRate) {
     ...photographers.map((artist) => {
       const link = document.createElement('a');
       link.className = 'artist-chip';
-      link.href = 'photographer.html?id=' + artist.id;
-      // Preserve the directory filter only when it can show the new artist.
-      if (category && photographerTags(artist.id).includes(category.id)) {
-        link.href += '&categorie=' + category.id;
-      }
-      if (byRate) link.href += '&tarif=croissant';
+      link.href = portfolioPath(artist.id, { category: category?.id, byRate });
       if (artist.id === activeId) {
         link.setAttribute('aria-current', 'page');
       }

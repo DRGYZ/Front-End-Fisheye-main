@@ -1,5 +1,5 @@
 import { updateVisit } from './history.js';
-import { mediaSources } from '../catalogue.js';
+import { mediaSources, portfolioPath } from '../catalogue.js';
 import { closeOnBackdrop } from './dialog.js';
 
 function words(text) {
@@ -59,7 +59,7 @@ function workKey(work) {
   return work.photographerId + ':' + work.id;
 }
 
-export function setupWorkSearch(photographers, media) {
+export function setupWorkSearch(photographers, media, directory) {
   const dialog = document.getElementById('work-search');
   const input = document.getElementById('work-query');
   const count = document.getElementById('search-count');
@@ -78,10 +78,7 @@ export function setupWorkSearch(photographers, media) {
     hits.replaceChildren(...matches.map(({ work, name, type, theme }) => {
       const row = template.content.firstElementChild.cloneNode(true);
       const link = row.querySelector('a');
-      const url = new URL('photographer.html', location.href);
-      url.searchParams.set('id', work.photographerId);
-      url.searchParams.set('oeuvre', work.id);
-      link.href = url.href;
+      link.href = portfolioPath(work.photographerId, directory(), work.id);
       link.dataset.work = workKey(work);
       const image = row.querySelector('img');
       image.addEventListener('error', () => image.remove(), { once: true });

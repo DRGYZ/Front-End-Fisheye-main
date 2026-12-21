@@ -4,7 +4,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { mediaSources, portraitSources, validateCatalogue, videoInfo, workDetails } from '../scripts/catalogue.js';
+import { portfolioPath, mediaSources, portraitSources, validateCatalogue, videoInfo, workDetails } from '../scripts/catalogue.js';
 
 const root = new URL('../', import.meta.url);
 const catalogue = JSON.parse(await readFile(new URL('data/photographers.json', root), 'utf8'));
@@ -152,4 +152,13 @@ test('all six films describe the action independently of their posters', () => {
   }
   const search = createWorkSearch(catalogue.photographers, catalogue.media);
   assert.deepEqual(search('crinière').map(entry => entry.work.title), ['Wooden sculpture of a horse']);
+});
+
+test('portfolio links keep rate order and only compatible directory categories', () => {
+  const directory = { category: 'portrait-mode', byRate: true };
+  assert.equal(portfolioPath(527, directory, 23134513),
+    'photographer.html?id=527&oeuvre=23134513&categorie=portrait-mode&tarif=croissant');
+  assert.equal(portfolioPath(195, directory, 95293534),
+    'photographer.html?id=195&oeuvre=95293534&tarif=croissant');
+  assert.equal(portfolioPath(195, { category: 'all' }), 'photographer.html?id=195');
 });
