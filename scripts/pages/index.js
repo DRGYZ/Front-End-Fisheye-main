@@ -123,12 +123,19 @@ try {
   });
 
   if (entries.length) {
+    // A bookmark can outlive an artist's category. Reveal the requested
+    // card without discarding the preview, rate order or fragment.
+    const artist = entries.find(entry => '#' + entry.card.id === location.hash);
+    if (artist && activeCategory !== 'all' && !artist.tags.includes(activeCategory)) {
+      activeCategory = 'all';
+      const url = new URL(location.href);
+      url.searchParams.delete('categorie');
+      updateVisit(url);
+    }
     renderFilterPills();
     renderRoster(false);
     browser.hidden = false;
-    if (/^#artiste-\d+$/.test(location.hash)) {
-      document.getElementById(location.hash.slice(1))?.querySelector('.folio-name a')?.focus();
-    }
+    artist?.card.querySelector('.folio-name a')?.focus();
     status.hidden = true;
     if (media.length) setupWorkSearch(photographers, media);
     else document.getElementById('open-search').hidden = true;
