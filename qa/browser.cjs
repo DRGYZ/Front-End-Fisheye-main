@@ -289,7 +289,12 @@ async function checkMediaRecovery(page) {
 
 async function checkTouch(page) {
   await page.goto(origin + '/photographer.html?id=243')
-  await page.locator('.proof-toggle').first().tap()
+  const first = page.locator('.proof-toggle').first()
+  await first.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const before = await first.boundingBox()
+  await page.touchscreen.tap(before.x + before.width / 2, before.y + before.height / 2)
+  await page.locator('#proof-review').waitFor()
+  assert(Math.abs((await first.boundingBox()).y - before.y) < 4)
   await page.locator('#proof-review').tap()
   const close = page.locator('#lightbox-close')
   assert((await close.boundingBox()).width >= 44)

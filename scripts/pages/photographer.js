@@ -297,7 +297,14 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
     choose.className = 'proof-toggle';
     choose.dataset.id = media.id;
     choose.setAttribute('aria-label', 'Référence pour mon projet : ' + media.title);
-    choose.addEventListener('click', () => toggleReference(media));
+    choose.addEventListener('click', () => {
+      // The reference board expands above the gallery, sometimes by a full
+      // phone screen. Leave the active work under the visitor's finger.
+      const top = choose.getBoundingClientRect().top;
+      toggleReference(media);
+      const shift = choose.getBoundingClientRect().top - top;
+      if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
+    });
     card.append(preview, caption, choose);
     cardCache.set(media, card);
     return card;
