@@ -1,3 +1,4 @@
+import { likeCount, bindLike, setPortfolio } from '../utils/likes.js';
 import { updateVisit } from '../utils/history.js';
 import {
   CATEGORIES,
@@ -21,8 +22,6 @@ const portfolio = document.getElementById('portfolio');
 const gallery = document.getElementById('media-gallery');
 const mediaFilters = document.getElementById('media-filters');
 const densityToggle = document.getElementById('density-toggle');
-const likesTotalHero = () => document.getElementById('hero-total-likes');
-const likesSummary = document.getElementById('total-likes');
 const summaryRate = document.getElementById('summary-rate');
 const headerMeta = document.getElementById('header-meta');
 const sort = document.getElementById('sort-select');
@@ -30,7 +29,7 @@ const collator = new Intl.Collator('fr', { sensitivity: 'base' });
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const sortBy = {
-  popularity: (a, b) => b.likes - a.likes,
+  popularity: (a, b) => likeCount(b) - likeCount(a),
   date: (a, b) => b.date.localeCompare(a.date),
   title: (a, b) => collator.compare(a.title, b.title),
 };
@@ -143,50 +142,10 @@ function renderProfile(person, items) {
     'Portfolio de ' + person.name + ' sur FishEye.';
 }
 
-function updateLikesTotal(items) {
-  const total = items.reduce((sum, item) => sum + item.likes, 0);
-  const hero = likesTotalHero();
-  if (hero) hero.textContent = total + ' mentions J’aime';
-  if (likesSummary) likesSummary.textContent = total + ' ♥';
-}
-
-function createLikeButton(media, allItems) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'like-button';
-
-  const icon = textElement('span', 'like-icon', '♥');
-  icon.setAttribute('aria-hidden', 'true');
-  const count = textElement('span', 'like-count', String(media.likes));
-  button.append(icon, count);
-
-  function sync() {
-    const liked = Boolean(media.userLiked);
-    count.textContent = String(media.likes);
-    button.setAttribute('aria-pressed', String(liked));
-    button.setAttribute('aria-label', 'Aimer ' + media.title + ', ' + media.likes + ' mentions');
-  }
-
-  button.addEventListener('click', () => {
-    if (media.userLiked) {
-      media.likes -= 1;
-      media.userLiked = false;
-    } else {
-      media.likes += 1;
-      media.userLiked = true;
-    }
-    sync();
-    updateLikesTotal(allItems);
-  });
-
-  sync();
-  return button;
-}
-
 const cardCache = new WeakMap();
 let currentGallery = [];
 
-function renderGallery(visibleItems, allItems, animateFlip = false) {
+function renderGallery(visibleItems, animateFlip = false) {
   currentGallery = visibleItems;
   const prevBoxes = new Map();
   if (animateFlip && !reducedMotion.matches) {
@@ -218,7 +177,7 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
     const sub = textElement('span', 'media-sub', workDetails(media));
     titleBtn.append(title, sub);
 
-    caption.append(titleBtn, createLikeButton(media, allItems));
+    caption.append(titleBtn, bindLike(document.createElement('button'), media));
     title.id = 'work-title-' + media.id;
     const choose = createProofButton(media, title.id);
     card.append(preview, caption, choose);
@@ -275,13 +234,13 @@ async function init() {
     const items = media.filter((item) => item.photographerId === id);
     renderArtistSwitcher(photographers, person.id, category, byRate);
     renderProfile(person, items);
+    setPortfolio(items);
     status.hidden = true;
     portfolio.hidden = false;
 
     if (!items.length) {
       sort.disabled = true;
       gallery.append(textElement('p', 'page-status', 'Aucun média dans ce portfolio.'));
-      updateLikesTotal(items);
       return;
     }
 
@@ -335,7 +294,7 @@ async function init() {
         return true;
       });
       visible.sort(sortBy[sort.value] ?? sortBy.popularity);
-      renderGallery(visible, items, animateFlip);
+      renderGallery(visible, animateFlip);
       return visible;
     }
 
@@ -362,7 +321,6 @@ async function init() {
       applySort(true);
     });
     const sorted = applySort(false);
-    updateLikesTotal(items);
     const edited = history.state?.referenceIds;
     if (Array.isArray(edited)) {
       // The browser restores scroll position for this visit. Avoid moving

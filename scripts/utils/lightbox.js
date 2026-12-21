@@ -1,3 +1,4 @@
+import { bindLike } from './likes.js';
 import { updateVisit } from './history.js';
 import { workLink } from './projectBrief.js';
 import { enableSwipe } from './swipe.js';
@@ -160,6 +161,7 @@ function showAsset(media) {
 function render(direction = 0) {
   const media = mediaItems[activeIndex];
   setWork(media.id);
+  bindLike(document.getElementById('like-work'), media);
   choose.setAttribute('aria-label', 'Référence pour mon projet : ' + media.title);
   showSelection(project.isSelected(media));
   const asset = showAsset(media);
