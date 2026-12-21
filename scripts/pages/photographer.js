@@ -271,10 +271,13 @@ async function init() {
           btn.className = 'filter-pill';
           btn.setAttribute('aria-pressed', String(activeType === t.id));
           btn.textContent = t.label;
+          btn.disabled = t.id !== 'all' && !items.some((item) => item[t.id]);
           btn.addEventListener('click', () => {
             if (activeType === t.id) return;
             activeType = t.id;
-            renderMediaFilters();
+            for (const filter of mediaFilters.children) {
+              filter.setAttribute('aria-pressed', String(filter === btn));
+            }
             applySort(false);
           });
           return btn;
@@ -290,6 +293,7 @@ async function init() {
       });
       visible.sort(sortBy[sort.value] ?? sortBy.popularity);
       renderGallery(visible, items, animateFlip);
+      return visible;
     }
 
     if (densityToggle) {
@@ -305,8 +309,17 @@ async function init() {
 
     renderMediaFilters();
     sort.addEventListener('change', () => applySort(true));
-    applySort(false);
+    const sorted = applySort(false);
     updateLikesTotal(items);
+    const requested = new URLSearchParams(location.search).get('oeuvre');
+    const index = sorted.findIndex((item) => String(item.id) === requested);
+    if (index >= 0) {
+      const trigger = gallery.children[index].querySelector('.media-title-btn');
+      openLightbox(index, sorted, trigger);
+    } else if (requested !== null) {
+      status.textContent = 'Cette œuvre est introuvable. Voici le portfolio complet.';
+      status.hidden = false;
+    }
   } catch {
     status.textContent = 'Impossible de charger le portfolio. Actualisez la page pour réessayer.';
     status.hidden = false;

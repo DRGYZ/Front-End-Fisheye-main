@@ -10,12 +10,33 @@ const strip = document.getElementById('lightbox-strip');
 const previous = document.getElementById('lightbox-prev');
 const next = document.getElementById('lightbox-next');
 
+const share = document.getElementById('share-work');
+
+function setWork(id) {
+  const url = new URL(location.href);
+  if (id == null) url.searchParams.delete('oeuvre');
+  else url.searchParams.set('oeuvre', id);
+  history.replaceState(history.state, '', url);
+  share.textContent = 'Copier le lien';
+}
+
+share.addEventListener('click', async () => {
+  const url = location.href;
+  try {
+    await navigator.clipboard.writeText(url);
+    if (location.href === url) share.textContent = 'Lien copié';
+  } catch {
+    if (location.href === url) share.textContent = 'Copiez l’adresse de la page';
+  }
+});
+
 let activeIndex = 0;
 let mediaItems = [];
 let opener;
 
 function render(direction = 0) {
   const media = mediaItems[activeIndex];
+  setWork(media.id);
   const asset = mediaFactory(media).getLightboxDOM();
   mediaContainer.replaceChildren(asset);
   const year = media.date ? media.date.slice(0, 4) : '';
@@ -85,6 +106,7 @@ document.getElementById('lightbox-close').addEventListener('click', () => dialog
 closeOnBackdrop(dialog);
 
 dialog.addEventListener('close', () => {
+  setWork(null);
   mediaContainer.replaceChildren();
   strip.replaceChildren();
   opener?.focus();

@@ -30,3 +30,7 @@ npm run verify
 - Les mentions J’aime sont conservées pendant le tri. Vos ajouts disparaissent au rechargement. Le formulaire valide les champs dans le navigateur.
 
 Le catalogue se trouve dans `data/photographers.json`. Les pages et interactions sont dans `scripts/`, les aperçus dans `assets/previews/` et les fichiers plein écran dans `assets/photographers/`.
+
+### Partager une œuvre
+
+Ouvrir un média et utiliser « Copier le lien » ou copier l’adresse du navigateur. Le paramètre `oeuvre` suit les flèches et les vignettes. Un lien partagé ouvre l’œuvre dans le portfolio complet, avec le tri par défaut. Échap retire le paramètre et rend le focus à la carte. Un identifiant inconnu laisse la galerie accessible.

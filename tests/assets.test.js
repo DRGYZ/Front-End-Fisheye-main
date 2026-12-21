@@ -49,3 +49,13 @@ test('both pages reference existing scripts, styles and brand assets', async () 
     }
   }
 });
+
+test('each work has an unambiguous link within its portfolio', () => {
+  const links = new Set();
+  for (const item of catalogue.media) {
+    assert.ok(Number.isSafeInteger(item.id));
+    const key = item.photographerId + ':' + item.id;
+    assert.ok(!links.has(key), key);
+    links.add(key);
+  }
+});
