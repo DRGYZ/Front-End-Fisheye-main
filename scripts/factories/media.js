@@ -17,6 +17,10 @@ export function mediaFactory(media, aboveFold = false) {
       img.sizes = '(max-width: 760px) 100vw, (max-width: 1024px) 50vw, 440px';
     }
     img.alt = '';
+    img.addEventListener('error', () => {
+      img.removeAttribute('srcset');
+      img.src = sources.thumbnail;
+    }, { once: true });
     img.loading = aboveFold ? 'eager' : 'lazy';
     img.decoding = 'async';
     button.append(img);
@@ -57,15 +61,6 @@ export function mediaFactory(media, aboveFold = false) {
     photo.src = sources.full;
     photo.alt = media.title;
     photo.decoding = 'async';
-    photo.addEventListener(
-      'error',
-      () => {
-        if (photo.src !== sources.preview) {
-          photo.src = sources.preview;
-        }
-      },
-      { once: true },
-    );
     return photo;
   }
 

@@ -103,6 +103,37 @@ async function check(page, width) {
   await page.waitForFunction(() => !location.search.includes('oeuvre'))
 }
 
+async function checkMediaRecovery(page) {
+  const full = '**/82/Fashion_Yellow_Beach.jpg'
+  const preview = '**/previews/82/Fashion_Yellow_Beach.webp'
+  const reject = route => route.abort()
+  const retry = page.getByRole('button', { name: 'Réessayer' })
+  await page.route(full, reject)
+  await page.goto(origin + '/photographer.html?id=82&oeuvre=342550')
+  await page.locator('#lightbox-media img[src*="previews"]').waitFor()
+  await page.locator('#choose-work').click()
+  await page.route(preview, reject)
+  await page.reload()
+  await page.getByText('Photo indisponible').waitFor()
+  await page.locator('#choose-work').click()
+  await page.unroute(full, reject)
+  await page.unroute(preview, reject)
+  await retry.click()
+  await page.waitForFunction(() => document.querySelector('#lightbox-media img')?.naturalWidth > 0)
+  assert(await retry.isHidden())
+  assert.equal(await page.locator('#choose-work').getAttribute('aria-pressed'), 'true')
+  assert(page.url().endsWith('oeuvre=342550'))
+  const active = page.locator('.lightbox-frame[tabindex="0"]')
+  await active.press('ArrowRight')
+  assert(await active.evaluate(el => el.matches(':focus') && el.getAttribute('aria-pressed') === 'true'))
+
+  await page.route('**/*.mp4', reject)
+  await page.goto(origin + '/photographer.html?id=82&oeuvre=8328953')
+  await page.getByText('Vidéo indisponible').waitFor()
+  await page.locator('#lightbox-next').click()
+  assert(!page.url().includes('oeuvre=8328953'))
+}
+
 async function run() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -123,6 +154,7 @@ async function run() {
         return route.fulfill({ path: file })
       })
       await check(page, width)
+      await checkMediaRecovery(page)
       assert.deepEqual(errors, [])
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await page.close()

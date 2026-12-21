@@ -1116,6 +1116,33 @@ dialog::backdrop {
   background: #07080A;
 }
 
+.media-notice:not([hidden]) {
+  position: absolute;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #14171c;
+  color: white;
+  font-size: 13px;
+  text-align: center;
+}
+
+.media-notice:only-child { position: static; }
+
+.media-notice button {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: white;
+  color: #14171c;
+}
+
 .lightbox-media > img,
 .lightbox-media > video {
   min-width: 0;

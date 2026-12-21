@@ -55,19 +55,52 @@ choose.addEventListener('click', () => {
   showSelection(project.toggle(mediaItems[activeIndex]));
 });
 
+function showAsset(media) {
+  const asset = mediaFactory(media).getLightboxDOM();
+  const notice = document.createElement('div');
+  notice.className = 'media-notice';
+  notice.hidden = true;
+  const message = document.createElement('span');
+  message.setAttribute('role', 'status');
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.textContent = 'Réessayer';
+  retry.addEventListener('click', () => {
+    document.getElementById('lightbox-close').focus({ preventScroll: true });
+    showAsset(media);
+  });
+  notice.append(message, retry);
+  mediaContainer.replaceChildren(asset, notice);
+
+  let preview = false;
+  asset.addEventListener('error', () => {
+    if (!mediaContainer.contains(asset)) return;
+    notice.hidden = false;
+    if (media.image && !preview) {
+      preview = true;
+      message.textContent = 'Aperçu réduit';
+      asset.src = mediaSources(media).preview;
+      return;
+    }
+    message.textContent = media.video ? 'Vidéo indisponible' : 'Photo indisponible';
+    asset.remove();
+  });
+  return asset;
+}
+
 function render(direction = 0) {
   const media = mediaItems[activeIndex];
   setWork(media.id);
   choose.setAttribute('aria-label', 'Référence pour mon projet : ' + media.title);
   showSelection(project.isSelected(media));
-  const asset = mediaFactory(media).getLightboxDOM();
-  mediaContainer.replaceChildren(asset);
+  const asset = showAsset(media);
   const year = media.date ? media.date.slice(0, 4) : '';
   title.textContent = year ? media.title + ' (' + year + ')' : media.title;
   position.textContent = (activeIndex + 1) + ' / ' + mediaItems.length;
   previous.disabled = next.disabled = mediaItems.length < 2;
 
   for (const [index, button] of Array.from(strip.children).entries()) {
+    button.tabIndex = index === activeIndex ? 0 : -1;
     button.setAttribute('aria-pressed', String(index === activeIndex));
   }
   const activeFrame = strip.children[activeIndex];
@@ -144,7 +177,9 @@ dialog.addEventListener('keydown', (event) => {
   if (event.target === manualLink || mediaItems.length < 2 || event.target instanceof HTMLVideoElement || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'Home' || event.key === 'End') {
     event.preventDefault();
-    activeIndex = event.key === 'Home' ? 0 : mediaItems.length - 1;
+    const target = event.key === 'Home' ? 0 : mediaItems.length - 1;
+    if (target === activeIndex) return;
+    activeIndex = target;
     render();
     if (strip.contains(event.target)) strip.children[activeIndex].focus({ preventScroll: true });
     return;
