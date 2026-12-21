@@ -26,7 +26,7 @@ export function photographerFactory(person, mediaItems = []) {
   function getCardDOM() {
     const card = document.createElement('article');
     card.className = 'folio-card';
-    card.dataset.photographerId = String(id);
+    card.id = 'artiste-' + id;
 
     // Header: avatar + location + name + daily tariff badge
     const head = document.createElement('div');
@@ -102,7 +102,10 @@ export function photographerFactory(person, mediaItems = []) {
         : '';
       leadImg.sizes = '(max-width: 760px) 65vw, 360px';
       leadLabel.textContent = lead.title;
-      leadLink.setAttribute('aria-label', 'Ouvrir le portfolio de ' + name + ' : ' + lead.title);
+      const destination = new URL(leadLink.href);
+      destination.searchParams.set('oeuvre', lead.id);
+      leadLink.href = destination.href;
+      leadLink.setAttribute('aria-label', 'Ouvrir ' + lead.title + ' de ' + name);
 
       if (animate && !reducedMotion.matches) {
         leadImg.animate(

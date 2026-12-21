@@ -1333,3 +1333,17 @@ dialog::backdrop {
 }
 
 .triptych-lead, .lightbox-media:has(> img) { touch-action: pan-y pinch-zoom; }
+
+/* Prioritise the work and playback controls on short landscape screens. */
+@media (max-height: 440px) and (orientation: landscape) {
+  .lightbox { padding: 6px 12px; }
+  .lightbox-header { margin-bottom: 4px; }
+  .lightbox-footer { margin-top: 4px; }
+  .lightbox-strip { display: none; }
+  .lightbox-media,
+  .lightbox-media:has(video),
+  .lightbox-media > video {
+    height: max(120px, calc(100dvh - 9rem));
+    max-height: none;
+  }
+}

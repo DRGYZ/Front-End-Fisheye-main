@@ -12,7 +12,8 @@ const roster = document.getElementById('photographer-roster');
 const countLabel = document.getElementById('directory-count');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-let activeCategory = 'all';
+const params = new URLSearchParams(location.search);
+let activeCategory = CATEGORIES.find(category => category.id === params.get('categorie'))?.id ?? 'all';
 let entries = [];
 
 function renderFilterPills() {
@@ -33,6 +34,11 @@ function renderFilterPills() {
       button.addEventListener('click', () => {
         if (activeCategory === category.id) return;
         activeCategory = category.id;
+        const url = new URL(location.href);
+        url.hash = '';
+        if (activeCategory === 'all') url.searchParams.delete('categorie');
+        else url.searchParams.set('categorie', activeCategory);
+        history.replaceState(history.state, '', url);
         for (const pill of filtersBar.children) {
           pill.setAttribute('aria-pressed', String(pill === button));
         }
@@ -56,6 +62,14 @@ function renderRoster(animate = false) {
     visible.reduce((sum, entry) => sum + entry.mediaCount, 0) +
     ' œuvres';
 
+  for (const { card } of visible) {
+    for (const link of card.querySelectorAll('a')) {
+      const url = new URL(link.href);
+      if (activeCategory === 'all') url.searchParams.delete('categorie');
+      else url.searchParams.set('categorie', activeCategory);
+      link.href = url.href;
+    }
+  }
   roster.replaceChildren(...visible.map((entry) => entry.card));
 
   if (animate && !reducedMotion.matches) {
@@ -93,6 +107,9 @@ try {
     renderFilterPills();
     renderRoster(false);
     browser.hidden = false;
+    if (/^#artiste-\d+$/.test(location.hash)) {
+      document.getElementById(location.hash.slice(1))?.querySelector('.folio-name a')?.focus();
+    }
     status.hidden = true;
   } else {
     status.textContent = 'Aucun portfolio disponible.';

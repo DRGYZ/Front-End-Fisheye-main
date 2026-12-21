@@ -1,4 +1,5 @@
 import {
+  CATEGORIES,
   dailyRate,
   loadCatalogue,
   mediaSources,
@@ -297,7 +298,12 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
 }
 
 async function init() {
-  const id = Number(new URLSearchParams(window.location.search).get('id'));
+  const params = new URLSearchParams(location.search);
+  const id = Number(params.get('id'));
+  const category = CATEGORIES.find(entry => entry.id === params.get('categorie'));
+  const back = document.querySelector('.back-link');
+  if (category) back.search = '?categorie=' + category.id;
+  if (id) back.hash = 'artiste-' + id;
   if (!Number.isSafeInteger(id) || id <= 0) {
     status.textContent = 'Ce portfolio est introuvable.';
     return;

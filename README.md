@@ -52,3 +52,5 @@ node qa/browser.cjs
 ```
 
 Si Chromium est déjà installé, définissez `CHROMIUM_PATH` avec le chemin de son exécutable et ignorez la commande d’installation du navigateur.
+
+Depuis l’annuaire, une vignette change l’aperçu. Le grand aperçu ouvre directement l’œuvre tandis que le nom et le bouton ouvrent le portfolio. Le lien de retour « Photographes » conserve la catégorie et replace le focus sur le nom. En cas de refus du presse-papiers, le lien de l’œuvre apparaît sélectionné pour une copie manuelle.
