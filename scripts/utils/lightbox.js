@@ -59,6 +59,13 @@ choose.addEventListener('click', () => {
 
 function showAsset(media) {
   const asset = mediaFactory(media).getLightboxDOM();
+  if (media.image) {
+    // Reuse the gallery preview until the full photo is ready, including
+    // when the visitor moves on before the request finishes.
+    const previewUrl = mediaSources(media).preview;
+    asset.style.backgroundImage = 'url(' + JSON.stringify(previewUrl) + ')';
+    asset.addEventListener('load', () => asset.style.removeProperty('background-image'), { once: true });
+  }
   const notice = document.createElement('div');
   notice.className = 'media-notice';
   notice.hidden = true;

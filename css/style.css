@@ -1161,6 +1161,12 @@ dialog::backdrop {
   color: #14171c;
 }
 
+.lightbox-media > img {
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
 .lightbox-media > img,
 .lightbox-media > video {
   min-width: 0;

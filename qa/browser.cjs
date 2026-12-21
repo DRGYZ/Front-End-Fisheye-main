@@ -246,6 +246,26 @@ async function checkMediaRecovery(page) {
   const preview = '**/previews/82/Fashion_Yellow_Beach.webp'
   const reject = route => route.abort()
   const retry = page.getByRole('button', { name: 'Réessayer' })
+  // Hold one request open until the independent interaction succeeds.
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  await page.route(full, async route => {
+    await pending
+    await route.fallback()
+  }, { times: 1 })
+  try {
+    await page.goto(origin + '/photographer.html?id=82&oeuvre=342550', { waitUntil: 'domcontentloaded' })
+    const photo = page.locator('#lightbox-media img')
+    await photo.waitFor()
+    assert.match(await photo.evaluate(el => el.style.backgroundImage), /previews.*Yellow_Beach/)
+  } finally {
+    release()
+  }
+  await page.waitForFunction(() => {
+    const photo = document.querySelector('#lightbox-media img')
+    return photo.naturalWidth && !photo.style.backgroundImage
+  })
+
   await page.route(full, reject)
   await page.goto(origin + '/photographer.html?id=82&oeuvre=342550')
   await page.locator('#lightbox-media img[src*="previews"]').waitFor()
