@@ -78,7 +78,7 @@ function renderArtistSwitcher(photographers, activeId) {
 const references = new Set();
 
 function contactArtist(person, trigger) {
-  openContactModal(person.name, trigger, Array.from(references, item => item.title));
+  openContactModal(person.name, trigger, [...references]);
 }
 
 function syncProofs() {

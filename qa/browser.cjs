@@ -33,6 +33,7 @@ async function check(page, width) {
   const image = await page.locator('.media-button img').first().elementHandle()
   await page.locator('#sort-select').selectOption('title')
   assert(await image.evaluate(el => el.isConnected))
+  const workId = await page.locator('.proof-toggle').first().getAttribute('data-id')
   await page.locator('.proof-toggle').first().click()
   const title = await page.locator('.media-title').first().innerText()
   await page.locator('#proof-contact').click()
@@ -41,7 +42,9 @@ async function check(page, width) {
     'first-name': 'Ada', 'last-name': 'Test', email: 'demo@example.org', message: 'Test <studio>',
   })) await page.locator('#' + id).fill(value)
   await page.locator('#contact-form button').click()
-  assert((await page.locator('#contact-preview').innerText()).includes('Test <studio>'))
+  const brief = await page.locator('#contact-preview').innerText()
+  assert(brief.includes('Test <studio>'))
+  assert(brief.includes(origin + '/photographer.html?id=195&oeuvre=' + workId))
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('#message').value)
   await page.locator('.media-title-btn').first().click()

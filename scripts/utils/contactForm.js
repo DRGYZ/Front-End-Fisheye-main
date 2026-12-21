@@ -6,18 +6,18 @@ const title = document.getElementById('contact-title');
 const form = document.getElementById('contact-form');
 const review = document.getElementById('contact-review');
 const preview = document.getElementById('contact-preview');
-let selectedTitles = [];
+let selectedWorks = [];
 let opener;
 let currentRecipient = '';
 
-export function openContactModal(name, trigger, titles = []) {
+export function openContactModal(name, trigger, works = []) {
   const references = document.getElementById('contact-references');
-  references.hidden = !titles.length;
-  references.textContent = titles.length ? 'Références du projet · ' + titles.join(' · ') : '';
+  references.hidden = !works.length;
+  references.textContent = works.length ? 'Références du projet · ' + works.map(item => item.title).join(' · ') : '';
   opener = trigger;
   currentRecipient = name;
   title.textContent = 'Contacter ' + name;
-  selectedTitles = titles;
+  selectedWorks = works;
   dialog.showModal();
 }
 
@@ -26,6 +26,7 @@ dialog.addEventListener('close', () => {
   form.reset();
   for (const control of form.querySelectorAll('input, textarea')) control.setCustomValidity('');
   preview.textContent = '';
+  selectedWorks = [];
   review.hidden = true;
   form.hidden = false;
   opener?.focus();
@@ -45,7 +46,7 @@ form.addEventListener('submit', (event) => {
       return;
     }
   }
-  preview.textContent = projectBrief(currentRecipient, Object.fromEntries(new FormData(form)), selectedTitles);
+  preview.textContent = projectBrief(currentRecipient, Object.fromEntries(new FormData(form)), selectedWorks, location.href);
   form.hidden = true;
   review.hidden = false;
   review.querySelector('h3').focus();
