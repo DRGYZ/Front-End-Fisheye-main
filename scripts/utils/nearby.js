@@ -9,7 +9,7 @@ const nearby = typeof IntersectionObserver === 'undefined' ? null :
       pending.get(target)?.();
       pending.delete(target);
     }
-  }, { rootMargin: '300px 0px' });
+  }, { rootMargin: '160px 0px' });
 
 export function whenNearby(target, load) {
   if (!nearby) return load();

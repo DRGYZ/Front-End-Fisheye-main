@@ -594,6 +594,20 @@ async function checkCatalogueRecovery(page) {
 }
 
 async function checkMediaRecovery(page) {
+  const largePreviews = '**/previews/**/*.webp'
+  const missingLarge = route => route.abort()
+  await page.route(largePreviews, missingLarge)
+  await page.goto(origin)
+  await page.waitForFunction(() => {
+    const image = document.querySelector('.triptych-lead img')
+    return image?.naturalWidth > 0 && image.currentSrc.includes('/thumbs/')
+  })
+  await page.unroute(largePreviews, missingLarge)
+  await page.locator('.triptych-lead').first().press('ArrowRight')
+  await page.waitForFunction(() => {
+    const image = document.querySelector('.triptych-lead img')
+    return image?.naturalWidth > 0 && image.currentSrc.includes('/previews/')
+  })
   const previews = '**/*.webp'
   const offline = route => route.abort()
   await page.route(previews, offline)

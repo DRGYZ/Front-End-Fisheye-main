@@ -10,6 +10,30 @@ import {
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+// The button and link keep their focus when a different photo takes the
+// same slot. A missing preview may still have a usable thumbnail.
+function loadFrame(img, frame, lead = false) {
+  if (img.dataset.work === String(frame.id) && !img.hidden) return;
+  const { preview, thumbnail } = mediaSources(frame);
+  img.dataset.work = frame.id;
+  img.hidden = false;
+  img.onerror = () => {
+    if (img.currentSrc.endsWith('/' + preview)) {
+      img.removeAttribute('srcset');
+      img.src = thumbnail;
+    } else {
+      img.hidden = true;
+    }
+  };
+  if (lead) {
+    img.src = preview;
+  } else {
+    img.sizes = 'auto, (max-width: 760px) 38vw, 212px';
+    img.srcset = thumbnail + ' 192w, ' + preview + ' 760w';
+    img.src = thumbnail;
+  }
+}
+
 export function photographerFactory(person, mediaItems = [], initialPreview = null) {
   const { id, name, city, country, tagline, price, cover } = person;
   const specialty = photographerSpecialty(id);
@@ -84,7 +108,6 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
     leadLink.href = portfolioHref;
 
     const leadImg = document.createElement('img');
-    leadImg.addEventListener('error', () => { leadImg.hidden = true; });
     leadImg.alt = '';
     leadImg.decoding = 'async';
     leadImg.loading = 'lazy';
@@ -104,11 +127,7 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
       const lead = previewFrames[focusIdx];
       if (!lead) return;
 
-      if (ready) {
-        const sources = mediaSources(lead);
-        leadImg.hidden = false;
-        leadImg.src = sources.preview;
-      }
+      if (ready) loadFrame(leadImg, lead, true);
       if (leadLabel.textContent !== lead.title) leadLabel.textContent = lead.title;
       const destination = new URL(leadLink.href);
       destination.searchParams.set('oeuvre', lead.id);
@@ -135,13 +154,7 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
         button.dataset.title = frame.title;
         button.setAttribute('aria-description', frame.description);
         button.setAttribute('aria-label', 'Aperçu : ' + frame.title);
-        if (!ready) return;
-        const { thumbnail, preview } = mediaSources(frame);
-        const img = button.firstElementChild;
-        img.hidden = false;
-        img.sizes = 'auto, (max-width: 760px) 38vw, 212px';
-        img.srcset = thumbnail + ' 192w, ' + preview + ' 760w';
-        img.src = thumbnail;
+        if (ready) loadFrame(button.firstElementChild, frame);
       });
     }
 
@@ -151,7 +164,7 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
       button.type = 'button';
       button.className = 'triptych-thumb';
       const img = document.createElement('img');
-      img.addEventListener('error', () => { img.hidden = true; });
+      img.fetchPriority = 'low';
       img.alt = '';
       img.decoding = 'async';
       img.loading = 'lazy';
@@ -210,9 +223,11 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
     foot.append(stats, cta);
     card.append(head, quote, triptych, foot);
     whenNearby(card, () => {
-      ready = true;
       avatar.src = portraitSrc.thumbnail;
       avatar.alt = 'Portrait de ' + name;
+    });
+    if (previewFrames.length) whenNearby(triptych, () => {
+      ready = true;
       syncTriptych(false);
     });
     return card;
