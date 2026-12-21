@@ -96,6 +96,14 @@ async function check(page, width) {
   await page.locator('.proof-toggle').nth(1).click()
   await page.locator('#proof-contact').click()
   assert((await page.locator('#contact-references').innerText()).includes(title))
+  await page.locator('#first-name').fill('   ')
+  await page.locator('#email').fill('incomplete')
+  await page.locator('#contact-form button').click()
+  assert.equal(await page.locator('#contact-form [aria-invalid=true]').count(), 4)
+  assert.match(await page.locator('#email-error').innerText(), /format/)
+  assert(await page.locator('#first-name').evaluate(el => el.matches(':focus')))
+  await page.locator('#first-name').fill('Ada')
+  assert.equal(await page.locator('#contact-issues').innerText(), '3 champs à corriger.')
   for (const [id, value] of Object.entries({
     'first-name': 'Ada', 'last-name': 'Test', email: 'demo@example.org', message: 'Test <studio>',
   })) await page.locator('#' + id).fill(value)
@@ -112,6 +120,8 @@ async function check(page, width) {
   assert.equal(require('node:fs').readFileSync(await file.path(), 'utf8'), brief)
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('#message').value)
+  assert.equal(await page.locator('#contact-form [aria-invalid]').count(), 0)
+  assert.equal(await page.locator('#contact-issues').textContent(), '')
   const board = brief.split('\n').find(line => line.includes('&references='))
   assert(board.startsWith(origin + '/photographer.html?id=195&references=' + workId + '%2C'))
   await page.goto(board + '&extra=private')

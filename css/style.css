@@ -990,6 +990,13 @@ dialog::backdrop {
   gap: 12px;
 }
 
+#contact-issues { margin: 0; font-weight: 700; }
+#contact-issues:empty { position: absolute; }
+.contact-error { font-size: .88rem; font-weight: 600; }
+.contact-dialog [aria-invalid="true"] { border-style: dashed; border-width: 2px; }
+
+.contact-field { display: grid; min-width: 0; gap: 6px; }
+
 .contact-dialog label {
   display: grid;
   min-width: 0;

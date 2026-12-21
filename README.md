@@ -32,7 +32,7 @@ Dans la visionneuse, le bouton « + Projet » ajoute l’œuvre à la même sél
 
 « Ajouter au projet » rassemble les œuvres dans une planche de références. Changez de filtre ou de tri, puis ouvrez « Préparer ma demande » pour retrouver les titres dans le formulaire. Les références sont indépendantes des mentions J’aime et restent en mémoire uniquement sur la page courante. Aucun message n’est envoyé.
 
-Le formulaire propose une relecture modifiable et un téléchargement volontaire en texte brut. Le fichier inclut les coordonnées saisies, le message et les références. Fermer la fenêtre efface les champs et l’aperçu. Le site ne conserve pas de copie et ne transmet rien au photographe.
+Le formulaire indique les champs à corriger en français et place le focus sur le premier. Il propose une relecture modifiable et un téléchargement volontaire en texte brut. Le fichier inclut les coordonnées saisies, le message et les références. Fermer la fenêtre efface les champs et l’aperçu. Le site ne conserve pas de copie et ne transmet rien au photographe.
 
 Un clic accidentel autour du formulaire laisse le brouillon ouvert dès qu’un champ contient du texte. Le bouton de fermeture et Échap effacent toujours les coordonnées et le message.
 

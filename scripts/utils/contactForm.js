@@ -6,6 +6,15 @@ const title = document.getElementById('contact-title');
 const form = document.getElementById('contact-form');
 const review = document.getElementById('contact-review');
 const preview = document.getElementById('contact-preview');
+const controls = Array.from(form.querySelectorAll('input, textarea'));
+const prompts = {
+  firstName: 'Indiquez votre prénom.',
+  lastName: 'Indiquez votre nom.',
+  email: 'Indiquez votre adresse e-mail.',
+  message: 'Décrivez votre projet.',
+};
+const issues = document.getElementById('contact-issues');
+let attempted = false;
 let selectedWorks = [];
 let opener;
 let currentRecipient = '';
@@ -25,7 +34,8 @@ export function openContactModal(name, trigger, works = []) {
 document.getElementById('contact-close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => {
   form.reset();
-  for (const control of form.querySelectorAll('input, textarea')) control.setCustomValidity('');
+  attempted = false;
+  validate();
   preview.textContent = '';
   selectedWorks = [];
   review.hidden = true;
@@ -35,18 +45,41 @@ dialog.addEventListener('close', () => {
 // A missed tap must not erase a draft. Explicit close and Escape still clear it.
 closeOnBackdrop(dialog, () => !Array.from(form.elements).some(field => field.value));
 
-for (const control of form.querySelectorAll('input, textarea')) {
-  control.addEventListener('input', () => control.setCustomValidity(''));
+// Keep native input types and their validity rules, with persistent French
+// feedback after the first submit. Do not interrupt typing with popovers.
+function validate() {
+  let firstInvalid;
+  let count = 0;
+  for (const control of controls) {
+    const hint = document.getElementById(control.id + '-error');
+    let message = '';
+    if (attempted && !control.value.trim()) message = prompts[control.name];
+    else if (attempted && control.validity.typeMismatch) message = 'Vérifiez le format de l’adresse e-mail.';
+    if (message) {
+      firstInvalid ??= control;
+      count++;
+      control.setAttribute('aria-invalid', 'true');
+    } else control.removeAttribute('aria-invalid');
+    if (hint.textContent !== message) hint.textContent = message;
+    hint.hidden = !message;
+  }
+  const summary = count ? count + (count === 1 ? ' champ à corriger.' : ' champs à corriger.') : '';
+  if (issues.textContent !== summary) issues.textContent = summary;
+  return firstInvalid;
 }
+
+form.noValidate = true;
+form.addEventListener('input', () => {
+  if (attempted) validate();
+});
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  for (const control of form.querySelectorAll('input, textarea')) {
-    if (!control.value.trim()) {
-      control.setCustomValidity('Remplissez ce champ sans utiliser uniquement des espaces.');
-      control.reportValidity();
-      return;
-    }
+  attempted = true;
+  const invalid = validate();
+  if (invalid) {
+    invalid.focus();
+    return;
   }
   preview.textContent = projectBrief(currentRecipient, Object.fromEntries(new FormData(form)), selectedWorks, location.href);
   form.hidden = true;
