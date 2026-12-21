@@ -29,7 +29,14 @@ async function check(page, width) {
   await spacing.evaluate(el => el.remove())
   const lead = page.locator('.triptych-lead').first()
   const label = await lead.innerText()
-  assert(await page.locator('.folio-avatar').first().evaluate(img => img.src.includes('/thumbs/')))
+  await page.waitForFunction(() => document.querySelector('.folio-avatar')?.src.includes('/thumbs/'))
+  if (width === 320) {
+    const distant = page.locator('.folio-card').last()
+    assert.equal(await distant.locator('img[src]').count(), 0)
+    await distant.scrollIntoViewIfNeeded()
+    await distant.locator('.triptych-lead img[src]').waitFor()
+    await lead.scrollIntoViewIfNeeded()
+  }
   const touch = { pointerType: 'touch', isPrimary: true, pointerId: 7, clientY: 100 }
   await lead.dispatchEvent('pointerdown', { ...touch, clientX: 120 })
   await lead.dispatchEvent('pointerup', { ...touch, clientX: 45 })

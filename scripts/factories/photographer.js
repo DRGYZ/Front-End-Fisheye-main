@@ -1,3 +1,4 @@
+import { whenNearby } from '../utils/nearby.js';
 import { enableSwipe } from '../utils/swipe.js';
 import {
   dailyRate,
@@ -38,10 +39,9 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
     const portraitSrc = portraitSources(person);
     const avatar = document.createElement('img');
     avatar.className = 'folio-avatar';
-    avatar.src = portraitSrc.thumbnail;
+    avatar.alt = '';
     avatar.width = avatar.height = 56;
     avatar.loading = 'lazy';
-    avatar.alt = 'Portrait de ' + name;
     avatar.decoding = 'async';
 
     const meta = document.createElement('div');
@@ -78,6 +78,7 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
     leadLink.href = portfolioHref;
 
     const leadImg = document.createElement('img');
+    leadImg.alt = '';
     leadImg.decoding = 'async';
     leadImg.loading = 'lazy';
     const leadLabel = document.createElement('span');
@@ -91,18 +92,18 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
 
     let focusIdx = Math.max(0, previewFrames.findIndex(item => String(item.id) === initialPreview));
 
+    let ready = false;
     function syncTriptych(animate) {
       const lead = previewFrames[focusIdx];
       if (!lead) return;
 
-      const leadSources = mediaSources(lead);
-      leadImg.src = lead.image ? leadSources.full : leadSources.preview;
-      leadImg.alt = '';
-      leadImg.srcset = lead.image
-        ? leadSources.preview + ' 760w, ' + leadSources.full + ' 1600w'
-        : '';
-      leadImg.sizes = '(max-width: 760px) 65vw, 360px';
-      leadLabel.textContent = lead.title;
+      if (ready) {
+        const sources = mediaSources(lead);
+        leadImg.sizes = 'auto, (max-width: 760px) 65vw, 360px';
+        leadImg.srcset = lead.image ? sources.preview + ' 760w, ' + sources.full + ' 1600w' : '';
+        leadImg.src = sources.preview;
+      }
+      if (leadLabel.textContent !== lead.title) leadLabel.textContent = lead.title;
       const destination = new URL(leadLink.href);
       destination.searchParams.set('oeuvre', lead.id);
       leadLink.href = destination.href;
@@ -125,6 +126,7 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
         const frame = previewFrames[idx];
         button.dataset.frame = String(idx);
         button.setAttribute('aria-label', 'Aperçu : ' + frame.title);
+        if (!ready) return;
         const { thumbnail, preview } = mediaSources(frame);
         const img = button.firstElementChild;
         img.sizes = 'auto, (max-width: 760px) 38vw, 212px';
@@ -195,6 +197,12 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
 
     foot.append(stats, cta);
     card.append(head, quote, triptych, foot);
+    whenNearby(card, () => {
+      ready = true;
+      avatar.src = portraitSrc.thumbnail;
+      avatar.alt = 'Portrait de ' + name;
+      syncTriptych(false);
+    });
     return card;
   }
 

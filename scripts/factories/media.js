@@ -1,17 +1,5 @@
 import { mediaSources } from '../catalogue.js';
-
-// Gallery cards stay cached through sorting and filtering. Promote their
-// previews once, when close to view, with sizes matching the grid density.
-const pending = new WeakMap();
-const nearby = typeof IntersectionObserver === 'undefined' ? null :
-  new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting || !target.isConnected) continue;
-      nearby.unobserve(target);
-      pending.get(target)?.();
-      pending.delete(target);
-    }
-  }, { rootMargin: '300px 0px' });
+import { whenNearby } from '../utils/nearby.js';
 
 export function mediaFactory(media, aboveFold = false) {
   const sources = mediaSources(media);
@@ -38,11 +26,8 @@ export function mediaFactory(media, aboveFold = false) {
     }, { once: true });
     img.loading = aboveFold ? 'eager' : 'lazy';
     img.decoding = 'async';
-    if (aboveFold || !nearby) loadPreview();
-    else {
-      pending.set(img, loadPreview);
-      nearby.observe(img);
-    }
+    if (aboveFold) loadPreview();
+    else whenNearby(img, loadPreview);
     button.append(img);
 
     const plate = document.createElement('span');
