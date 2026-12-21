@@ -257,7 +257,7 @@ dialog.addEventListener('close', () => {
 });
 
 dialog.addEventListener('keydown', (event) => {
-  if (event.target === manualLink || mediaItems.length < 2 || event.target instanceof HTMLVideoElement || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.target === manualLink || mediaItems.length < 2 || event.target instanceof HTMLVideoElement || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'Home' || event.key === 'End') {
     event.preventDefault();
     const target = event.key === 'Home' ? 0 : mediaItems.length - 1;
