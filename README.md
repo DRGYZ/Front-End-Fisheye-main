@@ -16,12 +16,29 @@ Le site utilise HTML, CSS et JavaScript. Il peut être servi directement depuis 
 python -m http.server 5173 --bind 127.0.0.1
 ```
 
-Ouvrez [localhost:5173](http://localhost:5173). Pour lancer ESLint et vérifier les chemins des fichiers du catalogue, utilisez Node.js 24.
+Ouvrez [localhost:5173](http://localhost:5173).
 
-```sh
-npm ci
-npm run verify
-```
+## Composer une planche de références
+
+Ouvrez le portfolio de Mimi Keel, filtrez les photos et ouvrez « Lonesome ». Ajoutez cette photo au projet, puis utilisez les flèches pour choisir deux autres références.
+
+![Lonesome de Mimi Keel dans la visionneuse, avec trois références sélectionnées](docs/screenshots/selection.jpg)
+
+Dans la visionneuse, le bouton « + Projet » ajoute l’œuvre à la même sélection que les boutons de la grille. Une nouvelle pression la retire. Le récapitulatif et le fichier texte contiennent un lien par œuvre choisie. Les liens ne reprennent que les identifiants du photographe et de l’œuvre. Les coordonnées restent dans le texte du projet.
+
+### Préparer une demande avec des références
+
+« Ajouter au projet » rassemble les œuvres dans une planche de références. Changez de filtre ou de tri, puis ouvrez « Préparer ma demande » pour retrouver les titres dans le formulaire. Les références sont indépendantes des mentions J’aime et restent en mémoire uniquement sur la page courante. Aucun message n’est envoyé.
+
+Le formulaire propose une relecture modifiable et un téléchargement volontaire en texte brut. Le fichier inclut les coordonnées saisies, le message et les références. Fermer la fenêtre efface les champs et l’aperçu. Le site ne conserve pas de copie et ne transmet rien au photographe.
+
+Un clic accidentel autour du formulaire laisse le brouillon ouvert dès qu’un champ contient du texte. Le bouton de fermeture et Échap effacent toujours les coordonnées et le message.
+
+### Partager une œuvre
+
+Ouvrir un média et utiliser « Copier le lien » ou copier l’adresse du navigateur. Le paramètre `oeuvre` suit les flèches et les vignettes. Un lien partagé ouvre l’œuvre dans le portfolio complet, avec le tri par défaut. Échap retire le paramètre et rend le focus à la carte. Un identifiant inconnu laisse la galerie accessible.
+
+Depuis l’annuaire, une vignette change l’aperçu. Le grand aperçu ouvre directement l’œuvre tandis que le nom et le bouton ouvrent le portfolio. Le lien de retour « Photographes » conserve la catégorie et replace le focus sur le nom. En cas de refus du presse-papiers, le lien de l’œuvre apparaît sélectionné pour une copie manuelle.
 
 ## Dans le code
 
@@ -31,15 +48,16 @@ npm run verify
 
 Le catalogue se trouve dans `data/photographers.json`. Les pages et interactions sont dans `scripts/`, les aperçus dans `assets/previews/` et les fichiers plein écran dans `assets/photographers/`.
 
-### Partager une œuvre
+Les polices variables Newsreader, Plus Jakarta Sans, JetBrains Mono proviennent de Fontsource 5.3.1 (sous-ensemble latin). Les fichiers WOFF2 et leurs licences SIL OFL 1.1 sont dans `assets/fonts/`. Le navigateur charge les polices depuis le site.
 
-Ouvrir un média et utiliser « Copier le lien » ou copier l’adresse du navigateur. Le paramètre `oeuvre` suit les flèches et les vignettes. Un lien partagé ouvre l’œuvre dans le portfolio complet, avec le tri par défaut. Échap retire le paramètre et rend le focus à la carte. Un identifiant inconnu laisse la galerie accessible.
+## Vérifier en local
 
-### Préparer une demande avec des références
+Pour lancer ESLint et vérifier les chemins des fichiers du catalogue, utilisez Node.js 24.
 
-« Ajouter au projet » rassemble les œuvres dans une planche de références. Changez de filtre ou de tri, puis ouvrez « Préparer ma demande » pour retrouver les titres dans le formulaire. Les références sont indépendantes des mentions J’aime et restent en mémoire uniquement sur la page courante. Aucun message n’est envoyé.
-
-Le formulaire propose une relecture modifiable et un téléchargement volontaire en texte brut. Le fichier inclut les coordonnées saisies, le message et les références. Fermer la fenêtre efface les champs et l’aperçu. Le site ne conserve pas de copie et ne transmet rien au photographe.
+```sh
+npm ci
+npm run verify
+```
 
 ## Parcours navigateur facultatif
 
@@ -62,11 +80,3 @@ node qa/browser.cjs webkit
 ```
 
 Le test utilise les fichiers locaux. Les vérifications sur les moteurs de bureau ne couvrent pas les appareils mobiles réels. Sous Windows, WebKit ignore certains liens avec Tab. Le test place alors directement le focus sur ces liens.
-
-Depuis l’annuaire, une vignette change l’aperçu. Le grand aperçu ouvre directement l’œuvre tandis que le nom et le bouton ouvrent le portfolio. Le lien de retour « Photographes » conserve la catégorie et replace le focus sur le nom. En cas de refus du presse-papiers, le lien de l’œuvre apparaît sélectionné pour une copie manuelle.
-
-Dans la visionneuse, le bouton « + Projet » ajoute l’œuvre à la même sélection que les boutons de la grille. Une nouvelle pression la retire. Le récapitulatif et le fichier texte contiennent un lien par œuvre choisie. Les liens ne reprennent que les identifiants du photographe et de l’œuvre. Les coordonnées restent dans le texte du projet.
-
-Un clic accidentel autour du formulaire laisse le brouillon ouvert dès qu’un champ contient du texte. Le bouton de fermeture et Échap effacent toujours les coordonnées et le message.
-
-Les polices variables Newsreader, Plus Jakarta Sans, JetBrains Mono proviennent de Fontsource 5.3.1 (sous-ensemble latin). Les fichiers WOFF2 et leurs licences SIL OFL 1.1 sont dans `assets/fonts/`. Le navigateur charge les polices depuis le site.
