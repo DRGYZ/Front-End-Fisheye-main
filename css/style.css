@@ -1541,6 +1541,59 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   border-radius: var(--radius-card);
   margin: 0 0 22px;
 }
+#diptych {
+  width: min(1200px, calc(100vw - 24px));
+  max-width: none;
+  padding: clamp(12px, 2vw, 28px);
+  background: var(--bg);
+  color: var(--ink);
+  border: none;
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
+}
+.diptych-head, .diptych-grid {
+  display: flex;
+  gap: clamp(10px, 1.4vw, 22px);
+}
+.diptych-head { align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
+.diptych-head h2 { margin: 0; font: 500 2rem/1 var(--font-display); }
+.diptych-head button { min-height: 44px; }
+.diptych-grid figure { flex: 1; min-width: 0; margin: 0; }
+.diptych-grid select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid var(--ink-muted);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 6px;
+  font: 600 1rem var(--font-sans);
+}
+.diptych-frame {
+  display: grid;
+  place-items: center;
+  background: var(--surface-alt);
+  margin-block: 10px;
+  min-height: clamp(150px, 100dvh - 260px, 680px);
+}
+.diptych-frame img { width: 100%; height: clamp(150px, 100dvh - 260px, 680px); object-fit: contain; }
+.diptych-grid figcaption { color: var(--ink-muted); font: 500 .825rem/1.5 var(--font-mono); }
+@media (max-width: 560px) {
+  .diptych-grid { flex-direction: column; }
+  .diptych-frame, .diptych-frame img { height: auto; min-height: 0; }
+  .diptych-frame img { height: clamp(130px, 50dvh - 159px, 360px); }
+}
+
+@media (min-width: 561px) and (max-height: 430px) {
+  #diptych { max-height: calc(100dvh - 8px); padding: 8px 12px; }
+  .diptych-head { margin-bottom: 4px; }
+  .diptych-head h2 { font-size: 1.5rem; }
+  .diptych-frame { margin-block: 4px; }
+  .diptych-frame, .diptych-frame img { min-height: 0; }
+  .diptych-frame img { height: max(110px, 100dvh - 165px); }
+}
+
 #proof-order { min-width: 0; }
 #proof-order[open] { flex-basis: 100%; }
 #proof-order summary { cursor: pointer; font-weight: 600; padding-block: 12px; }
@@ -1658,7 +1711,7 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
 
 @media print {
   /* A contact draft is private, even with no references selected. */
-  #contact-modal, #lightbox { display: none !important; }
+  #contact-modal, #lightbox, #diptych { display: none !important; }
   body:has(.profile) { background: white; color: black; overflow: visible; }
   body:has(.profile) > :not(main),
   .profile > :not(#photographer-info, #portfolio, #profile-status),

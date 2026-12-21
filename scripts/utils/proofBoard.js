@@ -3,6 +3,7 @@ import { mediaSources, workDetails } from '../catalogue.js';
 import { previewFallback, textElement } from './dom.js';
 import { restoreReferences, selectionLink } from './projectBrief.js';
 import { openLightbox } from './lightbox.js';
+import { setupDiptych } from './diptych.js';
 import { openContactModal } from './contactForm.js';
 
 const mediaFilters = document.getElementById('media-filters');
@@ -28,6 +29,8 @@ boardLink.addEventListener('click', selectBoardLink);
 
 document.getElementById('proof-print').addEventListener('click', () => window.print());
 const review = document.getElementById('proof-review');
+const pair = document.getElementById('proof-pair');
+setupDiptych(pair, () => [...references]);
 // Keep this viewing order stable so a removed work can be restored before closing.
 review.addEventListener('click', () => showWork(0, review, [...references]));
 
@@ -67,6 +70,7 @@ function reorder(index, shift) {
 }
 
 function syncOrder() {
+  pair.hidden = references.size < 2;
   order.hidden = references.size < 2;
   if (order.hidden) order.open = false;
   orderStatus.textContent = '';

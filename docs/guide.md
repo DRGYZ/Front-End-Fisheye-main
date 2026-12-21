@@ -44,6 +44,10 @@ Sans sélection, l’impression depuis le navigateur liste les œuvres affichée
 
 Une sélection partielle est signalée à l’ouverture. Les références absentes du portfolio et les doublons sont écartés. Le champ de partage conserve les œuvres disponibles dans l’ordre du lien.
 
+« Comparer deux œuvres » ouvre un diptyque des deux premières références. Sélectionnez une autre image dans chaque liste. Choisir celle du côté opposé inverse les positions. Les vidéos sont représentées par des images fixes. La planche, le lien et la demande conservent leur ordre.
+
+![Diptyque de deux paysages de Mimi Keel](screenshots/diptyque.jpg)
+
 À partir de deux œuvres, ouvrez « Modifier l’ordre ». Les flèches permettent de monter ou descendre chaque œuvre au clavier ou au toucher. Le lien de la sélection, la planche imprimable, la prochaine relecture et le texte de la demande reprennent ce même ordre. Le tri de la galerie reste indépendant.
 
 ### Préparer une demande avec des références

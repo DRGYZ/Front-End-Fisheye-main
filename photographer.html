@@ -105,6 +105,7 @@
             <p>Œuvres de <strong id="proof-artist"></strong></p>
           </div>
           <button type="button" class="filter-pill" id="proof-review" aria-haspopup="dialog">Revoir la sélection</button>
+          <button type="button" class="filter-pill" id="proof-pair" hidden aria-haspopup="dialog">Comparer deux œuvres</button>
           <button type="button" class="primary-button" id="proof-contact">Préparer ma demande</button>
           <div id="proof-strip"></div>
           <details id="proof-order" hidden>
@@ -135,6 +136,25 @@
       <span>FishEye · Studio &amp; Épreuves</span>
       <span>Catalogue des auteurs</span>
     </footer>
+
+    <dialog id="diptych" aria-labelledby="diptych-title">
+      <div class="diptych-head">
+        <h2 id="diptych-title">Diptyque</h2>
+        <form method="dialog"><button class="filter-pill" autofocus>Fermer ×</button></form>
+      </div>
+      <div class="diptych-grid">
+        <figure>
+          <select aria-label="Première œuvre"></select>
+          <div class="diptych-frame"></div>
+          <figcaption aria-live="polite"></figcaption>
+        </figure>
+        <figure>
+          <select aria-label="Deuxième œuvre"></select>
+          <div class="diptych-frame"></div>
+          <figcaption aria-live="polite"></figcaption>
+        </figure>
+      </div>
+    </dialog>
 
     <dialog id="contact-modal" class="contact-dialog" aria-labelledby="contact-title" aria-describedby="contact-hint">
       <div class="dialog-header">

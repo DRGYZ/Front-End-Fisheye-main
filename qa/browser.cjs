@@ -227,6 +227,22 @@ async function check(page, width) {
     return field.selectionStart === 0 && field.selectionEnd === field.value.length && field.value
   })
   const sharedSelection = await boardField.inputValue()
+  await page.locator('#proof-pair').press('Enter')
+  const pair = page.locator('#diptych select')
+  const pairIds = () => pair.evaluateAll(selects => selects.map(el => el.value))
+  assert.deepEqual(await pairIds(), originalOrder)
+  await pair.first().selectOption(originalOrder[1])
+  assert.deepEqual(await pairIds(), [...originalOrder].reverse())
+  await page.waitForFunction(() => {
+    const images = [...document.querySelectorAll('#diptych img')]
+    return images.length === 2 && images.every(img => img.naturalWidth && img.alt)
+  })
+  assert.equal(await page.locator('#diptych video').count(), 0)
+  await audit(page, 'Diptyque')
+  await page.keyboard.press('Escape')
+  await page.locator('#proof-pair:focus').waitFor()
+  assert.deepEqual(await ids(), originalOrder)
+  assert.equal(await boardField.inputValue(), sharedSelection)
   await page.emulateMedia({ media: 'print' })
   const prints = page.locator('#proof-strip strong:visible')
   assert.equal(await prints.count(), 2)
