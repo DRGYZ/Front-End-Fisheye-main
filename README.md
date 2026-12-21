@@ -34,3 +34,7 @@ Le catalogue se trouve dans `data/photographers.json`. Les pages et interactions
 ### Partager une œuvre
 
 Ouvrir un média et utiliser « Copier le lien » ou copier l’adresse du navigateur. Le paramètre `oeuvre` suit les flèches et les vignettes. Un lien partagé ouvre l’œuvre dans le portfolio complet, avec le tri par défaut. Échap retire le paramètre et rend le focus à la carte. Un identifiant inconnu laisse la galerie accessible.
+
+### Préparer une demande avec des références
+
+« Ajouter au projet » rassemble les œuvres dans une planche de références. Changez de filtre ou de tri, puis ouvrez « Préparer ma demande » pour retrouver les titres dans le formulaire. Les références sont indépendantes des mentions J’aime et restent en mémoire uniquement sur la page courante. Aucun message n’est envoyé.

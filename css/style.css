@@ -904,7 +904,8 @@ dialog::backdrop {
   background: #F8F6F1;
   color: #141413;
   box-shadow: 0 32px 84px rgba(0, 0, 0, 0.52);
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .dialog-header {
@@ -1256,3 +1257,51 @@ dialog::backdrop {
 #share-work:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 #share-work:hover { background: #383e4d; }
 .filter-pill:disabled { opacity: .55; cursor: default; }
+
+.proofs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px;
+  background: var(--surface-alt);
+  border-radius: var(--radius-card);
+  margin: 0 0 22px;
+}
+.proofs h2 { font: 500 1.6rem/1.2 var(--font-display); margin: 0; }
+.proofs p { font-size: .85rem; margin: .4rem 0 0; color: var(--ink-muted); }
+#proof-strip { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 14rem; }
+#proof-strip button { position: relative; border: 0; padding: 0; background: none; cursor: pointer; }
+#proof-strip img { display: block; width: 62px; height: 62px; object-fit: cover; border-radius: 8px; }
+#proof-strip span {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: var(--ink);
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  line-height: 20px;
+}
+.proof-toggle {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font: 600 .8rem var(--font-sans);
+  cursor: pointer;
+  min-height: 40px;
+  margin-top: auto;
+}
+.proof-toggle:hover, .proof-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border-color: var(--accent);
+}
+#contact-references {
+  font-size: .9rem;
+  padding: .8rem;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  line-height: 1.5;
+}

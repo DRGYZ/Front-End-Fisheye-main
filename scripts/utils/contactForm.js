@@ -7,7 +7,10 @@ const status = document.getElementById('contact-status');
 let opener;
 let currentRecipient = '';
 
-export function openContactModal(name, trigger) {
+export function openContactModal(name, trigger, titles = []) {
+  const references = document.getElementById('contact-references');
+  references.hidden = !titles.length;
+  references.textContent = titles.length ? 'Références du projet · ' + titles.join(' · ') : '';
   opener = trigger;
   currentRecipient = name;
   title.textContent = 'Contacter ' + name;

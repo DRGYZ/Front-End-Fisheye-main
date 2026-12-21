@@ -1,6 +1,7 @@
 import {
   dailyRate,
   loadCatalogue,
+  mediaSources,
   photographerSpecialty,
   portraitSources,
 } from '../catalogue.js';
@@ -67,6 +68,41 @@ function renderArtistSwitcher(photographers, activeId) {
   switcher.hidden = false;
 }
 
+const references = new Set();
+
+function contactArtist(person, trigger) {
+  openContactModal(person.name, trigger, Array.from(references, item => item.title));
+}
+
+function syncProofs() {
+  const panel = document.querySelector('.proofs');
+  panel.hidden = !references.size;
+  document.getElementById('proof-count').textContent =
+    references.size + (references.size === 1 ? ' référence' : ' références');
+  const strip = document.getElementById('proof-strip');
+  strip.replaceChildren(...Array.from(references, (item) => {
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', 'Retirer ' + item.title);
+    const thumbnail = document.createElement('img');
+    thumbnail.src = mediaSources(item).preview;
+    thumbnail.alt = '';
+    remove.append(thumbnail, textElement('span', '', '×'));
+    remove.addEventListener('click', () => {
+      references.delete(item);
+      syncProofs();
+      (strip.firstElementChild || mediaFilters.querySelector('[aria-pressed="true"]')).focus();
+    });
+    return remove;
+  }));
+
+  for (const button of gallery.querySelectorAll('.proof-toggle')) {
+    const selected = Array.from(references).some(item => String(item.id) === button.dataset.id);
+    button.setAttribute('aria-pressed', String(selected));
+    button.textContent = selected ? '✓ Dans mon projet' : '+ Ajouter au projet';
+  }
+}
+
 function renderProfile(person, items) {
   const specialty = photographerSpecialty(person.id);
   const copy = document.createElement('div');
@@ -86,7 +122,9 @@ function renderProfile(person, items) {
   const contact = textElement('button', 'primary-button', 'Confier un projet');
   contact.type = 'button';
   contact.setAttribute('aria-haspopup', 'dialog');
-  contact.addEventListener('click', () => openContactModal(person.name, contact));
+  contact.addEventListener('click', () => contactArtist(person, contact));
+  const prepare = document.getElementById('proof-contact');
+  prepare.addEventListener('click', () => contactArtist(person, prepare));
 
   const metrics = document.createElement('div');
   metrics.className = 'profile-metrics';
@@ -205,11 +243,22 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
     titleBtn.append(title, sub);
 
     caption.append(titleBtn, createLikeButton(media, allItems));
-    card.append(preview, caption);
+    const choose = document.createElement('button');
+    choose.type = 'button';
+    choose.className = 'proof-toggle';
+    choose.dataset.id = media.id;
+    choose.setAttribute('aria-label', 'Référence pour mon projet : ' + media.title);
+    choose.addEventListener('click', () => {
+      if (references.has(media)) references.delete(media);
+      else references.add(media);
+      syncProofs();
+    });
+    card.append(preview, caption, choose);
     return card;
   });
 
   gallery.replaceChildren(...cards);
+  syncProofs();
 
   if (animateFlip && !reducedMotion.matches && prevBoxes.size) {
     for (const card of gallery.querySelectorAll('.media-card')) {
