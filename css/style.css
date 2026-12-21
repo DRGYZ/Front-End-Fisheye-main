@@ -210,6 +210,15 @@ img, svg, video { display: block; max-width: 100%; }
   padding-bottom: 56px;
 }
 
+/* Keep the footer below the initial viewport while the catalogue arrives.
+   Contain the loading message's margin so it cannot move the whole main. */
+@media screen {
+  .directory, .profile {
+    display: flow-root;
+    min-height: calc(100svh - 60px);
+  }
+}
+
 .dir-hero {
   padding: 26px 0 20px;
   border-bottom: 1px solid var(--border);
