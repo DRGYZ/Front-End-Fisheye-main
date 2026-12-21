@@ -479,7 +479,43 @@ async function checkCatalogueRecovery(page) {
   await page.getByRole('button', { name: 'Recharger la page' }).click()
   await page.locator('#lightbox[open]').waitFor()
   assert.equal(page.url(), direct)
+  if (page.viewportSize().width === 320) {
+    for (const [url, ready] of [[origin, '.folio-card'], [direct, '#lightbox[open]']]) {
+      let resume
+      const held = new Promise(resolve => { resume = resolve })
+      await page.route('**/scripts/catalogue.js', async route => {
+        await held
+        await route.fallback()
+      }, { times: 1 })
+      await page.goto(url, { waitUntil: 'commit' })
+      try {
+        await page.locator('#restart:visible').focus()
+      } finally {
+        resume()
+      }
+      await page.locator(ready).first().waitFor()
+      assert(await page.locator('#restart').isHidden())
+    }
+  }
   const data = '**/data/photographers.json'
+  const { photographers, media } = require('../data/photographers.json')
+  const works = media.filter(work => work.photographerId === 82)
+  for (const size of [0, 1, 2]) {
+    const json = { photographers, media: works.slice(0, size) }
+    await page.route(data, route => route.fulfill({ json }), { times: 1 })
+    await page.goto(origin)
+    await page.locator('#artiste-82').waitFor()
+    assert.equal(await page.locator('.triptych-lead').count(), Number(size > 0))
+    assert.equal(await page.locator('.triptych-thumb').count(), Number(size === 2))
+    assert.equal(await page.locator('#open-search').isVisible(), size > 0)
+  }
+  await page.route(data, route => route.fulfill({ json: { photographers, media: [] } }), { times: 1 })
+  await page.goto(origin + '/photographer.html?id=82')
+  await page.getByText('Aucun média dans ce portfolio.').waitFor()
+  assert(await page.locator('.gallery-toolbar').isHidden())
+  await page.getByText('Confier un projet').click()
+  await page.locator('#contact-form').waitFor()
+
   const retry = page.getByRole('button', { name: 'Réessayer' })
   for (const target of ['/?categorie=voyage-arch', '/photographer.html?id=82&oeuvre=342550']) {
     await page.route(data, route => route.fulfill({ json: { photographers: [null], media: [] } }), { times: 1 })

@@ -57,11 +57,19 @@
         }
         const loading = document.querySelector('.page-status');
         loading.hidden = false;
-        document.querySelector('script[type="module"]').addEventListener('error', () => {
+        const entry = document.querySelector('script[type="module"]');
+        const restart = document.getElementById('restart');
+        restart.addEventListener('click', () => location.reload());
+        const slow = setTimeout(() => { restart.hidden = false; }, 3000);
+        entry.addEventListener('load', () => {
+          clearTimeout(slow);
+          if (document.activeElement === restart) document.getElementById('main').focus();
+          restart.hidden = true;
+        });
+        entry.addEventListener('error', () => {
+          clearTimeout(slow);
           loading.textContent = 'Impossible de charger la galerie. Vérifiez votre connexion.';
-          const retry = document.getElementById('restart');
-          retry.hidden = false;
-          retry.addEventListener('click', () => location.reload());
+          restart.hidden = false;
         });
       </script>
 

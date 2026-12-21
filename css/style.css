@@ -474,6 +474,10 @@ img, svg, video { display: block; max-width: 100%; }
   gap: 8px;
 }
 
+.triptych:empty { display: none; }
+.triptych-lead:only-child { grid-column: 1 / -1; }
+.triptych-thumb:only-child { grid-row: 1 / -1; }
+
 .triptych-lead {
   display: block;
   position: relative;

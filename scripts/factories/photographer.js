@@ -179,7 +179,8 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
       });
     }
     syncTriptych(false);
-    triptych.append(leadLink, side);
+    if (previewFrames.length) triptych.append(leadLink);
+    if (previewFrames.length > 1) triptych.append(side);
 
     // Card Footer
     const foot = document.createElement('div');
@@ -187,7 +188,7 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
 
     const stats = document.createElement('span');
     stats.className = 'folio-stats';
-    stats.textContent = mediaItems.length + ' œuvres · ' + totalLikes + ' ♥ · ' + specialty;
+    stats.textContent = mediaItems.length + (mediaItems.length === 1 ? ' œuvre · ' : ' œuvres · ') + totalLikes + ' ♥ · ' + specialty;
 
     const cta = document.createElement('a');
     cta.className = 'open-portfolio-btn';

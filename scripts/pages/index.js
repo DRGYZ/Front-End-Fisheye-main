@@ -76,7 +76,7 @@ function renderRoster(animate = false) {
 
   const works = visible.reduce((sum, entry) => sum + entry.mediaCount, 0);
   countLabel.textContent = String(visible.length).padStart(2, '0') +
-    (visible.length === 1 ? ' photographe' : ' photographes') + '\n' + works + ' œuvres';
+    (visible.length === 1 ? ' photographe' : ' photographes') + '\n' + works + (works === 1 ? ' œuvre' : ' œuvres');
 
   for (const { card } of visible) {
     for (const link of card.querySelectorAll('a')) {
@@ -130,7 +130,8 @@ try {
       document.getElementById(location.hash.slice(1))?.querySelector('.folio-name a')?.focus();
     }
     status.hidden = true;
-    setupWorkSearch(photographers, media);
+    if (media.length) setupWorkSearch(photographers, media);
+    else document.getElementById('open-search').hidden = true;
   } else {
     status.textContent = 'Aucun portfolio disponible.';
   }

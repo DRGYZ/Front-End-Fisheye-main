@@ -240,7 +240,8 @@ async function init() {
     portfolio.hidden = false;
 
     if (!items.length) {
-      sort.disabled = true;
+      portfolio.querySelector('.gallery-toolbar').hidden = true;
+      document.getElementById('floating-summary').hidden = true;
       gallery.append(textElement('p', 'page-status', 'Aucun média dans ce portfolio.'));
       return;
     }
