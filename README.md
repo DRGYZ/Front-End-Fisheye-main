@@ -26,6 +26,8 @@ Ouvrez le portfolio de Mimi Keel, filtrez les photos et ouvrez « Lonesome ». A
 
 Dans la visionneuse, le bouton « + Projet » ajoute l’œuvre à la même sélection que les boutons de la grille. Une nouvelle pression la retire. Le récapitulatif et le fichier texte contiennent un lien par œuvre choisie. Les liens ne reprennent que les identifiants du photographe et de l’œuvre. Les coordonnées restent dans le texte du projet.
 
+« Revoir la sélection » ouvre uniquement les références du projet, dans l’ordre où vous les avez ajoutées. Même après un changement de filtre ou de tri, vous pouvez les parcourir ensemble. Si vous retirez une œuvre par erreur, vous pouvez la rétablir avant de fermer la visionneuse.
+
 ### Préparer une demande avec des références
 
 « Ajouter au projet » rassemble les œuvres dans une planche de références. Changez de filtre ou de tri, puis ouvrez « Préparer ma demande » pour retrouver les titres dans le formulaire. Les références sont indépendantes des mentions J’aime et restent en mémoire uniquement sur la page courante. Aucun message n’est envoyé.

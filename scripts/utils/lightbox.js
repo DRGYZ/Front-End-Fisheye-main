@@ -42,7 +42,6 @@ share.addEventListener('click', async () => {
 
 let activeIndex = 0;
 let mediaItems = [];
-let opener;
 let project;
 const choose = document.getElementById('choose-work');
 
@@ -124,11 +123,10 @@ function move(offset, animate) {
   render(animate ? offset : 0);
 }
 
-export function openLightbox(index, items, trigger, board) {
+export function openLightbox(index, items, board) {
   project = board;
   activeIndex = index;
   mediaItems = items;
-  opener = trigger;
   strip.replaceChildren(
     ...items.map((item, idx) => {
       const button = document.createElement('button');
@@ -170,7 +168,7 @@ dialog.addEventListener('close', () => {
   setWork(null);
   mediaContainer.replaceChildren();
   strip.replaceChildren();
-  opener?.focus();
+  project.returnFocus().focus();
 });
 
 dialog.addEventListener('keydown', (event) => {

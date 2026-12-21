@@ -89,10 +89,17 @@ function toggleReference(item) {
   return references.has(item);
 }
 
-function showWork(index, trigger) {
-  openLightbox(index, currentGallery, trigger, {
+const review = document.getElementById('proof-review');
+// Keep this viewing order stable so a removed work can be restored before closing.
+review.addEventListener('click', () => showWork(0, review, [...references]));
+
+function showWork(index, trigger, items = currentGallery) {
+  openLightbox(index, items, {
     isSelected: item => references.has(item),
     toggle: toggleReference,
+    returnFocus: () => trigger === review && !references.size
+      ? mediaFilters.querySelector('[aria-pressed="true"]')
+      : trigger,
   });
 }
 
