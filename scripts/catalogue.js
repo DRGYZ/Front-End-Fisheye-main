@@ -31,9 +31,47 @@ export async function loadCatalogue() {
     signal: AbortSignal.timeout?.(10000),
   });
   if (!response.ok) throw new Error('Catalogue indisponible');
-  const catalogue = await response.json();
+  return validateCatalogue(await response.json());
+}
+
+// Month precision is intentional where no reliable day was supplied.
+// ISO strings sort within their month without inventing a capture day.
+function validDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}(-\d{2})?$/.test(value)) return false;
+  const full = value.length === 7 ? value + '-01' : value;
+  const date = new Date(full);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === full;
+}
+
+// Validate before mounting either page so a malformed record uses the same
+// retry control as a failed download, without leaving a partial portfolio.
+export function validateCatalogue(catalogue) {
   if (!Array.isArray(catalogue?.photographers) || !Array.isArray(catalogue.media)) {
     throw new Error('Catalogue invalide');
+  }
+  const text = value => typeof value === 'string' && value.trim().length > 0;
+  const id = value => Number.isSafeInteger(value) && value > 0;
+  const price = value => Number.isFinite(value) && value >= 0;
+  const artists = new Set();
+  for (const person of catalogue.photographers) {
+    if (!id(person?.id) || artists.has(person.id) || !price(person.price) ||
+        ![person.name, person.city, person.country, person.tagline, person.portrait].every(text)) {
+      throw new Error('Photographe invalide');
+    }
+    artists.add(person.id);
+  }
+
+  const references = new Set();
+  for (const work of catalogue.media) {
+    if (!id(work?.id) || !artists.has(work.photographerId) || !text(work.title) ||
+        !text(work.image ?? work.video) || (work.image != null && work.video != null) ||
+        !price(work.price) || !Number.isSafeInteger(work.likes) || work.likes < 0 ||
+        !validDate(work.date)) {
+      throw new Error('Œuvre invalide');
+    }
+    const key = work.photographerId + ':' + work.id;
+    if (references.has(key)) throw new Error('Référence en double');
+    references.add(key);
   }
   return catalogue;
 }

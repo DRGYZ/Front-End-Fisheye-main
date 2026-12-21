@@ -165,7 +165,7 @@ async function checkCatalogueRecovery(page) {
   const data = '**/data/photographers.json'
   const retry = page.getByRole('button', { name: 'Réessayer' })
   for (const target of ['/?categorie=voyage-arch', '/photographer.html?id=82&oeuvre=342550']) {
-    await page.route(data, route => route.fulfill({ json: {} }), { times: 1 })
+    await page.route(data, route => route.fulfill({ json: { photographers: [null], media: [] } }), { times: 1 })
     await page.route(data, route => route.fulfill({ status: 503 }), { times: 1 })
     await page.goto(origin + target)
     await retry.click()

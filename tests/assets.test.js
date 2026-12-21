@@ -3,7 +3,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { mediaSources, portraitSources } from '../scripts/catalogue.js';
+import { mediaSources, portraitSources, validateCatalogue } from '../scripts/catalogue.js';
 
 const root = new URL('../', import.meta.url);
 const catalogue = JSON.parse(await readFile(new URL('data/photographers.json', root), 'utf8'));
@@ -50,12 +50,29 @@ test('both pages reference existing scripts, styles and brand assets', async () 
   }
 });
 
-test('each work has an unambiguous link within its portfolio', () => {
-  const links = new Set();
-  for (const item of catalogue.media) {
-    assert.ok(Number.isSafeInteger(item.id));
-    const key = item.photographerId + ':' + item.id;
-    assert.ok(!links.has(key), key);
-    links.add(key);
+test('catalogue records have unambiguous references and usable sorting data', () => {
+  assert.equal(validateCatalogue(catalogue), catalogue);
+  const photo = catalogue.media[0];
+  const check = changes => validateCatalogue({ ...catalogue, media: [{ ...photo, ...changes }] });
+  for (const changes of [{ likes: '2' }, { photographerId: 0 }, { date: null },
+    { title: '' }, { video: 'duplicate.mp4' }, { image: undefined }]) {
+    assert.throws(() => check(changes), /Œuvre/);
+  }
+  assert.throws(() => validateCatalogue({ ...catalogue, media: [photo, photo] }), /double/);
+});
+
+test('rejects unusable portraits and duplicate artists before building the directory', () => {
+  const person = catalogue.photographers[0];
+  for (const photographers of [[null], [person, person], [{ ...person, portrait: '' }]]) {
+    assert.throws(() => validateCatalogue({ photographers, media: [] }), /Photographe/);
+  }
+  assert.doesNotThrow(() => validateCatalogue({ photographers: [], media: [] }));
+});
+
+test('allows month precision but refuses nonexistent calendar days', () => {
+  const check = date => validateCatalogue({ ...catalogue, media: [{ ...catalogue.media[0], date }] });
+  for (const date of ['2013-02', '2018-02', '2024-02-29']) assert.doesNotThrow(() => check(date));
+  for (const date of ['2018-02-30', '2023-02-29', '2024-13', '2024-05-00']) {
+    assert.throws(() => check(date), /Œuvre/);
   }
 });
