@@ -606,6 +606,7 @@ async function checkTouch(page) {
   await page.goto(origin)
   await page.waitForFunction(() => document.querySelector('.triptych-lead img')?.naturalWidth > 0)
   await page.goto(origin + '/photographer.html?id=243')
+  assert(await page.locator('#sort-select').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16))
   // Lonesome is a still photo. The most-liked item is a video.
   const first = page.locator('#project-623534343')
   await first.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
@@ -642,10 +643,16 @@ async function run() {
     executablePath: engine === 'chromium' ? process.env.CHROMIUM_PATH : undefined,
   })
   try {
-    const cases = [{ width: 320 }, { width: 1366 }]
-    if (engine === 'chromium') cases.push({ width: 360, touch: true })
+    const cases = process.argv.includes('--touch') ? [] : [{ width: 320 }, { width: 1366 }]
+    cases.push({ width: 360, touch: true })
     for (const { width, touch = false } of cases) {
-      const page = await browser.newPage({ viewport: { width, height: 820 }, hasTouch: touch, deviceScaleFactor: touch ? 3 : 1, reducedMotion: 'reduce' })
+      const page = await browser.newPage({
+        viewport: { width, height: 820 },
+        hasTouch: touch,
+        isMobile: touch && engine !== 'firefox',
+        deviceScaleFactor: touch ? 3 : 1,
+        reducedMotion: 'reduce',
+      })
       page.setDefaultTimeout(5000)
       const errors = []
       page.on('pageerror', error => errors.push(error.message))

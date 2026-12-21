@@ -1550,6 +1550,7 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
 }
 
 @media screen and (pointer: coarse) {
+  .sort-select { font-size: max(1rem, 16px); }
   .folio-name a { display: inline-flex; align-items: center; min-height: 44px; }
   .primary-button, .brand, .filter-pill, .back-link, .artist-chip, .open-portfolio-btn, .sort-select,
   .media-title-btn, .like-button, .proof-toggle, #choose-work, #share-work { min-height: 44px; }
