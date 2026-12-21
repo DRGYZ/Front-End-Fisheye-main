@@ -11,6 +11,7 @@ const strip = document.getElementById('lightbox-strip');
 const previous = document.getElementById('lightbox-prev');
 const next = document.getElementById('lightbox-next');
 
+const manualLink = document.getElementById('work-link');
 const share = document.getElementById('share-work');
 
 function setWork(id) {
@@ -18,6 +19,9 @@ function setWork(id) {
   if (id == null) url.searchParams.delete('oeuvre');
   else url.searchParams.set('oeuvre', id);
   history.replaceState(history.state, '', url);
+  manualLink.hidden = true;
+  manualLink.value = '';
+  share.hidden = false;
   share.textContent = 'Copier le lien';
 }
 
@@ -27,7 +31,12 @@ share.addEventListener('click', async () => {
     await navigator.clipboard.writeText(url);
     if (location.href === url) share.textContent = 'Lien copié';
   } catch {
-    if (location.href === url) share.textContent = 'Copiez l’adresse de la page';
+    if (location.href !== url || !dialog.open) return;
+    share.hidden = true;
+    manualLink.hidden = false;
+    manualLink.value = url;
+    manualLink.focus();
+    manualLink.select();
   }
 });
 
@@ -118,7 +127,7 @@ dialog.addEventListener('close', () => {
 });
 
 dialog.addEventListener('keydown', (event) => {
-  if (mediaItems.length < 2 || event.target instanceof HTMLVideoElement || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.target === manualLink || mediaItems.length < 2 || event.target instanceof HTMLVideoElement || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'Home' || event.key === 'End') {
     event.preventDefault();
     activeIndex = event.key === 'Home' ? 0 : mediaItems.length - 1;

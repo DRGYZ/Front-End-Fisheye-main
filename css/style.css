@@ -1245,6 +1245,15 @@ dialog::backdrop {
   :focus-visible, .lightbox :focus-visible { outline-color: Highlight; }
 }
 
+#work-link {
+  min-width: 0;
+  width: min(45vw, 32rem);
+  border-radius: 6px;
+  padding: 8px;
+  font: 13px var(--font-mono);
+  color: #14171c;
+  background: white;
+}
 #share-work {
   border-radius: 999px;
   border: 1px solid #8a847c;

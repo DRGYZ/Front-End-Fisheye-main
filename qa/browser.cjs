@@ -37,6 +37,20 @@ async function check(page, width) {
   await page.waitForFunction(() => !document.querySelector('#message').value)
   await page.locator('.media-title-btn').first().click()
   assert((await page.locator('#lightbox-title').innerText()).includes(title))
+  // Simulate denied clipboard access without writing to the system clipboard.
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async () => { throw new Error('denied') } },
+  }))
+  await page.locator('#share-work').click()
+  const manual = page.locator('#work-link')
+  assert.equal(await manual.inputValue(), page.url())
+  assert(await manual.evaluate(el => el.matches(':focus') && el.selectionEnd === el.value.length))
+  const original = page.url()
+  await page.keyboard.press('ArrowLeft')
+  assert.equal(page.url(), original)
+  await page.locator('#lightbox-next').click()
+  assert(await manual.isHidden())
+  assert(await page.locator('#share-work').isVisible())
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('End')
   const work = await page.locator('#lightbox-title').innerText()
