@@ -99,8 +99,6 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
 
       if (ready) {
         const sources = mediaSources(lead);
-        leadImg.sizes = 'auto, (max-width: 760px) 65vw, 360px';
-        leadImg.srcset = lead.image ? sources.preview + ' 760w, ' + sources.full + ' 1600w' : '';
         leadImg.src = sources.preview;
       }
       if (leadLabel.textContent !== lead.title) leadLabel.textContent = lead.title;

@@ -13,15 +13,12 @@ export function mediaFactory(media, aboveFold = false) {
 
     const img = document.createElement('img');
     function loadPreview() {
-      if (media.image) {
-        img.sizes = 'auto, (max-width: 760px) 100vw, (max-width: 1024px) 50vw, 440px';
-        img.srcset = sources.preview + ' 760w, ' + sources.full + ' 1600w';
-      }
+      // Even at 3x pixel density the grid should not fetch the original.
+      // Reserve that request for an explicit full-screen view.
       img.src = sources.preview;
     }
     img.alt = '';
     img.addEventListener('error', () => {
-      img.removeAttribute('srcset');
       img.src = sources.thumbnail;
     }, { once: true });
     img.loading = aboveFold ? 'eager' : 'lazy';

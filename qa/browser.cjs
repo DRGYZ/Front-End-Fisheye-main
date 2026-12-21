@@ -438,8 +438,15 @@ async function checkMediaRecovery(page) {
 }
 
 async function checkTouch(page) {
+  const originals = []
+  page.on('request', request => {
+    if (request.url().includes('/assets/photographers/')) originals.push(request.url())
+  })
+  await page.goto(origin)
+  await page.waitForFunction(() => document.querySelector('.triptych-lead img')?.naturalWidth > 0)
   await page.goto(origin + '/photographer.html?id=243')
-  const first = page.locator('.proof-toggle').first()
+  // Lonesome is a still photo. The most-liked item is a video.
+  const first = page.locator('#project-623534343')
   await first.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   assert(await page.getByRole('button', { name: /Ajouter au projet .+/ }).first().isVisible())
   const before = await first.boundingBox()
@@ -447,7 +454,10 @@ async function checkTouch(page) {
   await page.locator('#proof-review').waitFor()
   assert(Math.abs((await first.boundingBox()).y - before.y) < 4)
   assert(await page.getByRole('button', { name: /Dans mon projet .+/ }).isVisible())
+  assert.deepEqual(originals, [])
   await page.locator('#proof-review').tap()
+  await page.waitForFunction(() => document.querySelector('#lightbox-media img')?.naturalWidth > 0)
+  assert.equal(originals.length, 1)
   const close = page.locator('#lightbox-close')
   assert((await close.boundingBox()).width >= 44)
   await close.tap()
@@ -465,7 +475,7 @@ async function run() {
     const cases = [{ width: 320 }, { width: 1366 }]
     if (engine === 'chromium') cases.push({ width: 360, touch: true })
     for (const { width, touch = false } of cases) {
-      const page = await browser.newPage({ viewport: { width, height: 820 }, hasTouch: touch, reducedMotion: 'reduce' })
+      const page = await browser.newPage({ viewport: { width, height: 820 }, hasTouch: touch, deviceScaleFactor: touch ? 3 : 1, reducedMotion: 'reduce' })
       page.setDefaultTimeout(5000)
       const errors = []
       page.on('pageerror', error => errors.push(error.message))

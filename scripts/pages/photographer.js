@@ -121,9 +121,8 @@ function renderProfile(person, items) {
   frame.className = 'profile-portrait';
   const portraitSrc = portraitSources(person);
   const portrait = document.createElement('img');
-  portrait.src = portraitSrc.full;
-  portrait.srcset = portraitSrc.preview + ' 480w, ' + portraitSrc.full + ' 1000w';
-  portrait.sizes = '(max-width: 760px) 104px, 168px';
+  portrait.src = portraitSrc.preview;
+  portrait.addEventListener('error', () => { portrait.src = portraitSrc.thumbnail; }, { once: true });
   portrait.alt = 'Portrait de ' + person.name;
   portrait.decoding = 'async';
   frame.append(portrait);
