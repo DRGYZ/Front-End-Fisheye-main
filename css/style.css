@@ -176,6 +176,7 @@ img, svg, video { display: block; max-width: 100%; }
 }
 
 .header-meta {
+  word-spacing: .1em;
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: var(--ink-muted);
@@ -1254,9 +1255,14 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   .shell {
     padding-inline: 16px;
   }
-  .brand-sub,
+  .brand-sub, #header-meta { display: none; }
+  .header-right { min-width: 0; }
   .header-meta {
-    display: none !important;
+    margin: 0;
+    white-space: pre-line;
+    line-height: 1.45;
+    text-align: right;
+    overflow-wrap: anywhere;
   }
   .back-link {
     padding: 7px 12px;
@@ -1266,6 +1272,7 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
     padding: 20px 0 14px;
   }
   .dir-title {
+    text-wrap: balance;
     font-size: 31px;
   }
   .roster-grid,

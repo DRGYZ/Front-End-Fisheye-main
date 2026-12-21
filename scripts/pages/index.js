@@ -73,12 +73,9 @@ function renderRoster(animate = false) {
   if (byRate) visible.sort((a, b) => a.person.price - b.person.price);
   rateButton.setAttribute('aria-pressed', String(byRate));
 
-  countLabel.textContent =
-    String(visible.length).padStart(2, '0') +
-    (visible.length === 1 ? ' photographe' : ' photographes') +
-    ' · ' +
-    visible.reduce((sum, entry) => sum + entry.mediaCount, 0) +
-    ' œuvres';
+  const works = visible.reduce((sum, entry) => sum + entry.mediaCount, 0);
+  countLabel.textContent = String(visible.length).padStart(2, '0') +
+    (visible.length === 1 ? ' photographe' : ' photographes') + '\n' + works + ' œuvres';
 
   for (const { card } of visible) {
     for (const link of card.querySelectorAll('a')) {
