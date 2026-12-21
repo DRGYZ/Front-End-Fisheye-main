@@ -8,7 +8,7 @@ import {
 import { catalogueWithRetry } from '../utils/catalogueRetry.js';
 import { mediaFactory } from '../factories/media.js';
 import { openContactModal } from '../utils/contactForm.js';
-import { restoreReferences } from '../utils/projectBrief.js';
+import { restoreReferences, selectionLink } from '../utils/projectBrief.js';
 import { openLightbox } from '../utils/lightbox.js';
 
 const switcher = document.getElementById('artist-switcher');
@@ -90,6 +90,15 @@ function toggleReference(item) {
   return references.has(item);
 }
 
+const boardLink = document.getElementById('proof-link');
+function selectBoardLink() {
+  requestAnimationFrame(() => {
+    if (document.activeElement === boardLink) boardLink.select();
+  });
+}
+boardLink.addEventListener('focus', selectBoardLink);
+boardLink.addEventListener('click', selectBoardLink);
+
 const review = document.getElementById('proof-review');
 // Keep this viewing order stable so a removed work can be restored before closing.
 review.addEventListener('click', () => showWork(0, review, [...references]));
@@ -111,6 +120,8 @@ function contactArtist(person, trigger) {
 function syncProofs() {
   const panel = document.querySelector('.proofs');
   panel.hidden = !references.size;
+  boardLink.value = selectionLink([...references], location.href);
+  if (!references.size) boardLink.closest('details').open = false;
   document.getElementById('proof-count').textContent =
     references.size + (references.size === 1 ? ' référence' : ' références');
   const strip = document.getElementById('proof-strip');

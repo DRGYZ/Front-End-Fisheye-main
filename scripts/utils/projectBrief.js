@@ -16,12 +16,17 @@ export function restoreReferences(value, portfolio) {
   return [...new Set(value.split(','))].map(id => byId.get(id)).filter(Boolean);
 }
 
+export function selectionLink(works, pageUrl) {
+  if (!works.length) return '';
+  const link = portfolioLink(works[0], pageUrl);
+  link.searchParams.set('references', works.map(work => work.id).join(','));
+  return link.href;
+}
+
 export function projectBrief(recipient, fields, works, pageUrl) {
   const references = works.map(work => '• ' + work.title + '\n  ' + workLink(work, pageUrl));
   if (works.length > 1) {
-    const link = portfolioLink(works[0], pageUrl);
-    link.searchParams.set('references', works.map(work => work.id).join(','));
-    references.unshift('Revoir la sélection complète', link.href, '');
+    references.unshift('Revoir la sélection complète', selectionLink(works, pageUrl), '');
   }
   const name = [fields.firstName, fields.lastName].map(value => value.trim()).join(' ');
   return [

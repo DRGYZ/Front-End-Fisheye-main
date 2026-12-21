@@ -80,10 +80,16 @@
 
         <section class="proofs" hidden aria-label="Références du projet">
           <div>
-            <h2 id="proof-count" role="status"></h2>
+            <h2 id="proof-count" aria-live="polite" aria-atomic="true"></h2>
             <p>Gardez les œuvres qui illustrent votre projet. La sélection reste sur cette page.</p>
           </div>
           <div id="proof-strip"></div>
+          <details class="proof-share">
+            <summary>Partager la sélection</summary>
+            <label>Lien à copier · œuvres uniquement
+              <input id="proof-link" type="text" readonly />
+            </label>
+          </details>
           <button type="button" class="filter-pill" id="proof-review" aria-haspopup="dialog">Revoir la sélection</button>
           <button type="button" class="primary-button" id="proof-contact">Préparer ma demande</button>
         </section>
@@ -110,7 +116,7 @@
       <div class="dialog-body">
         <p id="contact-hint" class="form-hint">Démonstration locale. Aucun message envoyé. Fermer efface le brouillon.</p>
         <p id="contact-references" hidden></p>
-        <form id="contact-form">
+        <form id="contact-form" method="dialog">
           <p id="contact-issues" role="status"></p>
           <div class="name-fields">
             <div class="contact-field">

@@ -94,6 +94,14 @@ async function check(page, width) {
   await page.locator('#sort-select').selectOption('title')
   await page.locator('.proof-toggle').first().click()
   await page.locator('.proof-toggle').nth(1).click()
+  await page.locator('.proof-share summary').click()
+  const boardField = page.locator('#proof-link')
+  await boardField.click()
+  await page.waitForFunction(() => {
+    const field = document.querySelector('#proof-link')
+    return field.selectionStart === 0 && field.selectionEnd === field.value.length && field.value
+  })
+  const sharedSelection = await boardField.inputValue()
   await page.locator('#proof-contact').click()
   assert((await page.locator('#contact-references').innerText()).includes(title))
   await page.locator('#first-name').fill('   ')
@@ -123,6 +131,7 @@ async function check(page, width) {
   assert.equal(await page.locator('#contact-form [aria-invalid]').count(), 0)
   assert.equal(await page.locator('#contact-issues').textContent(), '')
   const board = brief.split('\n').find(line => line.includes('&references='))
+  assert.equal(board, sharedSelection)
   assert(board.startsWith(origin + '/photographer.html?id=195&references=' + workId + '%2C'))
   await page.goto(board + '&extra=private')
   await page.locator('#proof-review:focus').waitFor()
@@ -153,6 +162,25 @@ async function check(page, width) {
   assert.equal(await page.locator('#lightbox-title').innerText(), work)
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !location.search.includes('oeuvre'))
+  await page.locator('#proof-strip button').last().click()
+  assert.equal(await boardField.inputValue(), origin + '/photographer.html?id=195&references=' + workId)
+  await page.locator('#proof-contact').click()
+  await page.locator('#message').fill('Brouillon privé')
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })))
+  assert(await page.locator('#contact-modal').isHidden())
+  assert.equal(await page.locator('#message').inputValue(), '')
+  assert.equal(await page.locator('#proof-strip button').count(), 1)
+
+  await page.locator('#proof-contact').click()
+  await page.locator('#message').fill('Navigation privée')
+  await page.goto(origin)
+  await page.goBack()
+  await page.locator('#proof-review').waitFor()
+  await page.waitForFunction(() => document.readyState === 'complete' &&
+    document.querySelector('#message')?.value === '' && !document.querySelector('#contact-modal').open)
+  await page.locator('#proof-contact').click()
+  assert.equal(await page.locator('#message').inputValue(), '')
+  await page.keyboard.press('Escape')
 }
 
 async function checkCatalogueRecovery(page) {

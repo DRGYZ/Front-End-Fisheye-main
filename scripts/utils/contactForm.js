@@ -32,7 +32,7 @@ export function openContactModal(name, trigger, works = []) {
 }
 
 document.getElementById('contact-close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => {
+function clearDraft() {
   form.reset();
   attempted = false;
   validate();
@@ -40,7 +40,21 @@ dialog.addEventListener('close', () => {
   selectedWorks = [];
   review.hidden = true;
   form.hidden = false;
+}
+dialog.addEventListener('close', () => {
+  clearDraft();
   opener?.focus();
+});
+// A cached document can otherwise reopen with a completed private enquiry.
+window.addEventListener('pagehide', () => {
+  if (dialog.open) dialog.close();
+  clearDraft();
+});
+// WebKit can restore control values after pageshow, even without a cached DOM.
+window.addEventListener('pageshow', () => {
+  setTimeout(() => {
+    if (!dialog.open) clearDraft();
+  }, 0);
 });
 // A missed tap must not erase a draft. Explicit close and Escape still clear it.
 closeOnBackdrop(dialog, () => !Array.from(form.elements).some(field => field.value));

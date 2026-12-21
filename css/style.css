@@ -1337,6 +1337,18 @@ dialog::backdrop {
   border-radius: var(--radius-card);
   margin: 0 0 22px;
 }
+.proof-share { min-width: 0; max-width: 100%; }
+.proof-share summary { cursor: pointer; font-weight: 600; padding-block: 12px; }
+.proof-share label { display: block; font-size: .9rem; }
+#proof-link {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ink-muted);
+  font-size: 1rem;
+}
 .proofs h2 { font: 500 1.6rem/1.2 var(--font-display); margin: 0; }
 .proofs p { font-size: .85rem; margin: .4rem 0 0; color: var(--ink-muted); }
 #proof-strip { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 14rem; }
