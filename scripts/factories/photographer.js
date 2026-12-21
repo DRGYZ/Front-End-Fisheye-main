@@ -8,7 +8,7 @@ import {
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function photographerFactory(person, mediaItems = []) {
+export function photographerFactory(person, mediaItems = [], initialPreview = null) {
   const { id, name, city, country, tagline, price, cover } = person;
   const specialty = photographerSpecialty(id);
   const portfolioHref = 'photographer.html?id=' + id;
@@ -89,7 +89,7 @@ export function photographerFactory(person, mediaItems = []) {
     const side = document.createElement('div');
     side.className = 'triptych-side';
 
-    let focusIdx = 0;
+    let focusIdx = Math.max(0, previewFrames.findIndex(item => String(item.id) === initialPreview));
 
     function syncTriptych(animate) {
       const lead = previewFrames[focusIdx];
@@ -150,6 +150,23 @@ export function photographerFactory(person, mediaItems = []) {
       side.append(button);
     }
     if (previewFrames.length > 1) {
+      leadLink.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End');
+      leadLabel.setAttribute('aria-live', 'polite');
+      triptych.addEventListener('keydown', event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const count = previewFrames.length;
+        const next = {
+          ArrowLeft: (focusIdx + count - 1) % count,
+          ArrowRight: (focusIdx + 1) % count,
+          Home: 0,
+          End: count - 1,
+        }[event.key];
+        if (!Number.isInteger(next)) return;
+        event.preventDefault();
+        if (next === focusIdx) return;
+        focusIdx = next;
+        syncTriptych(true);
+      });
       enableSwipe(leadLink, step => {
         focusIdx = (focusIdx + step + previewFrames.length) % previewFrames.length;
         syncTriptych(true);
@@ -169,6 +186,7 @@ export function photographerFactory(person, mediaItems = []) {
     const cta = document.createElement('a');
     cta.className = 'open-portfolio-btn';
     cta.href = portfolioHref;
+    cta.setAttribute('aria-label', 'Voir le portfolio de ' + name);
     cta.textContent = 'Voir le portfolio ';
     const arrow = document.createElement('span');
     arrow.setAttribute('aria-hidden', 'true');

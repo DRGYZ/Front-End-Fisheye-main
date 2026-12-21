@@ -94,7 +94,8 @@ try {
   const { photographers, media } = await catalogueWithRetry(status);
   entries = photographers.map((person) => {
     const items = media.filter((item) => item.photographerId === person.id);
-    const card = photographerFactory(person, items).getCardDOM();
+    const preview = location.hash === '#artiste-' + person.id ? params.get('apercu') : null;
+    const card = photographerFactory(person, items, preview).getCardDOM();
     return {
       person,
       tags: photographerTags(person.id),

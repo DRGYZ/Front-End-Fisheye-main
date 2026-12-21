@@ -409,6 +409,9 @@ async function init() {
     const requested = new URLSearchParams(location.search).get('oeuvre');
     const index = sorted.findIndex((item) => String(item.id) === requested);
     if (index >= 0) {
+      const destination = new URL(back.href);
+      destination.searchParams.set('apercu', requested);
+      back.href = destination.href;
       const trigger = gallery.children[index].querySelector('.media-title-btn');
       showWork(index, trigger);
     } else if (requested !== null) {
