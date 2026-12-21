@@ -1155,6 +1155,9 @@ dialog::backdrop {
   text-align: center;
 }
 
+/* Keep the native playback controls available during a slow download. */
+video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
+
 .media-notice:only-child { position: static; }
 
 .media-notice button {

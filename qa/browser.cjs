@@ -379,8 +379,9 @@ async function checkMediaRecovery(page) {
   await active.press('ArrowRight')
   assert(await active.evaluate(el => el.matches(':focus') && el.getAttribute('aria-pressed') === 'true'))
 
+  const videoLink = origin + '/photographer.html?id=82&oeuvre=8328953'
   await page.route('**/*.mp4', reject)
-  await page.goto(origin + '/photographer.html?id=82&oeuvre=8328953')
+  await page.goto(videoLink)
   await page.locator('#lightbox[open]').waitFor()
   // WebKit can defer loading media until playback is explicitly requested.
   await page.locator('#lightbox-media').evaluate(container => {
@@ -391,6 +392,7 @@ async function checkMediaRecovery(page) {
     }
   })
   await page.getByText('Vidéo indisponible').waitFor({ timeout: 15000 })
+  await page.waitForFunction(() => document.querySelector('#lightbox-media img')?.naturalWidth > 0)
   await page.locator('#lightbox-next').click()
   assert(!page.url().includes('oeuvre=8328953'))
   await page.evaluate(() => {
@@ -402,6 +404,28 @@ async function checkMediaRecovery(page) {
   await page.keyboard.press('Escape')
   await page.locator('#sort-select').selectOption('title')
   assert.equal(await page.locator('#sort-select').inputValue(), 'title')
+
+  await page.unroute('**/*.mp4', reject)
+  let finish
+  const held = new Promise(resolve => { finish = resolve })
+  await page.route('**/*.mp4', async route => {
+    await held
+    await route.abort()
+  })
+  try {
+    await page.goto(origin + '/photographer.html?id=925&oeuvre=83958935', { waitUntil: 'domcontentloaded' })
+    const retained = await page.locator('#lightbox-media video').elementHandle()
+    await retained.dispatchEvent('stalled')
+    const stalled = page.getByText('Chargement de la vidéo interrompu')
+    await stalled.waitFor()
+    await retained.dispatchEvent('loadeddata')
+    assert(await stalled.isHidden())
+    await page.locator('#lightbox-next').click()
+    assert(await retained.evaluate(video => video.paused && !video.hasAttribute('src')))
+  } finally {
+    finish()
+    await page.unroute('**/*.mp4')
+  }
 }
 
 async function checkTouch(page) {

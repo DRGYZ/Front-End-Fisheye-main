@@ -57,7 +57,17 @@ choose.addEventListener('click', () => {
   showSelection(project.toggle(mediaItems[activeIndex]));
 });
 
+// Removing a video from the DOM alone can leave a network request running.
+function releaseVideo() {
+  const video = mediaContainer.querySelector('video');
+  if (!video) return;
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+}
+
 function showAsset(media) {
+  releaseVideo();
   const asset = mediaFactory(media).getLightboxDOM();
   if (media.image) {
     // Reuse the gallery preview until the full photo is ready, including
@@ -81,6 +91,20 @@ function showAsset(media) {
   notice.append(message, retry);
   mediaContainer.replaceChildren(asset, notice);
 
+  if (media.video) {
+    // A stalled request can resume on its own. Leave playback intact.
+    asset.addEventListener('stalled', () => {
+      if (asset.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return;
+      notice.hidden = false;
+      message.textContent = 'Chargement de la vidéo interrompu';
+    });
+    asset.addEventListener('loadeddata', () => {
+      if (document.activeElement === retry) asset.focus({ preventScroll: true });
+      notice.hidden = true;
+      message.textContent = '';
+    });
+  }
+
   let preview = false;
   asset.addEventListener('error', () => {
     if (!mediaContainer.contains(asset)) return;
@@ -91,8 +115,20 @@ function showAsset(media) {
       asset.src = mediaSources(media).preview;
       return;
     }
-    message.textContent = media.video ? 'Vidéo indisponible' : 'Photo indisponible';
-    asset.remove();
+    if (media.video) {
+      message.textContent = 'Vidéo indisponible';
+      const poster = document.createElement('img');
+      poster.alt = 'Aperçu de la vidéo ' + media.title;
+      poster.addEventListener('error', () => poster.remove(), { once: true });
+      poster.src = mediaSources(media).preview;
+      const focused = document.activeElement === asset;
+      releaseVideo();
+      asset.replaceWith(poster);
+      if (focused) retry.focus({ preventScroll: true });
+    } else {
+      message.textContent = 'Photo indisponible';
+      asset.remove();
+    }
   });
   return asset;
 }
@@ -178,6 +214,7 @@ dialog.addEventListener('close', () => {
   // A second work may already be open when the queued event arrives.
   if (dialog.open) return;
   setWork(null);
+  releaseVideo();
   mediaContainer.replaceChildren();
   strip.replaceChildren();
   project.returnFocus().focus();
