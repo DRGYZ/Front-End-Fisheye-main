@@ -1244,6 +1244,13 @@ dialog::backdrop {
 
 @media (forced-colors: active) {
   :focus-visible, .lightbox :focus-visible { outline-color: Highlight; }
+
+  [aria-pressed="true"], .artist-chip[aria-current="page"] {
+    text-decoration: underline 2px;
+    text-underline-offset: .2em;
+  }
+
+  .lightbox .lightbox-frame[aria-pressed="true"] { border: 4px double Highlight; }
 }
 
 #work-link {

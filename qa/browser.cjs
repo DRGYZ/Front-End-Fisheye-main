@@ -9,6 +9,7 @@ async function check(page, width) {
   await page.goto(origin)
   const spacing = await page.addStyleTag({ content:
     'html{font-size:150%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
+  await page.waitForFunction(() => getComputedStyle(document.documentElement).fontSize === '24px')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await spacing.evaluate(el => el.remove())
   const lead = page.locator('.triptych-lead').first()
@@ -21,6 +22,9 @@ async function check(page, width) {
   await thumb.click()
   assert(await thumb.evaluate(el => el.matches(':focus')))
   await page.locator('[data-category="voyage-arch"]').click()
+  await page.emulateMedia({ forcedColors: 'active' })
+  assert.equal(await page.locator('.filter-pill[aria-pressed=true]').evaluate(el => getComputedStyle(el).textDecorationLine), 'underline')
+  await page.emulateMedia({ forcedColors: 'none' })
   const chosen = await lead.locator('.triptych-lead-label').textContent()
   await lead.click()
   await page.locator('#lightbox[open]').waitFor()
