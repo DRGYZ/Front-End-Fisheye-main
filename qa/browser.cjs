@@ -7,6 +7,10 @@ const root = path.resolve(__dirname, '..')
 
 async function check(page, width) {
   await page.goto(origin)
+  const spacing = await page.addStyleTag({ content:
+    'html{font-size:150%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await spacing.evaluate(el => el.remove())
   const lead = page.locator('.triptych-lead').first()
   const label = await lead.innerText()
   const touch = { pointerType: 'touch', isPrimary: true, pointerId: 7, clientY: 100 }
