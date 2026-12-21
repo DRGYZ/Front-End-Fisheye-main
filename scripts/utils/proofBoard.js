@@ -1,3 +1,4 @@
+import { updateVisit } from './history.js';
 import { mediaSources, workDetails } from '../catalogue.js';
 import { textElement } from './dom.js';
 import { restoreReferences, selectionLink } from './projectBrief.js';
@@ -11,7 +12,7 @@ let references = new Set();
 function toggleReference(item) {
   if (references.has(item)) references.delete(item);
   else references.add(item);
-  syncProofs();
+  saveBoard();
   return references.has(item);
 }
 
@@ -58,7 +59,7 @@ function reorder(index, shift) {
   const strip = document.getElementById('proof-strip');
   const sibling = strip.children[position];
   sibling[shift < 0 ? 'before' : 'after'](strip.children[index]);
-  syncProofs();
+  saveBoard();
   orderStatus.textContent = moved.title + ' · position ' + (position + 1) + ' sur ' + items.length;
   const row = order.querySelector('ol').children[position];
   const target = row.querySelector(shift < 0 ? 'button:first-of-type' : 'button:last-of-type');
@@ -85,6 +86,14 @@ function syncOrder() {
     return row;
   });
   order.querySelector('ol').replaceChildren(...rows);
+}
+
+function saveBoard() {
+  // Persist only IDs in this visit. An explicit empty list must override
+  // a shared selection after the visitor removes its last reference.
+  const referenceIds = Array.from(references, item => item.id);
+  updateVisit(location.href, { ...history.state, referenceIds });
+  syncProofs();
 }
 
 function syncProofs() {

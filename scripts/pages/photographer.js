@@ -362,7 +362,12 @@ async function init() {
     });
     const sorted = applySort(false);
     updateLikesTotal(items);
-    if (params.has('references')) {
+    const edited = history.state?.referenceIds;
+    if (Array.isArray(edited)) {
+      // The browser restores scroll position for this visit. Avoid moving
+      // focus to the board as we would for a freshly opened shared link.
+      restoreBoard(edited.join(','), items, false);
+    } else if (params.has('references')) {
       const restored = restoreBoard(params.getAll('references').join(','), items, !target);
       if (!restored && requested === null) {
         status.textContent = 'Sélection introuvable. Voici le portfolio complet.';
