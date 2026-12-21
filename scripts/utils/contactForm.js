@@ -19,6 +19,7 @@ export function openContactModal(name, trigger, works = []) {
   title.textContent = 'Contacter ' + name;
   selectedWorks = works;
   dialog.showModal();
+  dialog.scrollTop = 0;
 }
 
 document.getElementById('contact-close').addEventListener('click', () => dialog.close());
@@ -31,7 +32,8 @@ dialog.addEventListener('close', () => {
   form.hidden = false;
   opener?.focus();
 });
-closeOnBackdrop(dialog);
+// A missed tap must not erase a draft. Explicit close and Escape still clear it.
+closeOnBackdrop(dialog, () => !Array.from(form.elements).some(field => field.value));
 
 for (const control of form.querySelectorAll('input, textarea')) {
   control.addEventListener('input', () => control.setCustomValidity(''));

@@ -55,9 +55,16 @@ async function check(page, width) {
     'first-name': 'Ada', 'last-name': 'Test', email: 'demo@example.org', message: 'Test <studio>',
   })) await page.locator('#' + id).fill(value)
   await page.locator('#contact-form button').click()
+  await page.mouse.click(2, 2)
+  assert(await page.locator('#contact-review').isVisible())
   const brief = await page.locator('#contact-preview').innerText()
   assert(brief.includes('Test <studio>'))
   assert(brief.includes(origin + '/photographer.html?id=195&oeuvre=' + workId))
+  const download = page.waitForEvent('download')
+  await page.locator('#save-contact').click()
+  const file = await download
+  assert.equal(file.suggestedFilename(), 'projet-fisheye.txt')
+  assert.equal(require('node:fs').readFileSync(await file.path(), 'utf8'), brief)
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('#message').value)
   await page.locator('.media-title-btn').first().click()
