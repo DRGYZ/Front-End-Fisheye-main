@@ -19,6 +19,8 @@ for (const word of [
   'chien', 'chiot', 'modele', 'femme', 'homme', 'enfant', 'couple', 'arbre',
 ]) subjects.set(word + 's', word);
 
+const articles = new Set(['le', 'la', 'les', 'du', 'de', 'des', 'un', 'une', 'au', 'aux', 'd', 'l']);
+
 function searchWords(text) {
   return words(text).map(word => subjects.get(word) ?? word);
 }
@@ -44,7 +46,9 @@ export function createWorkSearch(photographers, media) {
   });
   return (query, previous) => {
     if (previous) return entries.filter(entry => previous.has(workKey(entry.work)));
-    const tokens = searchWords(query);
+    const parts = searchWords(query);
+    const content = parts.filter(word => !articles.has(word));
+    const tokens = content.length ? content : parts;
     if (!tokens.length) return [];
     return entries.filter(({ terms }) => tokens.every(token =>
       terms.some(term => token.length < 4 ? term === token : term.startsWith(token))));

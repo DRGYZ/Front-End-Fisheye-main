@@ -132,3 +132,13 @@ test('singular and plural subjects find the same works without shortening proper
   assert.ok(hits('vidéo cheval montagne').length);
   assert.equal(hits('Paris').length, 1);
 });
+
+test('French articles need not occur in the author, title or description', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  const hits = query => search(query).map(entry => entry.work.id);
+  assert.equal(hits('photos de Mimi').length, 9);
+  assert.deepEqual(hits('photos de Mimi'), hits('photos Mimi'));
+  assert.deepEqual(hits('le lac'), hits('lac'));
+  assert.deepEqual(hits('les vidéos des chevaux'), hits('vidéos chevaux'));
+  assert.deepEqual(hits('l’architecture'), hits('architecture'));
+});
