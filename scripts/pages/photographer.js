@@ -5,6 +5,7 @@ import {
   mediaSources,
   photographerSpecialty,
   portraitSources,
+  photographerTags,
   workDetails,
 } from '../catalogue.js';
 import { catalogueWithRetry } from '../utils/catalogueRetry.js';
@@ -41,12 +42,16 @@ function textElement(tag, className, text) {
   return element;
 }
 
-function renderArtistSwitcher(photographers, activeId) {
+function renderArtistSwitcher(photographers, activeId, category) {
   switcher.replaceChildren(
     ...photographers.map((artist) => {
       const link = document.createElement('a');
       link.className = 'artist-chip';
       link.href = 'photographer.html?id=' + artist.id;
+      // Preserve the directory filter only when it can show the new artist.
+      if (category && photographerTags(artist.id).includes(category.id)) {
+        link.href += '&categorie=' + category.id;
+      }
       if (artist.id === activeId) {
         link.setAttribute('aria-current', 'page');
       }
@@ -353,7 +358,8 @@ async function init() {
   const params = new URLSearchParams(location.search);
   const rawId = params.get('id');
   const id = Number(rawId);
-  const category = CATEGORIES.find(entry => entry.id === params.get('categorie'));
+  const category = CATEGORIES.find(entry =>
+    entry.id === params.get('categorie') && photographerTags(id).includes(entry.id));
   const back = document.querySelector('.back-link');
   if (category) back.search = '?categorie=' + category.id;
   if (id) back.hash = 'artiste-' + id;
@@ -371,7 +377,7 @@ async function init() {
     }
 
     const items = media.filter((item) => item.photographerId === id);
-    renderArtistSwitcher(photographers, person.id);
+    renderArtistSwitcher(photographers, person.id, category);
     renderProfile(person, items);
     status.hidden = true;
     portfolio.hidden = false;
