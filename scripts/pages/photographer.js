@@ -122,20 +122,28 @@ function syncProofs() {
   document.getElementById('proof-count').textContent =
     references.size + (references.size === 1 ? ' référence' : ' références');
   const strip = document.getElementById('proof-strip');
-  strip.replaceChildren(...Array.from(references, (item) => {
+  // The set keeps insertion order. Retain the other thumbnails on removal.
+  const toAdd = new Set(Array.from(references, item => String(item.id)));
+  for (const button of strip.querySelectorAll('button')) {
+    if (!toAdd.delete(button.dataset.id)) button.remove();
+  }
+  for (const item of references) {
+    if (!toAdd.has(String(item.id))) continue;
     const remove = document.createElement('button');
     remove.type = 'button';
+    remove.dataset.id = item.id;
     remove.setAttribute('aria-label', 'Retirer ' + item.title);
     const thumbnail = document.createElement('img');
     thumbnail.src = mediaSources(item).thumbnail;
     thumbnail.alt = '';
     remove.append(thumbnail, textElement('span', '', '×'));
     remove.addEventListener('click', () => {
+      const next = remove.nextElementSibling || remove.previousElementSibling;
       toggleReference(item);
-      (strip.firstElementChild || mediaFilters.querySelector('[aria-pressed="true"]')).focus();
+      (next || mediaFilters.querySelector('[aria-pressed="true"]')).focus();
     });
-    return remove;
-  }));
+    strip.append(remove);
+  }
 
   syncProofButtons();
 }
@@ -296,7 +304,9 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
     choose.type = 'button';
     choose.className = 'proof-toggle';
     choose.dataset.id = media.id;
-    choose.setAttribute('aria-label', 'Référence pour mon projet : ' + media.title);
+    title.id = 'work-title-' + media.id;
+    choose.id = 'project-' + media.id;
+    choose.setAttribute('aria-labelledby', choose.id + ' ' + title.id);
     choose.addEventListener('click', () => {
       // The reference board expands above the gallery, sometimes by a full
       // phone screen. Leave the active work under the visitor's finger.

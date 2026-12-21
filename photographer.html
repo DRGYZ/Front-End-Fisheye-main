@@ -110,7 +110,7 @@
 
     <dialog id="contact-modal" class="contact-dialog" aria-labelledby="contact-title" aria-describedby="contact-hint">
       <div class="dialog-header">
-        <h2 id="contact-title">Contacter</h2>
+        <h2 id="contact-title" tabindex="-1" autofocus>Contacter</h2>
         <button class="icon-button" id="contact-close" type="button" aria-label="Fermer le formulaire">×</button>
       </div>
       <div class="dialog-body">
@@ -121,7 +121,7 @@
           <div class="name-fields">
             <div class="contact-field">
               <label for="first-name">Prénom</label>
-              <input type="text" id="first-name" aria-describedby="first-name-error" name="firstName" autocomplete="given-name" required autofocus />
+              <input type="text" id="first-name" aria-describedby="first-name-error" name="firstName" autocomplete="given-name" required />
               <span class="contact-error" id="first-name-error" hidden></span>
             </div>
             <div class="contact-field">

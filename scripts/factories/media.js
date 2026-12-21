@@ -20,7 +20,7 @@ export function mediaFactory(media, aboveFold = false) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'media-button';
-    button.setAttribute('aria-label', 'Ouvrir : ' + media.title);
+    button.setAttribute('aria-label', (media.video ? 'Ouvrir la vidéo MP4 : ' : 'Ouvrir la photo : ') + media.title);
     button.setAttribute('aria-haspopup', 'dialog');
 
     const img = document.createElement('img');
