@@ -35,7 +35,7 @@ const sortBy = {
   title: (a, b) => collator.compare(a.title, b.title),
 };
 
-function renderArtistSwitcher(photographers, activeId, category) {
+function renderArtistSwitcher(photographers, activeId, category, byRate) {
   switcher.replaceChildren(
     ...photographers.map((artist) => {
       const link = document.createElement('a');
@@ -45,6 +45,7 @@ function renderArtistSwitcher(photographers, activeId, category) {
       if (category && photographerTags(artist.id).includes(category.id)) {
         link.href += '&categorie=' + category.id;
       }
+      if (byRate) link.href += '&tarif=croissant';
       if (artist.id === activeId) {
         link.setAttribute('aria-current', 'page');
       }
@@ -252,8 +253,12 @@ async function init() {
   const category = CATEGORIES.find(entry =>
     entry.id === params.get('categorie') && photographerTags(id).includes(entry.id));
   const back = document.querySelector('.back-link');
-  if (category) back.search = '?categorie=' + category.id;
-  if (id) back.hash = 'artiste-' + id;
+  const byRate = params.get('tarif') === 'croissant';
+  if (!category && params.has('categorie')) {
+    const directory = new URL(back.href);
+    directory.searchParams.delete('categorie');
+    back.href = directory.href;
+  }
   if (!Number.isSafeInteger(id) || id <= 0 || rawId !== String(id)) {
     status.textContent = 'Ce portfolio est introuvable.';
     return;
@@ -268,7 +273,7 @@ async function init() {
     }
 
     const items = media.filter((item) => item.photographerId === id);
-    renderArtistSwitcher(photographers, person.id, category);
+    renderArtistSwitcher(photographers, person.id, category, byRate);
     renderProfile(person, items);
     status.hidden = true;
     portfolio.hidden = false;

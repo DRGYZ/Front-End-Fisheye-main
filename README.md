@@ -50,6 +50,7 @@ Depuis l’annuaire, une vignette change l’aperçu. Le grand aperçu ouvre dir
 
 ## Dans le code
 
+- « Tarif journalier croissant » classe les photographes de la spécialité choisie selon le coût d’une journée. Appuyez à nouveau pour retrouver l’ordre éditorial. Le retour depuis un portfolio garde ce tri. Les prix des œuvres sont distincts du tarif du photographe.
 - Dans l’annuaire, chaque photographe a une sélection de photos. On peut la parcourir avec les miniatures, les flèches ou en glissant sur l’image. Les miniatures WebP ont leur propre taille pour éviter de charger les grandes images à l’avance.
 - La galerie plein écran et le formulaire utilisent des boîtes de dialogue natives. La galerie se parcourt avec les flèches, les touches Début et Fin ou les miniatures. Faites glisser les photos horizontalement pour avancer ou reculer. Une seule vignette reçoit la tabulation, les flèches permettent de parcourir la bande. Les vidéos conservent leurs commandes natives. Pendant le chargement d’une photo, la visionneuse affiche son aperçu WebP en conservant le cadrage. Si la photo originale est indisponible, la galerie tente un aperçu. En cas d’échec, « Réessayer » recharge uniquement l’œuvre en cours et conserve les références sélectionnées. Les aperçus de la grille se chargent à l’approche de la zone visible. Les vidéos se chargent à l’ouverture du média.
 - Les mentions J’aime sont conservées pendant le tri. Vos ajouts disparaissent au rechargement. Le formulaire valide les champs dans le navigateur.

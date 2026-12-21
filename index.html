@@ -30,7 +30,7 @@
           </span>
         </a>
         <div class="header-right">
-          <p class="header-meta" id="directory-count">06 photographes</p>
+          <p class="header-meta" id="directory-count" role="status">06 photographes</p>
         </div>
       </div>
     </header>
@@ -59,7 +59,10 @@
       </script>
 
       <div id="directory-browser" hidden>
-        <div class="filter-bar" id="directory-filters" role="group" aria-label="Filtrer par spécialité"></div>
+        <div class="filter-bar">
+          <div id="directory-filters" role="group" aria-label="Filtrer par spécialité"></div>
+          <button type="button" class="filter-pill" id="rate-order" aria-pressed="false" aria-controls="photographer-roster">Tarif journalier croissant <span aria-hidden="true">↑</span></button>
+        </div>
         <div class="roster-grid" id="photographer-roster"></div>
       </div>
     </main>

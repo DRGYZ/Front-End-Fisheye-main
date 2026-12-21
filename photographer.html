@@ -43,6 +43,18 @@
       <noscript>Activez JavaScript pour parcourir les portfolios et les œuvres.</noscript>
       <button type="button" class="filter-pill" id="restart" hidden>Recharger la page</button>
       <script>
+        // Keep the return path usable even before the gallery module arrives.
+        {
+          const params = new URLSearchParams(location.search);
+          const link = document.querySelector('.back-link');
+          const url = new URL(link.href);
+          const id = params.get('id');
+          const category = params.get('categorie');
+          if (/^[a-z-]{1,48}$/.test(category || '')) url.searchParams.set('categorie', category);
+          if (params.get('tarif') === 'croissant') url.searchParams.set('tarif', 'croissant');
+          if (/^[1-9]\d*$/.test(id)) url.hash = 'artiste-' + id;
+          link.href = url.href;
+        }
         const loading = document.querySelector('.page-status');
         loading.hidden = false;
         document.querySelector('script[type="module"]').addEventListener('error', () => {

@@ -16,6 +16,25 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const params = new URLSearchParams(location.search);
 let activeCategory = CATEGORIES.find(category => category.id === params.get('categorie'))?.id ?? 'all';
 let entries = [];
+const rateButton = document.getElementById('rate-order');
+let byRate = params.get('tarif') === 'croissant';
+
+function updateDirectory() {
+  const url = new URL(location.href);
+  url.hash = '';
+  url.searchParams.delete('apercu');
+  if (activeCategory === 'all') url.searchParams.delete('categorie');
+  else url.searchParams.set('categorie', activeCategory);
+  if (byRate) url.searchParams.set('tarif', 'croissant');
+  else url.searchParams.delete('tarif');
+  updateVisit(url);
+  renderRoster(true);
+}
+
+rateButton.addEventListener('click', () => {
+  byRate = !byRate;
+  updateDirectory();
+});
 
 function renderFilterPills() {
   filtersBar.replaceChildren(
@@ -35,15 +54,10 @@ function renderFilterPills() {
       button.addEventListener('click', () => {
         if (activeCategory === category.id) return;
         activeCategory = category.id;
-        const url = new URL(location.href);
-        url.hash = '';
-        if (activeCategory === 'all') url.searchParams.delete('categorie');
-        else url.searchParams.set('categorie', activeCategory);
-        updateVisit(url);
         for (const pill of filtersBar.children) {
           pill.setAttribute('aria-pressed', String(pill === button));
         }
-        renderRoster(true);
+        updateDirectory();
       });
       return button;
     }),
@@ -53,8 +67,11 @@ function renderFilterPills() {
 function renderRoster(animate = false) {
   const visible =
     activeCategory === 'all'
-      ? entries
+      ? [...entries]
       : entries.filter((entry) => entry.tags.includes(activeCategory));
+
+  if (byRate) visible.sort((a, b) => a.person.price - b.person.price);
+  rateButton.setAttribute('aria-pressed', String(byRate));
 
   countLabel.textContent =
     String(visible.length).padStart(2, '0') +
@@ -68,6 +85,8 @@ function renderRoster(animate = false) {
       const url = new URL(link.href);
       if (activeCategory === 'all') url.searchParams.delete('categorie');
       else url.searchParams.set('categorie', activeCategory);
+      if (byRate) url.searchParams.set('tarif', 'croissant');
+      else url.searchParams.delete('tarif');
       link.href = url.href;
     }
   }
