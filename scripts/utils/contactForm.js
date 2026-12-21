@@ -13,7 +13,14 @@ const notes = document.getElementById('work-notes');
 const fields = notes.querySelector('div');
 
 function noteField(work) {
+  const row = document.createElement('div');
   const label = document.createElement('label');
+  const include = document.createElement('input');
+  include.type = 'checkbox';
+  include.autocomplete = 'off';
+  include.checked = true;
+  include.dataset.work = work.id;
+  include.setAttribute('aria-label', 'Joindre ' + work.title);
   const image = document.createElement('img');
   image.alt = '';
   image.src = mediaSources(work).thumbnail;
@@ -24,8 +31,14 @@ function noteField(work) {
   input.rows = 2;
   input.autocomplete = 'off';
   input.name = 'note-' + work.id;
-  label.append(image, name, input);
-  return label;
+  input.setAttribute('aria-label', 'Note sur ' + work.title);
+  label.append(include, image, name);
+  row.append(label, input);
+  include.addEventListener('change', () => {
+    input.disabled = input.hidden = !include.checked;
+    showReferences();
+  });
+  return row;
 }
 const prompts = {
   firstName: 'Indiquez votre prénom.',
@@ -39,18 +52,31 @@ let selectedWorks = [];
 let opener;
 let currentRecipient = '';
 
+// The contact draft may use a subset without changing the public board.
+function includedWorks() {
+  const ids = new Set(Array.from(fields.querySelectorAll('input:checked'), box => Number(box.dataset.work)));
+  return selectedWorks.filter(work => ids.has(work.id));
+}
+
+function showReferences() {
+  const references = document.getElementById('contact-references');
+  const works = includedWorks();
+  references.hidden = !selectedWorks.length;
+  references.textContent = works.length
+    ? 'Références jointes · ' + works.map(item => item.title).join(' · ')
+    : 'Demande sans référence.';
+}
+
 export function openContactModal(name, trigger, works = []) {
   // Clear a previous draft even if its close event has not fired yet.
   clearDraft();
-  const references = document.getElementById('contact-references');
-  references.hidden = !works.length;
-  references.textContent = works.length ? 'Références du projet · ' + works.map(item => item.title).join(' · ') : '';
   opener = trigger;
   currentRecipient = name;
   title.textContent = 'Contacter ' + name;
   selectedWorks = works;
   notes.hidden = !works.length;
   fields.replaceChildren(...works.map(noteField));
+  showReferences();
   dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -84,7 +110,7 @@ window.addEventListener('pageshow', () => {
   }, 0);
 });
 // A missed tap must not erase a draft. Explicit close and Escape still clear it.
-closeOnBackdrop(dialog, () => !Array.from(form.elements).some(field => field.value));
+closeOnBackdrop(dialog, () => !Array.from(form.elements).some(field => field.type === 'checkbox' ? !field.checked : field.value));
 
 // Keep native input types and their validity rules, with persistent French
 // feedback after the first submit. Do not interrupt typing with popovers.
@@ -94,7 +120,7 @@ function validate() {
   for (const control of controls) {
     const hint = document.getElementById(control.id + '-error');
     let message = '';
-    if (attempted && !control.value.trim()) message = prompts[control.name];
+    if (attempted && !/[^\s\p{Cf}]/u.test(control.value)) message = prompts[control.name];
     else if (attempted && control.validity.typeMismatch) message = 'Vérifiez le format de l’adresse e-mail.';
     if (message) {
       firstInvalid ??= control;
@@ -122,7 +148,7 @@ form.addEventListener('submit', (event) => {
     invalid.focus();
     return;
   }
-  preview.textContent = projectBrief(currentRecipient, Object.fromEntries(new FormData(form)), selectedWorks, location.href);
+  preview.textContent = projectBrief(currentRecipient, Object.fromEntries(new FormData(form)), includedWorks(), location.href);
   form.hidden = true;
   review.hidden = false;
   review.querySelector('h3').focus();
