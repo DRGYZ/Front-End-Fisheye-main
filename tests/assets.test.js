@@ -1,3 +1,4 @@
+import { createWorkSearch } from '../scripts/utils/workSearch.js';
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
@@ -55,7 +56,7 @@ test('catalogue records have unambiguous references and usable sorting data', ()
   const photo = catalogue.media[0];
   const check = changes => validateCatalogue({ ...catalogue, media: [{ ...photo, ...changes }] });
   for (const changes of [{ likes: '2' }, { photographerId: 0 }, { date: null },
-    { title: '' }, { video: 'duplicate.mp4' }, { image: undefined }]) {
+    { title: '' }, { description: ' ' }, { video: 'duplicate.mp4' }, { image: undefined }]) {
     assert.throws(() => check(changes), /Œuvre/);
   }
   assert.throws(() => validateCatalogue({ ...catalogue, media: [photo, photo] }), /double/);
@@ -91,4 +92,24 @@ test('video labels use local file sizes and rounded playback durations', async (
   }
   assert.equal(videoInfo({ seconds: 11, bytes: 1223798 }), '11 s · 1,2 Mo');
   assert.equal(videoInfo({}), 'MP4');
+});
+
+test('search combines French descriptions, authors, series and original titles', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  const titles = query => search(query).map(({ work }) => work.title);
+  assert.deepEqual(titles('lac'), ['Boat Wonderer', 'Mountain and Lake']);
+  assert.deepEqual(titles('MIMI mariage'), ['Seaside Wedding', 'Boulder Wedding', 'Benevides Wedding']);
+  assert.deepEqual(titles('video montagne chevaux'), ['Wild horses in the mountains']);
+  assert.deepEqual(titles('sport surfer'), ['Surfer']);
+  assert.deepEqual(titles('ellie rose ski'), ['Skier']);
+  assert.deepEqual(titles('  … '), []);
+  assert.deepEqual(titles('inconnu'), []);
+});
+
+test('each work has a distinct description and is findable by title', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  assert.equal(new Set(catalogue.media.map(item => item.description)).size, catalogue.media.length);
+  for (const work of catalogue.media) {
+    assert(search(work.title).some(entry => entry.work === work && entry.theme), work.title);
+  }
 });

@@ -63,7 +63,7 @@ export function validateCatalogue(catalogue) {
 
   const references = new Set();
   for (const work of catalogue.media) {
-    if (!id(work?.id) || !artists.has(work.photographerId) || !text(work.title) ||
+    if (!id(work?.id) || !artists.has(work.photographerId) || !text(work.title) || !text(work.description) ||
         !text(work.image ?? work.video) || (work.image != null && work.video != null) ||
         !price(work.price) || !Number.isSafeInteger(work.likes) || work.likes < 0 ||
         !validDate(work.date)) {

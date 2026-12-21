@@ -8,6 +8,12 @@ J’ai développé ce site pour le parcours front-end d’OpenClassrooms. On peu
 
 [Voir une page portfolio](docs/screenshots/portfolio.webp)
 
+« Chercher une œuvre » explore les six portfolios, quelle que soit la spécialité affichée. Essayez « lac », « mariage Mimi », « sport » ou « vidéo montagne ». Entrée place le focus sur le premier résultat. Chaque lien ouvre l’œuvre directement, sans recopier la recherche. Les mots sont comparés sans accents. À partir de quatre lettres, on peut saisir le début d’un mot.
+
+![Deux photos de lac trouvées chez deux photographes](docs/screenshots/recherche.jpg)
+
+Les 59 descriptions françaises portent sur les photos ou les affiches des vidéos. Les titres originaux restent visibles. Les séries proviennent des noms de fichiers du catalogue.
+
 Dans la visionneuse, maintenez une flèche pour parcourir les œuvres. La barre d’adresse regroupe les changements rapides, tandis que « Copier le lien » vise toujours l’œuvre affichée. Fermer la visionneuse retire le paramètre de l’œuvre.
 
 ## Lancer le projet
@@ -92,7 +98,7 @@ node qa/node_modules/playwright-core/cli.js install chromium --only-shell
 node qa/browser.cjs
 ```
 
-Pour contrôler aussi l’accessibilité de quatre écrans à chaque largeur de bureau, ajoutez `axe-core@4.13.0` à la commande d’installation de Playwright et lancez `node qa/browser.cjs chromium --axe`. Un échec indique la règle et les éléments concernés. Ces contrôles automatiques ne remplacent pas un essai au clavier et au lecteur d’écran.
+Pour contrôler aussi l’accessibilité de cinq écrans à chaque largeur de bureau, ajoutez `axe-core@4.13.0` à la commande d’installation de Playwright et lancez `node qa/browser.cjs chromium --axe`. Un échec indique la règle et les éléments concernés. Ces contrôles automatiques ne remplacent pas un essai au clavier et au lecteur d’écran.
 
 Si Chromium est déjà installé, définissez `CHROMIUM_PATH` avec le chemin de son exécutable et ignorez la commande d’installation du navigateur.
 

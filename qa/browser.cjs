@@ -374,6 +374,42 @@ async function check(page, width) {
   assert.equal(await boardField.inputValue(), localLink)
 }
 
+async function checkWorkSearch(page) {
+  await page.goto(origin)
+  const open = page.locator('#open-search')
+  await open.press('Enter')
+  const query = page.locator('#work-query')
+  await page.locator('#work-query:focus').waitFor()
+  const y = (await query.boundingBox()).y
+  const hits = page.locator('#search-hits a')
+  await query.fill('introuvable')
+  await page.getByText(/Aucune œuvre trouvée/).waitFor()
+  await page.locator('.search-examples button').first().click()
+  assert.equal(await hits.count(), 4)
+  assert.equal((await query.boundingBox()).y, y)
+  assert(await page.locator('#work-search').evaluate(el => el.scrollWidth <= el.clientWidth))
+  await audit(page, 'Recherche')
+  await query.press('Escape')
+  await page.locator('#open-search:focus').waitFor()
+  await open.press('Enter')
+  await query.fill('lac')
+  assert.equal(await hits.count(), 2)
+  await query.press('Enter')
+  const selected = page.locator('#search-hits a:focus')
+  const description = await selected.locator('span span').textContent()
+  const title = await selected.locator('strong').textContent()
+  await selected.press('Enter')
+  await page.locator('#lightbox[open]').waitFor()
+  assert.equal(await page.locator('#lightbox-title').textContent(), title)
+  assert.equal(await page.locator('#lightbox-media img').getAttribute('alt'), description)
+  assert(!page.url().includes('lac'))
+  await page.keyboard.press('Escape')
+  await page.locator('.back-link').click()
+  const artist = page.locator('.folio-card:has(.folio-name a:focus)')
+  assert.equal(await artist.locator('.triptych-lead-label').textContent(), title)
+  assert.equal(await artist.locator('.triptych-lead').getAttribute('aria-description'), description)
+}
+
 async function checkCatalogueRecovery(page) {
   await page.goto(origin + '/photographer.html?id=925&oeuvre=73852953')
   await page.locator('#lightbox[open]').waitFor()
@@ -613,6 +649,7 @@ async function run() {
         await checkTouch(page)
       } else {
         await check(page, width)
+        await checkWorkSearch(page)
         await checkCatalogueRecovery(page)
         await checkMediaRecovery(page)
       }

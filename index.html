@@ -61,10 +61,34 @@
       <div id="directory-browser" hidden>
         <div class="filter-bar">
           <div id="directory-filters" role="group" aria-label="Filtrer par spécialité"></div>
+          <button type="button" class="filter-pill" id="open-search" aria-haspopup="dialog">Chercher une œuvre</button>
           <button type="button" class="filter-pill" id="rate-order" aria-pressed="false" aria-controls="photographer-roster">Tarif journalier croissant <span aria-hidden="true">↑</span></button>
         </div>
         <div class="roster-grid" id="photographer-roster"></div>
       </div>
+      <dialog id="work-search" aria-labelledby="search-title">
+        <header>
+          <h2 id="search-title">Les œuvres</h2>
+          <form method="dialog"><button class="filter-pill">Fermer</button></form>
+        </header>
+        <label for="work-query">Sujet, titre ou photographe · tous portfolios</label>
+        <input id="work-query" type="search" autocomplete="off" maxlength="100" autofocus>
+        <div class="search-examples">
+          <button type="button" class="filter-pill">Mariage</button>
+          <button type="button" class="filter-pill">Lac</button>
+          <button type="button" class="filter-pill">Noir et blanc</button>
+        </div>
+        <p id="search-count" role="status"></p>
+        <ul id="search-hits"></ul>
+        <template id="search-hit">
+          <li>
+            <a>
+              <img alt="" width="76" height="76" loading="lazy">
+              <span><strong lang="en"></strong><small></small><span></span></span>
+            </a>
+          </li>
+        </template>
+      </dialog>
     </main>
 
     <footer class="shell site-footer">

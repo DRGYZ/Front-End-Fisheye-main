@@ -10,6 +10,7 @@ export function mediaFactory(media, aboveFold = false) {
     button.className = 'media-button';
     button.setAttribute('aria-label', (media.video ? 'Ouvrir la vidéo MP4 (' + videoInfo(media) + ') : ' : 'Ouvrir la photo : ') + media.title);
     button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-description', media.description);
 
     const img = document.createElement('img');
     function loadPreview() {
@@ -56,12 +57,13 @@ export function mediaFactory(media, aboveFold = false) {
       video.controls = true;
       video.playsInline = true;
       video.setAttribute('aria-label', media.title);
+      video.setAttribute('aria-description', 'Affiche · ' + media.description);
       return video;
     }
 
     const photo = document.createElement('img');
     photo.src = sources.full;
-    photo.alt = media.title;
+    photo.alt = media.description;
     photo.decoding = 'async';
     return photo;
   }

@@ -1,3 +1,4 @@
+import { setupWorkSearch } from '../utils/workSearch.js';
 import { updateVisit } from '../utils/history.js';
 import {
   CATEGORIES,
@@ -122,6 +123,7 @@ try {
   });
 
   if (entries.length) {
+    setupWorkSearch(photographers, media);
     renderFilterPills();
     renderRoster(false);
     browser.hidden = false;

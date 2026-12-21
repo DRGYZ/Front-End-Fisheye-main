@@ -143,7 +143,7 @@ function showAsset(media) {
     if (media.video) {
       message.textContent = 'Vidéo indisponible';
       const poster = document.createElement('img');
-      poster.alt = 'Aperçu de la vidéo ' + media.title;
+      poster.alt = 'Affiche · ' + media.description;
       poster.addEventListener('error', () => poster.remove(), { once: true });
       poster.src = mediaSources(media).preview;
       const focused = document.activeElement === asset;
@@ -206,6 +206,7 @@ export function openLightbox(index, items, board) {
       button.type = 'button';
       button.className = 'lightbox-frame';
       button.setAttribute('aria-label', item.title);
+      button.setAttribute('aria-description', item.description);
       button.setAttribute('aria-pressed', 'false');
 
       const frame = document.createElement('img');

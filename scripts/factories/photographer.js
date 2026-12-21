@@ -21,7 +21,11 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
     const [coverItem] = sorted.splice(coverIndex, 1);
     sorted.unshift(coverItem);
   }
+  // A directory search can open a work outside the original triptych.
+  // Keep the cover and surface that work on the return journey.
   const previewFrames = sorted.slice(0, 3);
+  const returned = sorted.find(item => String(item.id) === initialPreview);
+  if (returned && !previewFrames.includes(returned)) previewFrames[2] = returned;
   const totalLikes = mediaItems.reduce((sum, item) => sum + item.likes, 0);
 
   function getCardDOM() {
@@ -105,6 +109,7 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
       const destination = new URL(leadLink.href);
       destination.searchParams.set('oeuvre', lead.id);
       leadLink.href = destination.href;
+      leadLink.setAttribute('aria-description', lead.description);
       leadLink.setAttribute('aria-label', 'Ouvrir ' + lead.title + ' de ' + name);
 
       if (animate && !reducedMotion.matches) {
@@ -123,6 +128,7 @@ export function photographerFactory(person, mediaItems = [], initialPreview = nu
         const button = side.children[slot];
         const frame = previewFrames[idx];
         button.dataset.frame = String(idx);
+        button.setAttribute('aria-description', frame.description);
         button.setAttribute('aria-label', 'Aperçu : ' + frame.title);
         if (!ready) return;
         const { thumbnail, preview } = mediaSources(frame);
