@@ -4,6 +4,7 @@ import {
   mediaSources,
   photographerSpecialty,
   portraitSources,
+  workDetails,
 } from '../catalogue.js';
 import { catalogueWithRetry } from '../utils/catalogueRetry.js';
 import { mediaFactory } from '../factories/media.js';
@@ -24,11 +25,6 @@ const summaryRate = document.getElementById('summary-rate');
 const headerMeta = document.getElementById('header-meta');
 const sort = document.getElementById('sort-select');
 const collator = new Intl.Collator('fr', { sensitivity: 'base' });
-const euroFmt = new Intl.NumberFormat('fr-FR', {
-  style: 'currency',
-  currency: 'EUR',
-  maximumFractionDigits: 0,
-});
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const sortBy = {
@@ -291,11 +287,7 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
 
     const title = textElement('span', 'media-title', media.title);
     title.lang = 'en';
-    const sub = textElement(
-      'span',
-      'media-sub',
-      (media.date ? media.date.slice(0, 4) : '') + ' · ' + euroFmt.format(media.price),
-    );
+    const sub = textElement('span', 'media-sub', workDetails(media));
     titleBtn.append(title, sub);
 
     caption.append(titleBtn, createLikeButton(media, allItems));

@@ -20,7 +20,7 @@ Ouvrez [localhost:5173](http://localhost:5173).
 
 Avant d’afficher les portfolios, le site vérifie les artistes, les médias et les identifiants des œuvres. Une fiche incomplète ou une référence en double permet de réessayer le chargement depuis la même adresse.
 
-Les dates suivent le format `AAAA-MM-JJ` ou `AAAA-MM`. Pour « 8 Rows » et « Tricks in the air », le catalogue d’origine indiquait le 30 février. Seuls le mois et l’année ont été conservés. Dans le tri décroissant, une date au mois près suit les jours connus du même mois.
+La grille et la visionneuse indiquent la date et le prix de chaque œuvre. Les dates suivent le format `AAAA-MM-JJ` ou `AAAA-MM`. Pour « 8 Rows » et « Tricks in the air », le catalogue d’origine indiquait le 30 février. Seuls le mois et l’année ont été conservés. Dans le tri décroissant, une date au mois près suit les jours connus du même mois.
 
 ## Composer une planche de références
 

@@ -1,6 +1,6 @@
 import { workLink } from './projectBrief.js';
 import { enableSwipe } from './swipe.js';
-import { mediaSources } from '../catalogue.js';
+import { mediaSources, workDetails } from '../catalogue.js';
 import { mediaFactory } from '../factories/media.js';
 import { closeOnBackdrop } from './dialog.js';
 
@@ -95,8 +95,8 @@ function render(direction = 0) {
   choose.setAttribute('aria-label', 'Référence pour mon projet : ' + media.title);
   showSelection(project.isSelected(media));
   const asset = showAsset(media);
-  const year = media.date ? media.date.slice(0, 4) : '';
-  title.textContent = year ? media.title + ' (' + year + ')' : media.title;
+  title.textContent = media.title;
+  document.getElementById('lightbox-details').textContent = workDetails(media);
   position.textContent = (activeIndex + 1) + ' / ' + mediaItems.length;
   previous.disabled = next.disabled = mediaItems.length < 2;
 

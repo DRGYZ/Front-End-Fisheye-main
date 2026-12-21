@@ -1180,6 +1180,12 @@ dialog::backdrop {
   overflow-wrap: anywhere;
 }
 
+#lightbox-details {
+  display: block;
+  font: 400 12px/1.4 var(--font-mono);
+  color: #CBD5E1;
+}
+
 .lightbox-strip {
   margin-top: 12px;
   display: flex;

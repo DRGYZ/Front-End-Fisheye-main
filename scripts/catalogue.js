@@ -103,6 +103,16 @@ const euro = new Intl.NumberFormat('fr-FR', {
   maximumFractionDigits: 0,
 });
 
+// The catalogue has both day- and month-precision dates. Format in UTC so
+// opening a portfolio west of Greenwich never shifts a work to the prior day.
+const month = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+const day = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+
+export function workDetails(work) {
+  const format = work.date.length === 7 ? month : day;
+  return format.format(new Date(work.date)) + ' · ' + euro.format(work.price);
+}
+
 export function dailyRate(price) {
   return euro.format(price) + ' / jour';
 }

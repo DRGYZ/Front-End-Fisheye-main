@@ -167,7 +167,10 @@
       <div id="lightbox-media" class="lightbox-media"></div>
       <div class="lightbox-footer">
         <button class="icon-button" id="lightbox-prev" type="button" aria-label="Média précédent">←</button>
-        <p class="lightbox-title" id="lightbox-title" lang="en" aria-live="polite"></p>
+        <p class="lightbox-title" aria-live="polite" aria-atomic="true">
+          <span id="lightbox-title" lang="en"></span>
+          <span id="lightbox-details"></span>
+        </p>
         <button class="icon-button" id="lightbox-next" type="button" aria-label="Média suivant">→</button>
       </div>
       <div class="lightbox-strip" id="lightbox-strip" role="group" aria-label="Choisir un média"></div>

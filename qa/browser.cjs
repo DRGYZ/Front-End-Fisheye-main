@@ -184,6 +184,11 @@ async function check(page, width) {
 }
 
 async function checkCatalogueRecovery(page) {
+  await page.goto(origin + '/photographer.html?id=925&oeuvre=73852953')
+  await page.locator('#lightbox[open]').waitFor()
+  const details = page.locator('[data-media-id="73852953"] .media-sub')
+  assert.match(await details.textContent(), /février 2013 · 70/)
+  assert.equal(await page.locator('#lightbox-details').textContent(), await details.textContent())
   const direct = origin + '/photographer.html?id=82&oeuvre=342550'
   await page.route('**/scripts/utils/lightbox.js', route => route.abort(), { times: 1 })
   await page.goto(direct)
