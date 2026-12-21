@@ -1486,15 +1486,16 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
 #proof-strip :is(strong, small) { display: none; }
 
 @media print {
-  /* Keep the same order as the selection, independent of gallery filters. */
-  body:has(.proofs:not([hidden])) { background: white; color: black; overflow: visible; }
-  body:has(.proofs:not([hidden])) > :not(main),
-  .profile:has(.proofs:not([hidden])) > :not(#photographer-info, #portfolio),
-  #portfolio:has(.proofs:not([hidden])) > :not(.proofs),
-  .profile:has(.proofs:not([hidden])) #photographer-info :not(.profile-copy, .profile-title),
+  /* A contact draft is private, even with no references selected. */
+  #contact-modal, #lightbox { display: none !important; }
+  body:has(.profile) { background: white; color: black; overflow: visible; }
+  body:has(.profile) > :not(main),
+  .profile > :not(#photographer-info, #portfolio, #profile-status),
+  #photographer-info :not(.profile-copy, .profile-title),
+  .gallery-toolbar, .floating-summary,
+  #portfolio:has(.proofs:not([hidden])) #media-gallery,
   .proofs > :not(div), .proofs p, #proof-strip span { display: none !important; }
-  .profile:has(.proofs:not([hidden])),
-  .profile:has(.proofs:not([hidden])) :is(#photographer-info, #portfolio, .proofs) {
+  .profile, #photographer-info, #portfolio, .proofs {
     display: block;
     width: 100%;
     max-width: none;
@@ -1503,7 +1504,32 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
     border: 0;
     background: white;
   }
-  .profile:has(.proofs:not([hidden])) .profile-title { font: 500 24pt/1.1 var(--font-display); margin: 0; }
+  .profile-title { font: 500 24pt/1.1 var(--font-display); margin: 0; }
+
+  /* Without a board, print the filtered list in its current order.
+     It works even when distant preview images have not loaded. */
+  #media-gallery { display: block; padding: 0; }
+  #media-gallery::before {
+    content: "FishEye · Œuvres affichées";
+    display: block;
+    font: 500 10pt/1.4 var(--font-mono);
+    margin-block: 4mm;
+  }
+  #photographer-info, .media-card { border-radius: 0; box-shadow: none; }
+  .media-card {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid #bbb;
+    break-inside: avoid;
+  }
+  .media-caption::before { content: counter(plate, decimal-leading-zero); font: 9pt var(--font-mono); }
+  .media-card:has(.media-play) .media-title::after { content: " · Vidéo"; color: var(--accent-hover); }
+  .media-button, .like-button, .proof-toggle { display: none; }
+  .media-title-btn { display: flex; justify-content: space-between; align-items: baseline; gap: 5mm; padding-block: 3mm; }
+  .media-sub { font-size: 9pt; white-space: nowrap; }
+
+  /* Keep the same order as the selection, independent of gallery filters. */
   .proofs h2 { font: 500 10pt/1.4 var(--font-mono); border-bottom: 1pt solid; padding-bottom: 3mm; }
   .proofs h2::before { content: "FishEye · Planche-contact / "; color: var(--accent-hover); }
   #proof-strip {

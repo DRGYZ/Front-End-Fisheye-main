@@ -30,6 +30,8 @@ Ouvrez le portfolio de Mimi Keel, filtrez les photos et ouvrez « Lonesome ». A
 
 Dans la visionneuse, le bouton « + Projet » ajoute l’œuvre à la même sélection que les boutons de la grille. Une nouvelle pression la retire. Le récapitulatif et le fichier texte contiennent un lien par œuvre choisie. Dès deux œuvres, le lien « Revoir la sélection complète » reconstitue aussi la planche dans le même ordre. Au retour ou à l’actualisation, la page retrouve l’ordre et les retraits dans l’historique de cette visite. Seuls les identifiants des œuvres y sont inscrits pour la sélection, sans les notes ni le formulaire. L’adresse reçue conserve la planche d’origine. Pour partager la sélection à jour sans remplir le formulaire, ouvrez « Partager la sélection » puis copiez le lien proposé. Le bouton de copie dans la visionneuse partage uniquement l’œuvre affichée. Les liens ne reprennent que les identifiants du photographe et des œuvres. Les coordonnées restent dans le texte du projet.
 
+Sans sélection, l’impression depuis le navigateur liste les œuvres affichées, avec leurs dates et leurs prix. Le formulaire et le brouillon sont exclus de toute impression, même si la fenêtre de contact est ouverte.
+
 « Imprimer la planche » rassemble les références dans l’ordre choisi, avec leur titre, leur date, leur type et leur prix. La planche utilise les aperçus WebP, y compris les images fixes des vidéos. Le formulaire de contact et le lien de partage restent hors de la planche. Les en-têtes et pieds de page du navigateur peuvent inclure l’adresse du portfolio.
 
 « Revoir la sélection » ouvre uniquement les références du projet, dans l’ordre où vous les avez ajoutées. Même après un changement de filtre ou de tri, vous pouvez les parcourir ensemble. Si vous retirez une œuvre par erreur, vous pouvez la rétablir avant de fermer la visionneuse.
@@ -99,5 +101,7 @@ node qa/node_modules/playwright-core/cli.js install firefox webkit
 node qa/browser.cjs firefox
 node qa/browser.cjs webkit
 ```
+
+Chromium génère en mémoire des PDF A4 et Letter pour la liste du portfolio et la planche de références. Le test vérifie la pagination des exemples avec des marges de 12 mm. Les résultats peuvent varier selon les réglages de l’imprimante.
 
 Le test utilise les fichiers locaux. Chromium vérifie aussi un parcours tactile émulé à 360 pixels de largeur. Les vérifications sur les moteurs de bureau ne couvrent pas les appareils mobiles réels. Sous Windows, WebKit ignore certains liens avec Tab. Le test place alors directement le focus sur ces liens.

@@ -7,6 +7,21 @@ const browserType = require('playwright-core')[engine]
 const origin = 'http://localhost'
 const root = path.resolve(__dirname, '..')
 
+// Chromium emits readable page dictionaries. Check pagination without
+// writing files or adding a PDF parser to the project.
+async function checkPaper(page, label) {
+  if (engine !== 'chromium' || page.viewportSize().width !== 320) return
+  await page.evaluate(() => document.fonts.ready)
+  for (const format of ['A4', 'Letter']) {
+    const pdf = await page.pdf({
+      format, margin: { top: '12mm', bottom: '12mm', left: '12mm', right: '12mm' },
+    })
+    const count = pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length
+    assert.equal(count, 1, label + ' on ' + format)
+    console.log(format, label, count)
+  }
+}
+
 async function audit(page, state) {
   if (!process.argv.includes('--axe')) return
   if (!await page.evaluate(() => Boolean(window.axe))) {
@@ -124,6 +139,17 @@ async function check(page, width) {
   await page.waitForFunction(() => document.querySelector('.media-card:last-child .media-button img')?.naturalWidth > 0)
   await page.locator('#sort-select').selectOption('title')
   assert(await image.evaluate(el => el.isConnected))
+  // Ctrl+P before selecting a work must not print a private draft.
+  await page.locator('.profile-actions button').click()
+  await page.locator('#message').fill('Brouillon privé')
+  await page.emulateMedia({ media: 'print' })
+  assert(await page.locator('#contact-modal').isHidden())
+  assert(await page.locator('.media-title').first().isVisible())
+  assert(await page.locator('.media-button').first().isHidden())
+  await checkPaper(page, 'portfolio list')
+  await page.emulateMedia({ media: 'screen' })
+  assert.equal(await page.locator('#message').inputValue(), 'Brouillon privé')
+  await page.keyboard.press('Escape')
   // Synchronous reopening leaves the old close event in the browser queue.
   await page.locator('.media-title-btn').first().click()
   await page.evaluate(async () => {
@@ -190,6 +216,7 @@ async function check(page, width) {
   assert(await page.locator('#media-gallery').isHidden())
   assert(await page.locator('#proof-link').isHidden())
   assert(await page.locator('#proof-print').isHidden())
+  await checkPaper(page, 'contact sheet')
   await page.emulateMedia({ media: 'screen' })
   assert(await page.locator('#proof-print').isVisible())
   await page.locator('#proof-contact').click()
