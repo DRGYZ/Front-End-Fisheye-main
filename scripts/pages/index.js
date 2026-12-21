@@ -33,7 +33,9 @@ function renderFilterPills() {
       button.addEventListener('click', () => {
         if (activeCategory === category.id) return;
         activeCategory = category.id;
-        renderFilterPills();
+        for (const pill of filtersBar.children) {
+          pill.setAttribute('aria-pressed', String(pill === button));
+        }
         renderRoster(true);
       });
       return button;

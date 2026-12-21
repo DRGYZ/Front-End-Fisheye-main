@@ -687,7 +687,7 @@ img, svg, video { display: block; max-width: 100%; }
 
 .density-btn[aria-pressed="true"] {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-hover);
   font-weight: 600;
 }
 

@@ -95,7 +95,11 @@ export function photographerFactory(person, mediaItems = []) {
 
       const leadSources = mediaSources(lead);
       leadImg.src = lead.image ? leadSources.full : leadSources.preview;
-      leadImg.alt = lead.title;
+      leadImg.alt = '';
+      leadImg.srcset = lead.image
+        ? leadSources.preview + ' 760w, ' + leadSources.full + ' 1600w'
+        : '';
+      leadImg.sizes = '(max-width: 760px) 65vw, 360px';
       leadLabel.textContent = lead.title;
       leadLink.setAttribute('aria-label', 'Ouvrir le portfolio de ' + name + ' : ' + lead.title);
 
@@ -111,34 +115,31 @@ export function photographerFactory(person, mediaItems = []) {
         .filter((idx) => idx !== focusIdx)
         .slice(0, 2);
 
-      side.replaceChildren(
-        ...secondaryIndices.map((idx) => {
-          const frame = previewFrames[idx];
-          const frameSrc = mediaSources(frame);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'triptych-thumb';
-          btn.setAttribute('aria-label', 'Aperçu : ' + frame.title);
-
-          const img = document.createElement('img');
-          img.src = frame.image ? frameSrc.full : frameSrc.preview;
-          img.srcset = frame.image
-            ? frameSrc.preview + ' 760w, ' + frameSrc.full + ' 1600w'
-            : '';
-          img.sizes = '(max-width: 760px) 32vw, 180px';
-          img.alt = '';
-          img.decoding = 'async';
-          btn.append(img);
-
-          btn.addEventListener('click', () => {
-            focusIdx = idx;
-            syncTriptych(true);
-          });
-          return btn;
-        }),
-      );
+      secondaryIndices.forEach((idx, slot) => {
+        const button = side.children[slot];
+        const frame = previewFrames[idx];
+        button.dataset.frame = String(idx);
+        button.setAttribute('aria-label', 'Aperçu : ' + frame.title);
+        button.firstElementChild.src = mediaSources(frame).preview;
+      });
     }
 
+    // Keep thumbnail slots mounted so keyboard focus survives a photo swap.
+    for (let slot = 1; slot < previewFrames.length; slot++) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'triptych-thumb';
+      const img = document.createElement('img');
+      img.alt = '';
+      img.decoding = 'async';
+      img.loading = 'lazy';
+      button.append(img);
+      button.addEventListener('click', () => {
+        focusIdx = Number(button.dataset.frame);
+        syncTriptych(true);
+      });
+      side.append(button);
+    }
     syncTriptych(false);
     triptych.append(leadLink, side);
 
