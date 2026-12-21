@@ -68,3 +68,5 @@ Depuis l’annuaire, une vignette change l’aperçu. Le grand aperçu ouvre dir
 Dans la visionneuse, le bouton « + Projet » ajoute l’œuvre à la même sélection que les boutons de la grille. Une nouvelle pression la retire. Le récapitulatif et le fichier texte contiennent un lien par œuvre choisie. Les liens ne reprennent que les identifiants du photographe et de l’œuvre. Les coordonnées restent dans le texte du projet.
 
 Un clic accidentel autour du formulaire laisse le brouillon ouvert dès qu’un champ contient du texte. Le bouton de fermeture et Échap effacent toujours les coordonnées et le message.
+
+Les polices variables Newsreader, Plus Jakarta Sans, JetBrains Mono proviennent de Fontsource 5.3.1 (sous-ensemble latin). Les fichiers WOFF2 et leurs licences SIL OFL 1.1 sont dans `assets/fonts/`. Le navigateur charge les polices depuis le site.
