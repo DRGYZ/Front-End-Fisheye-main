@@ -1,0 +1,166 @@
+import { mediaSources, workDetails } from '../catalogue.js';
+import { textElement } from './dom.js';
+import { restoreReferences, selectionLink } from './projectBrief.js';
+import { openLightbox } from './lightbox.js';
+import { openContactModal } from './contactForm.js';
+
+const mediaFilters = document.getElementById('media-filters');
+const gallery = document.getElementById('media-gallery');
+let references = new Set();
+
+function toggleReference(item) {
+  if (references.has(item)) references.delete(item);
+  else references.add(item);
+  syncProofs();
+  return references.has(item);
+}
+
+const boardLink = document.getElementById('proof-link');
+function selectBoardLink() {
+  requestAnimationFrame(() => {
+    if (document.activeElement === boardLink) boardLink.select();
+  });
+}
+boardLink.addEventListener('focus', selectBoardLink);
+boardLink.addEventListener('click', selectBoardLink);
+
+document.getElementById('proof-print').addEventListener('click', () => window.print());
+const review = document.getElementById('proof-review');
+// Keep this viewing order stable so a removed work can be restored before closing.
+review.addEventListener('click', () => showWork(0, review, [...references]));
+
+export function showWork(index, trigger, items) {
+  openLightbox(index, items, {
+    isSelected: item => references.has(item),
+    toggle: toggleReference,
+    returnFocus: () => trigger === review && !references.size
+      ? mediaFilters.querySelector('[aria-pressed="true"]')
+      : trigger,
+  });
+}
+
+export function contactArtist(person, trigger) {
+  openContactModal(person.name, trigger, [...references]);
+}
+
+const order = document.getElementById('proof-order');
+const orderStatus = order.querySelector('[role="status"]');
+
+function reorder(index, shift) {
+  const items = [...references];
+  const [moved] = items.splice(index, 1);
+  const position = index + shift;
+  items.splice(position, 0, moved);
+  references = new Set(items);
+
+  // Move the existing thumbnail so its loaded preview survives the edit.
+  const strip = document.getElementById('proof-strip');
+  const sibling = strip.children[position];
+  sibling[shift < 0 ? 'before' : 'after'](strip.children[index]);
+  syncProofs();
+  orderStatus.textContent = moved.title + ' · position ' + (position + 1) + ' sur ' + items.length;
+  const row = order.querySelector('ol').children[position];
+  const target = row.querySelector(shift < 0 ? 'button:first-of-type' : 'button:last-of-type');
+  (target.disabled ? row.querySelector('button:enabled') : target).focus();
+}
+
+function syncOrder() {
+  order.hidden = references.size < 2;
+  if (order.hidden) order.open = false;
+  orderStatus.textContent = '';
+  const rows = Array.from(references, (item, index) => {
+    const row = document.createElement('li');
+    const title = textElement('span', '', item.title);
+    title.lang = 'en';
+    row.append(title);
+    for (const shift of [-1, 1]) {
+      const button = textElement('button', 'filter-pill', shift < 0 ? '↑' : '↓');
+      button.type = 'button';
+      button.setAttribute('aria-label', (shift < 0 ? 'Monter ' : 'Descendre ') + item.title);
+      button.disabled = index + shift < 0 || index + shift >= references.size;
+      button.addEventListener('click', () => reorder(index, shift));
+      row.append(button);
+    }
+    return row;
+  });
+  order.querySelector('ol').replaceChildren(...rows);
+}
+
+function syncProofs() {
+  syncOrder();
+  const panel = document.querySelector('.proofs');
+  panel.hidden = !references.size;
+  boardLink.value = selectionLink([...references], location.href);
+  if (!references.size) boardLink.closest('details').open = false;
+  document.getElementById('proof-count').textContent =
+    references.size + (references.size === 1 ? ' référence' : ' références');
+  const strip = document.getElementById('proof-strip');
+  // The set keeps insertion order. Retain the other thumbnails on removal.
+  const toAdd = new Set(Array.from(references, item => String(item.id)));
+  for (const button of strip.querySelectorAll('button')) {
+    if (!toAdd.delete(button.dataset.id)) button.remove();
+  }
+  for (const item of references) {
+    if (!toAdd.has(String(item.id))) continue;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.dataset.id = item.id;
+    remove.setAttribute('aria-label', 'Retirer ' + item.title);
+    const thumbnail = document.createElement('img');
+    // The contact sheet uses the full composition, unlike the cropped strip.
+    thumbnail.src = mediaSources(item).preview;
+    thumbnail.addEventListener('error', () => {
+      thumbnail.alt = item.title;
+      thumbnail.src = mediaSources(item).thumbnail;
+    }, { once: true });
+    thumbnail.alt = '';
+    const title = textElement('strong', '', item.title);
+    title.lang = 'en';
+    const meta = textElement('small', '', (item.video ? 'Vidéo' : 'Photo') + ' · ' + workDetails(item));
+    remove.append(thumbnail, textElement('span', '', '×'), title, meta);
+    remove.addEventListener('click', () => {
+      const next = remove.nextElementSibling || remove.previousElementSibling;
+      toggleReference(item);
+      (next || mediaFilters.querySelector('[aria-pressed="true"]')).focus();
+    });
+    strip.append(remove);
+  }
+
+  syncProofButtons();
+}
+
+export function syncProofButtons() {
+  const selectedIds = new Set(Array.from(references, item => String(item.id)));
+  for (const button of gallery.querySelectorAll('.proof-toggle')) {
+    const selected = selectedIds.has(button.dataset.id);
+    if (button.getAttribute('aria-pressed') === String(selected)) continue;
+    button.setAttribute('aria-pressed', String(selected));
+    button.textContent = selected ? '✓ Dans mon projet' : '+ Ajouter au projet';
+  }
+}
+
+export function restoreBoard(value, items, focusReview) {
+  references = new Set(restoreReferences(value, items));
+  if (!references.size) return false;
+  syncProofs();
+  if (focusReview) review.focus();
+  return true;
+}
+
+export function createProofButton(media, titleId) {
+  const choose = document.createElement('button');
+  choose.type = 'button';
+  choose.className = 'proof-toggle';
+  choose.dataset.id = media.id;
+  choose.id = 'project-' + media.id;
+  choose.setAttribute('aria-labelledby', choose.id + ' ' + titleId);
+  choose.addEventListener('click', () => {
+    // The reference board expands above the gallery, sometimes by a full
+    // phone screen. Leave the active work under the visitor's finger.
+    const top = choose.getBoundingClientRect().top;
+    toggleReference(media);
+    const shift = choose.getBoundingClientRect().top - top;
+    if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
+  });
+  return choose;
+}

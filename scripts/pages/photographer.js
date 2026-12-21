@@ -2,7 +2,6 @@ import { updateVisit } from '../utils/history.js';
 import {
   CATEGORIES,
   dailyRate,
-  mediaSources,
   photographerSpecialty,
   portraitSources,
   photographerTags,
@@ -10,9 +9,10 @@ import {
 } from '../catalogue.js';
 import { catalogueWithRetry } from '../utils/catalogueRetry.js';
 import { mediaFactory } from '../factories/media.js';
-import { openContactModal } from '../utils/contactForm.js';
-import { restoreReferences, selectionLink } from '../utils/projectBrief.js';
-import { openLightbox } from '../utils/lightbox.js';
+import { textElement } from '../utils/dom.js';
+import {
+  createProofButton, contactArtist, restoreBoard, showWork, syncProofButtons,
+} from '../utils/proofBoard.js';
 
 const switcher = document.getElementById('artist-switcher');
 const profile = document.getElementById('photographer-info');
@@ -34,13 +34,6 @@ const sortBy = {
   date: (a, b) => b.date.localeCompare(a.date),
   title: (a, b) => collator.compare(a.title, b.title),
 };
-
-function textElement(tag, className, text) {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
 
 function renderArtistSwitcher(photographers, activeId, category) {
   switcher.replaceChildren(
@@ -81,139 +74,6 @@ function renderArtistSwitcher(photographers, activeId, category) {
     switcher.scrollLeft += active.getBoundingClientRect().left - switcher.getBoundingClientRect().left -
       (switcher.clientWidth - active.offsetWidth) / 2;
   });
-}
-
-let references = new Set();
-
-function toggleReference(item) {
-  if (references.has(item)) references.delete(item);
-  else references.add(item);
-  syncProofs();
-  return references.has(item);
-}
-
-const boardLink = document.getElementById('proof-link');
-function selectBoardLink() {
-  requestAnimationFrame(() => {
-    if (document.activeElement === boardLink) boardLink.select();
-  });
-}
-boardLink.addEventListener('focus', selectBoardLink);
-boardLink.addEventListener('click', selectBoardLink);
-
-document.getElementById('proof-print').addEventListener('click', () => window.print());
-const review = document.getElementById('proof-review');
-// Keep this viewing order stable so a removed work can be restored before closing.
-review.addEventListener('click', () => showWork(0, review, [...references]));
-
-function showWork(index, trigger, items = currentGallery) {
-  openLightbox(index, items, {
-    isSelected: item => references.has(item),
-    toggle: toggleReference,
-    returnFocus: () => trigger === review && !references.size
-      ? mediaFilters.querySelector('[aria-pressed="true"]')
-      : trigger,
-  });
-}
-
-function contactArtist(person, trigger) {
-  openContactModal(person.name, trigger, [...references]);
-}
-
-const order = document.getElementById('proof-order');
-const orderStatus = order.querySelector('[role="status"]');
-
-function reorder(index, shift) {
-  const items = [...references];
-  const [moved] = items.splice(index, 1);
-  const position = index + shift;
-  items.splice(position, 0, moved);
-  references = new Set(items);
-
-  // Move the existing thumbnail so its loaded preview survives the edit.
-  const strip = document.getElementById('proof-strip');
-  const sibling = strip.children[position];
-  sibling[shift < 0 ? 'before' : 'after'](strip.children[index]);
-  syncProofs();
-  orderStatus.textContent = moved.title + ' · position ' + (position + 1) + ' sur ' + items.length;
-  const row = order.querySelector('ol').children[position];
-  const target = row.querySelector(shift < 0 ? 'button:first-of-type' : 'button:last-of-type');
-  (target.disabled ? row.querySelector('button:enabled') : target).focus();
-}
-
-function syncOrder() {
-  order.hidden = references.size < 2;
-  if (order.hidden) order.open = false;
-  orderStatus.textContent = '';
-  const rows = Array.from(references, (item, index) => {
-    const row = document.createElement('li');
-    const title = textElement('span', '', item.title);
-    title.lang = 'en';
-    row.append(title);
-    for (const shift of [-1, 1]) {
-      const button = textElement('button', 'filter-pill', shift < 0 ? '↑' : '↓');
-      button.type = 'button';
-      button.setAttribute('aria-label', (shift < 0 ? 'Monter ' : 'Descendre ') + item.title);
-      button.disabled = index + shift < 0 || index + shift >= references.size;
-      button.addEventListener('click', () => reorder(index, shift));
-      row.append(button);
-    }
-    return row;
-  });
-  order.querySelector('ol').replaceChildren(...rows);
-}
-
-function syncProofs() {
-  syncOrder();
-  const panel = document.querySelector('.proofs');
-  panel.hidden = !references.size;
-  boardLink.value = selectionLink([...references], location.href);
-  if (!references.size) boardLink.closest('details').open = false;
-  document.getElementById('proof-count').textContent =
-    references.size + (references.size === 1 ? ' référence' : ' références');
-  const strip = document.getElementById('proof-strip');
-  // The set keeps insertion order. Retain the other thumbnails on removal.
-  const toAdd = new Set(Array.from(references, item => String(item.id)));
-  for (const button of strip.querySelectorAll('button')) {
-    if (!toAdd.delete(button.dataset.id)) button.remove();
-  }
-  for (const item of references) {
-    if (!toAdd.has(String(item.id))) continue;
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.dataset.id = item.id;
-    remove.setAttribute('aria-label', 'Retirer ' + item.title);
-    const thumbnail = document.createElement('img');
-    // The contact sheet uses the full composition, unlike the cropped strip.
-    thumbnail.src = mediaSources(item).preview;
-    thumbnail.addEventListener('error', () => {
-      thumbnail.alt = item.title;
-      thumbnail.src = mediaSources(item).thumbnail;
-    }, { once: true });
-    thumbnail.alt = '';
-    const title = textElement('strong', '', item.title);
-    title.lang = 'en';
-    const meta = textElement('small', '', (item.video ? 'Vidéo' : 'Photo') + ' · ' + workDetails(item));
-    remove.append(thumbnail, textElement('span', '', '×'), title, meta);
-    remove.addEventListener('click', () => {
-      const next = remove.nextElementSibling || remove.previousElementSibling;
-      toggleReference(item);
-      (next || mediaFilters.querySelector('[aria-pressed="true"]')).focus();
-    });
-    strip.append(remove);
-  }
-
-  syncProofButtons();
-}
-
-function syncProofButtons() {
-  const selectedIds = new Set(Array.from(references, item => String(item.id)));
-  for (const button of gallery.querySelectorAll('.proof-toggle')) {
-    const selected = selectedIds.has(button.dataset.id);
-    if (button.getAttribute('aria-pressed') === String(selected)) continue;
-    button.setAttribute('aria-pressed', String(selected));
-    button.textContent = selected ? '✓ Dans mon projet' : '+ Ajouter au projet';
-  }
 }
 
 function renderProfile(person, items) {
@@ -342,7 +202,7 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
     card.dataset.mediaId = String(media.id);
 
     const preview = mediaFactory(media, index === 0).getCardDOM();
-    preview.addEventListener('click', () => showWork(currentGallery.indexOf(media), preview));
+    preview.addEventListener('click', () => showWork(currentGallery.indexOf(media), preview, currentGallery));
 
     const caption = document.createElement('div');
     caption.className = 'media-caption';
@@ -350,7 +210,7 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
     const titleBtn = document.createElement('button');
     titleBtn.type = 'button';
     titleBtn.className = 'media-title-btn';
-    titleBtn.addEventListener('click', () => showWork(currentGallery.indexOf(media), titleBtn));
+    titleBtn.addEventListener('click', () => showWork(currentGallery.indexOf(media), titleBtn, currentGallery));
 
     const title = textElement('span', 'media-title', media.title);
     title.lang = 'en';
@@ -358,21 +218,8 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
     titleBtn.append(title, sub);
 
     caption.append(titleBtn, createLikeButton(media, allItems));
-    const choose = document.createElement('button');
-    choose.type = 'button';
-    choose.className = 'proof-toggle';
-    choose.dataset.id = media.id;
     title.id = 'work-title-' + media.id;
-    choose.id = 'project-' + media.id;
-    choose.setAttribute('aria-labelledby', choose.id + ' ' + title.id);
-    choose.addEventListener('click', () => {
-      // The reference board expands above the gallery, sometimes by a full
-      // phone screen. Leave the active work under the visitor's finger.
-      const top = choose.getBoundingClientRect().top;
-      toggleReference(media);
-      const shift = choose.getBoundingClientRect().top - top;
-      if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
-    });
+    const choose = createProofButton(media, title.id);
     card.append(preview, caption, choose);
     cardCache.set(media, card);
     return card;
@@ -512,11 +359,8 @@ async function init() {
     const sorted = applySort(false);
     updateLikesTotal(items);
     if (params.has('references')) {
-      for (const work of restoreReferences(params.get('references'), items)) references.add(work);
-      if (references.size) {
-        syncProofs();
-        if (requested === null) review.focus();
-      } else if (requested === null) {
+      const restored = restoreBoard(params.get('references'), items, requested === null);
+      if (!restored && requested === null) {
         status.textContent = 'Sélection introuvable. Voici le portfolio complet.';
         status.hidden = false;
       }
@@ -527,7 +371,7 @@ async function init() {
       destination.searchParams.set('apercu', requested);
       back.href = destination.href;
       const trigger = gallery.children[index].querySelector('.media-title-btn');
-      showWork(index, trigger);
+      showWork(index, trigger, sorted);
     } else if (requested !== null) {
       status.textContent = 'Cette œuvre est introuvable. Voici le portfolio complet.';
       status.hidden = false;
