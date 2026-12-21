@@ -40,6 +40,8 @@ Dans la visionneuse, le bouton « + Projet » ajoute l’œuvre à la même sél
 
 Le formulaire indique les champs à corriger en français et place le focus sur le premier. Il propose une relecture modifiable et un téléchargement volontaire en texte brut. Le fichier inclut les coordonnées saisies, le message et les références. Fermer la fenêtre ou quitter la page efface les champs et l’aperçu. Le site ne conserve pas de copie et ne transmet rien au photographe.
 
+Dans la demande, « Annoter les références » permet de décrire le cadrage, la lumière ou un détail par œuvre. Les notes suivent chaque titre dans le texte téléchargé. Elles restent absentes des liens et de la planche imprimée. Fermer efface les notes avec le reste du brouillon.
+
 Un clic accidentel autour du formulaire laisse le brouillon ouvert dès qu’un champ contient du texte. Le bouton de fermeture et Échap effacent toujours les coordonnées et le message.
 
 ### Partager une œuvre

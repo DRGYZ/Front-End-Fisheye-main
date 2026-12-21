@@ -1,3 +1,5 @@
+import { mediaSources } from '../catalogue.js';
+import { textElement } from './dom.js';
 import { projectBrief } from './projectBrief.js';
 import { closeOnBackdrop } from './dialog.js';
 
@@ -6,7 +8,25 @@ const title = document.getElementById('contact-title');
 const form = document.getElementById('contact-form');
 const review = document.getElementById('contact-review');
 const preview = document.getElementById('contact-preview');
-const controls = Array.from(form.querySelectorAll('input, textarea'));
+const controls = Array.from(form.querySelectorAll('[required]'));
+const notes = document.getElementById('work-notes');
+const fields = notes.querySelector('div');
+
+function noteField(work) {
+  const label = document.createElement('label');
+  const image = document.createElement('img');
+  image.alt = '';
+  image.src = mediaSources(work).thumbnail;
+  image.loading = 'lazy';
+  const name = textElement('span', '', work.title);
+  name.lang = 'en';
+  const input = document.createElement('textarea');
+  input.rows = 2;
+  input.autocomplete = 'off';
+  input.name = 'note-' + work.id;
+  label.append(image, name, input);
+  return label;
+}
 const prompts = {
   firstName: 'Indiquez votre prénom.',
   lastName: 'Indiquez votre nom.',
@@ -29,6 +49,8 @@ export function openContactModal(name, trigger, works = []) {
   currentRecipient = name;
   title.textContent = 'Contacter ' + name;
   selectedWorks = works;
+  notes.hidden = !works.length;
+  fields.replaceChildren(...works.map(noteField));
   dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -36,6 +58,8 @@ export function openContactModal(name, trigger, works = []) {
 document.getElementById('contact-close').addEventListener('click', () => dialog.close());
 function clearDraft() {
   form.reset();
+  notes.open = false;
+  fields.replaceChildren();
   attempted = false;
   validate();
   preview.textContent = '';

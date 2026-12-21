@@ -24,7 +24,13 @@ export function selectionLink(works, pageUrl) {
 }
 
 export function projectBrief(recipient, fields, works, pageUrl) {
-  const references = works.map(work => '• ' + work.title + '\n  ' + workLink(work, pageUrl));
+  const references = works.map(work => {
+    const note = fields['note-' + work.id]?.trim();
+    const lines = ['• ' + work.title];
+    if (note) lines.push(...note.split(/\r?\n/).map(line => '  ' + line));
+    lines.push('  ' + workLink(work, pageUrl));
+    return lines.join('\n');
+  });
   if (works.length > 1) {
     references.unshift('Revoir la sélection complète', selectionLink(works, pageUrl), '');
   }

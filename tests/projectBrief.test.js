@@ -20,3 +20,13 @@ test('restore only exact IDs from this portfolio once, in the chosen order', () 
   assert.deepEqual(restoreReferences('2,90,,01,2,1.0,1', works), [works[1], works[0]]);
   assert.deepEqual(restoreReferences('3,01,1e0', works), []);
 });
+
+test('notes follow work IDs and never enter a shared URL', () => {
+  const works = [2, 1].map(id => ({ id, photographerId: 243, title: 'Image ' + id }));
+  const brief = projectBrief('Mimi', {
+    ...fields, 'note-1': ' Cadrage\r\nLumière ', 'note-2': '  ', 'note-3': 'Oubliée',
+  }, works, 'https://example.org/');
+  assert.ok(brief.includes('Image 2\n  https:'));
+  assert.ok(brief.includes('Image 1\n  Cadrage\n  Lumière\n  https:'));
+  assert.doesNotMatch(brief, /Oubliée|https:[^\n]*Cadrage/);
+});
