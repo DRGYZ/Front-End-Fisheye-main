@@ -1,3 +1,4 @@
+import { workLink } from './projectBrief.js';
 import { enableSwipe } from './swipe.js';
 import { mediaSources } from '../catalogue.js';
 import { mediaFactory } from '../factories/media.js';
@@ -26,12 +27,13 @@ function setWork(id) {
 }
 
 share.addEventListener('click', async () => {
-  const url = location.href;
+  const work = mediaItems[activeIndex];
+  const url = workLink(work, location.href);
   try {
     await navigator.clipboard.writeText(url);
-    if (location.href === url) share.textContent = 'Lien copié';
+    if (mediaItems[activeIndex] === work && dialog.open) share.textContent = 'Lien copié';
   } catch {
-    if (location.href !== url || !dialog.open) return;
+    if (mediaItems[activeIndex] !== work || !dialog.open) return;
     share.hidden = true;
     manualLink.hidden = false;
     manualLink.value = url;

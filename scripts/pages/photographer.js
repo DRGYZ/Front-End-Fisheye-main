@@ -8,6 +8,7 @@ import {
 import { catalogueWithRetry } from '../utils/catalogueRetry.js';
 import { mediaFactory } from '../factories/media.js';
 import { openContactModal } from '../utils/contactForm.js';
+import { restoreReferences } from '../utils/projectBrief.js';
 import { openLightbox } from '../utils/lightbox.js';
 
 const switcher = document.getElementById('artist-switcher');
@@ -406,7 +407,17 @@ async function init() {
     sort.addEventListener('change', () => applySort(true));
     const sorted = applySort(false);
     updateLikesTotal(items);
-    const requested = new URLSearchParams(location.search).get('oeuvre');
+    const requested = params.get('oeuvre');
+    if (params.has('references')) {
+      for (const work of restoreReferences(params.get('references'), items)) references.add(work);
+      if (references.size) {
+        syncProofs();
+        if (requested === null) review.focus();
+      } else if (requested === null) {
+        status.textContent = 'Sélection introuvable. Voici le portfolio complet.';
+        status.hidden = false;
+      }
+    }
     const index = sorted.findIndex((item) => String(item.id) === requested);
     if (index >= 0) {
       const destination = new URL(back.href);

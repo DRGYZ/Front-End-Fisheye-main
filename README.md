@@ -24,7 +24,7 @@ Ouvrez le portfolio de Mimi Keel, filtrez les photos et ouvrez « Lonesome ». A
 
 ![Lonesome de Mimi Keel dans la visionneuse, avec trois références sélectionnées](docs/screenshots/selection.jpg)
 
-Dans la visionneuse, le bouton « + Projet » ajoute l’œuvre à la même sélection que les boutons de la grille. Une nouvelle pression la retire. Le récapitulatif et le fichier texte contiennent un lien par œuvre choisie. Les liens ne reprennent que les identifiants du photographe et de l’œuvre. Les coordonnées restent dans le texte du projet.
+Dans la visionneuse, le bouton « + Projet » ajoute l’œuvre à la même sélection que les boutons de la grille. Une nouvelle pression la retire. Le récapitulatif et le fichier texte contiennent un lien par œuvre choisie. Dès deux œuvres, le lien « Revoir la sélection complète » reconstitue aussi la planche dans le même ordre. Les modifications ultérieures restent locales. Le bouton de copie dans la visionneuse partage uniquement l’œuvre affichée. Les liens ne reprennent que les identifiants du photographe et des œuvres. Les coordonnées restent dans le texte du projet.
 
 « Revoir la sélection » ouvre uniquement les références du projet, dans l’ordre où vous les avez ajoutées. Même après un changement de filtre ou de tri, vous pouvez les parcourir ensemble. Si vous retirez une œuvre par erreur, vous pouvez la rétablir avant de fermer la visionneuse.
 
