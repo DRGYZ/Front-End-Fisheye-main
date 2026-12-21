@@ -1491,3 +1491,10 @@ dialog::backdrop {
   #proof-strip:has(> :nth-child(-n+2):last-child) { grid-template-columns: 1fr; }
   #proof-strip:has(> :only-child) img { height: 175mm; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .folio-card:hover,
+  .triptych-lead:hover img,
+  .media-card:hover .media-button img { transform: none; }
+}

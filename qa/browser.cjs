@@ -7,6 +7,19 @@ const browserType = require('playwright-core')[engine]
 const origin = 'http://localhost'
 const root = path.resolve(__dirname, '..')
 
+async function audit(page, state) {
+  if (!process.argv.includes('--axe')) return
+  if (!await page.evaluate(() => Boolean(window.axe))) {
+    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
+  }
+  const issues = await page.evaluate(async () => {
+    const { violations } = await window.axe.run()
+    return violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => [node.target, node.failureSummary]) }))
+  })
+  console.log(engine, page.viewportSize().width, state, 'axe', issues.length)
+  assert.deepEqual(issues, [])
+}
+
 async function check(page, width) {
   await page.goto(origin)
   const spacing = await page.addStyleTag({ content:
@@ -24,6 +37,8 @@ async function check(page, width) {
   const thumb = page.locator('.triptych-thumb').first()
   await thumb.press('Enter')
   assert(await thumb.evaluate(el => el.matches(':focus')))
+  assert.equal(await page.locator('.folio-card').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s')
+  await audit(page, 'Annuaire')
   await page.locator('[data-category="voyage-arch"]').click()
   await page.emulateMedia({ forcedColors: 'active' })
   assert.equal(await page.locator('.filter-pill[aria-pressed=true]').evaluate(el => getComputedStyle(el).textDecorationLine), 'underline')
@@ -87,6 +102,7 @@ async function check(page, width) {
   const review = page.locator('#proof-review')
   await page.locator('.proof-toggle').nth(1).click()
   await page.locator('#sort-select').selectOption('date')
+  await audit(page, 'Sélection')
   await review.click()
   assert.equal(await page.locator('.lightbox-frame').count(), 2)
   assert((await page.locator('#lightbox-title').innerText()).includes(title))
@@ -168,6 +184,7 @@ async function check(page, width) {
   await page.locator('#share-work').click()
   const manual = page.locator('#work-link')
   assert.equal(await manual.inputValue(), origin + '/photographer.html?id=195&oeuvre=' + workId)
+  await audit(page, 'Visionneuse')
   assert(await manual.evaluate(el => el.matches(':focus') && el.selectionEnd === el.value.length))
   const original = page.url()
   await page.keyboard.press('ArrowLeft')
@@ -189,6 +206,7 @@ async function check(page, width) {
   assert.equal(await boardField.inputValue(), origin + '/photographer.html?id=195&references=' + workId)
   await page.locator('#proof-contact').click()
   await page.locator('#message').fill('Brouillon privé')
+  await audit(page, 'Contact')
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })))
   assert(await page.locator('#contact-modal').isHidden())
   assert.equal(await page.locator('#message').inputValue(), '')
