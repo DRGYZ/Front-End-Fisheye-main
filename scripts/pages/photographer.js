@@ -91,7 +91,7 @@ function syncProofs() {
     remove.type = 'button';
     remove.setAttribute('aria-label', 'Retirer ' + item.title);
     const thumbnail = document.createElement('img');
-    thumbnail.src = mediaSources(item).preview;
+    thumbnail.src = mediaSources(item).thumbnail;
     thumbnail.alt = '';
     remove.append(thumbnail, textElement('span', '', '×'));
     remove.addEventListener('click', () => {
@@ -102,8 +102,14 @@ function syncProofs() {
     return remove;
   }));
 
+  syncProofButtons();
+}
+
+function syncProofButtons() {
+  const selectedIds = new Set(Array.from(references, item => String(item.id)));
   for (const button of gallery.querySelectorAll('.proof-toggle')) {
-    const selected = Array.from(references).some(item => String(item.id) === button.dataset.id);
+    const selected = selectedIds.has(button.dataset.id);
+    if (button.getAttribute('aria-pressed') === String(selected)) continue;
     button.setAttribute('aria-pressed', String(selected));
     button.textContent = selected ? '✓ Dans mon projet' : '+ Ajouter au projet';
   }
@@ -215,7 +221,11 @@ function createLikeButton(media, allItems) {
   return button;
 }
 
+const cardCache = new WeakMap();
+let currentGallery = [];
+
 function renderGallery(visibleItems, allItems, animateFlip = false) {
+  currentGallery = visibleItems;
   const prevBoxes = new Map();
   if (animateFlip && !reducedMotion.matches) {
     for (const card of gallery.querySelectorAll('.media-card')) {
@@ -224,12 +234,14 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
   }
 
   const cards = visibleItems.map((media, index) => {
+    const cached = cardCache.get(media);
+    if (cached) return cached;
     const card = document.createElement('article');
     card.className = 'media-card';
     card.dataset.mediaId = String(media.id);
 
-    const preview = mediaFactory(media, index < 3, index + 1).getCardDOM();
-    preview.addEventListener('click', () => openLightbox(index, visibleItems, preview));
+    const preview = mediaFactory(media, index < 3).getCardDOM();
+    preview.addEventListener('click', () => openLightbox(currentGallery.indexOf(media), currentGallery, preview));
 
     const caption = document.createElement('div');
     caption.className = 'media-caption';
@@ -237,7 +249,7 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
     const titleBtn = document.createElement('button');
     titleBtn.type = 'button';
     titleBtn.className = 'media-title-btn';
-    titleBtn.addEventListener('click', () => openLightbox(index, visibleItems, titleBtn));
+    titleBtn.addEventListener('click', () => openLightbox(currentGallery.indexOf(media), currentGallery, titleBtn));
 
     const title = textElement('span', 'media-title', media.title);
     title.lang = 'en';
@@ -260,11 +272,12 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
       syncProofs();
     });
     card.append(preview, caption, choose);
+    cardCache.set(media, card);
     return card;
   });
 
   gallery.replaceChildren(...cards);
-  syncProofs();
+  syncProofButtons();
 
   if (animateFlip && !reducedMotion.matches && prevBoxes.size) {
     for (const card of gallery.querySelectorAll('.media-card')) {

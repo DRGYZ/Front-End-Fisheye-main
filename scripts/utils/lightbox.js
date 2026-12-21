@@ -82,7 +82,7 @@ export function openLightbox(index, items, trigger) {
       button.setAttribute('aria-pressed', 'false');
 
       const frame = document.createElement('img');
-      frame.src = mediaSources(item).preview;
+      frame.src = mediaSources(item).thumbnail;
       frame.alt = '';
       frame.loading = 'lazy';
       frame.decoding = 'async';

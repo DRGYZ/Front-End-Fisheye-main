@@ -692,6 +692,7 @@ img, svg, video { display: block; max-width: 100%; }
 }
 
 .media-grid {
+  counter-reset: plate;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
@@ -703,6 +704,7 @@ img, svg, video { display: block; max-width: 100%; }
 }
 
 .media-card {
+  counter-increment: plate;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
@@ -735,6 +737,8 @@ img, svg, video { display: block; max-width: 100%; }
 .media-card:hover .media-button img {
   transform: scale(1.03);
 }
+
+.media-plate::before { content: "N° " counter(plate, decimal-leading-zero); }
 
 .media-plate {
   position: absolute;

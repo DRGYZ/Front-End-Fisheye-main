@@ -1,6 +1,6 @@
 import { mediaSources } from '../catalogue.js';
 
-export function mediaFactory(media, aboveFold = false, plateNumber = null) {
+export function mediaFactory(media, aboveFold = false) {
   const sources = mediaSources(media);
 
   function getCardDOM() {
@@ -21,12 +21,10 @@ export function mediaFactory(media, aboveFold = false, plateNumber = null) {
     img.decoding = 'async';
     button.append(img);
 
-    if (plateNumber !== null) {
-      const plate = document.createElement('span');
-      plate.className = 'media-plate';
-      plate.textContent = 'N° ' + String(plateNumber).padStart(2, '0');
-      button.append(plate);
-    }
+    const plate = document.createElement('span');
+    plate.className = 'media-plate';
+    plate.setAttribute('aria-hidden', 'true');
+    button.append(plate);
 
     if (media.video) {
       const badge = document.createElement('span');
