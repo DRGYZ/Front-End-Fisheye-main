@@ -364,7 +364,7 @@ async function init() {
     const sorted = applySort(false);
     updateLikesTotal(items);
     if (params.has('references')) {
-      const restored = restoreBoard(params.get('references'), items, requested === null);
+      const restored = restoreBoard(params.getAll('references').join(','), items, !target);
       if (!restored && requested === null) {
         status.textContent = 'Sélection introuvable. Voici le portfolio complet.';
         status.hidden = false;

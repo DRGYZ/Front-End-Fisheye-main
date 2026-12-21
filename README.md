@@ -72,6 +72,8 @@ npm run verify
 
 ## Ordre des références
 
+Une sélection partielle est signalée à l’ouverture. Les références absentes du portfolio et les doublons sont écartés. Le champ de partage conserve les œuvres disponibles dans l’ordre du lien.
+
 À partir de deux œuvres, ouvrez « Modifier l’ordre ». Les flèches permettent de monter ou descendre chaque œuvre au clavier ou au toucher. Le lien de la sélection, la planche imprimable, la prochaine relecture et le texte de la demande reprennent ce même ordre. Le tri de la galerie reste indépendant.
 
 ## Parcours navigateur facultatif

@@ -15,6 +15,7 @@ function toggleReference(item) {
   return references.has(item);
 }
 
+const panel = document.querySelector('.proofs');
 const boardLink = document.getElementById('proof-link');
 function selectBoardLink() {
   requestAnimationFrame(() => {
@@ -88,7 +89,6 @@ function syncOrder() {
 
 function syncProofs() {
   syncOrder();
-  const panel = document.querySelector('.proofs');
   panel.hidden = !references.size;
   boardLink.value = selectionLink([...references], location.href);
   if (!references.size) boardLink.closest('details').open = false;
@@ -96,6 +96,8 @@ function syncProofs() {
     references.size + (references.size === 1 ? ' référence' : ' références');
   const strip = document.getElementById('proof-strip');
   // The set keeps insertion order. Retain the other thumbnails on removal.
+  document.getElementById('proof-notice').hidden = true;
+  review.removeAttribute('aria-describedby');
   const toAdd = new Set(Array.from(references, item => String(item.id)));
   for (const button of strip.querySelectorAll('button')) {
     if (!toAdd.delete(button.dataset.id)) button.remove();
@@ -143,7 +145,18 @@ export function restoreBoard(value, items, focusReview) {
   references = new Set(restoreReferences(value, items));
   if (!references.size) return false;
   syncProofs();
-  if (focusReview) review.focus();
+  if (references.size !== value.split(',').length) {
+    const notice = document.getElementById('proof-notice');
+    notice.textContent = 'Sélection partielle. Les doublons et les œuvres absentes de ce portfolio ont été écartés.';
+    notice.hidden = false;
+    review.setAttribute('aria-describedby', notice.id);
+  }
+  if (focusReview) {
+    review.focus();
+    // Keep the count and recovery notice above the fold when the whole
+    // board fits. On short screens the focused action takes priority.
+    if (panel.offsetHeight <= window.innerHeight - 160) panel.scrollIntoView({ block: 'nearest' });
+  }
   return true;
 }
 
