@@ -2,11 +2,9 @@
 
 J’ai développé ce site pour le parcours front-end d’OpenClassrooms. On peut parcourir six portfolios, trier les photos et vidéos, ouvrir un média en plein écran et tester le formulaire de contact.
 
-[Voir la démo GitHub Pages](https://drgyz.github.io/Front-End-Fisheye-main/)
+[Voir la démo GitHub Pages](https://drgyz.github.io/Front-End-Fisheye-main/) · [Guide détaillé](docs/guide.md) · [Tests navigateur](qa/README.md)
 
-![L’annuaire des photographes](docs/screenshots/directory.webp)
-
-[Voir une page portfolio](docs/screenshots/portfolio.webp)
+![Annuaire des photographes et triptyques de Mimi Keel et Ellie-Rose Wilkens](docs/screenshots/accueil.jpg)
 
 ## Lancer le projet
 
@@ -16,17 +14,29 @@ Le site utilise HTML, CSS et JavaScript. Il peut être servi directement depuis 
 python -m http.server 5173 --bind 127.0.0.1
 ```
 
-Ouvrez [localhost:5173](http://localhost:5173). Pour lancer ESLint et vérifier les chemins des fichiers du catalogue, utilisez Node.js 24.
+Ouvrez [127.0.0.1:5173](http://127.0.0.1:5173).
+
+## Retrouver une œuvre
+
+Dans **Chercher une œuvre**, choisissez la vignette **Lac** ou saisissez « lac ». Entrée place le focus sur le premier résultat. Les flèches permettent de passer d’une photo à l’autre. Ouvrez le lien choisi pour voir le portfolio à cet endroit.
+
+![Deux photos de lac trouvées chez deux photographes](docs/screenshots/recherche.jpg)
+
+## Composer une planche de références
+
+Ouvrez le portfolio de Mimi Keel, filtrez les photos et ouvrez « Lonesome ». Ajoutez cette photo au projet, puis utilisez les flèches pour choisir deux autres références.
+
+Réorganisez la sélection pour préparer une planche imprimable. Les annotations restent dans la demande à télécharger. Aucune demande n’est envoyée par le site.
+
+[Voir une page portfolio](docs/screenshots/photographe.jpg)
+
+Le catalogue se trouve dans `data/photographers.json`. Les pages et interactions sont dans `scripts/`, les aperçus dans `assets/previews/` et les fichiers plein écran dans `assets/photographers/`.
+
+## Vérifier en local
+
+Pour lancer ESLint et vérifier les chemins des fichiers du catalogue, utilisez Node.js 24.
 
 ```sh
 npm ci
 npm run verify
 ```
-
-## Dans le code
-
-- Dans l’annuaire, chaque photographe a une sélection de photos. On peut la parcourir avec les miniatures, les flèches ou en glissant sur l’image. Les miniatures WebP ont leur propre taille pour éviter de charger les grandes images à l’avance.
-- La galerie plein écran et le formulaire utilisent des boîtes de dialogue natives. La galerie se parcourt avec les flèches ou les miniatures. Les photos plein écran et les vidéos se chargent à l’ouverture du média.
-- Les mentions J’aime sont conservées pendant le tri. Vos ajouts disparaissent au rechargement. Le formulaire valide les champs dans le navigateur.
-
-Le catalogue se trouve dans `data/photographers.json`. Les pages et interactions sont dans `scripts/`, les aperçus dans `assets/previews/` et les fichiers plein écran dans `assets/photographers/`.

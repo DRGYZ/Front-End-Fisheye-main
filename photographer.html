@@ -32,14 +32,46 @@
         <div class="header-right">
           <span class="header-meta" id="header-meta"></span>
           <nav aria-label="Navigation principale">
-            <a class="back-link" href="index.html"><span aria-hidden="true">←</span> Tous les photographes</a>
+            <a class="back-link" href="index.html"><span aria-hidden="true">←</span> Photographes</a>
           </nav>
         </div>
       </div>
     </header>
 
     <main class="shell profile" id="main" tabindex="-1">
-      <p class="page-status" id="profile-status" role="status">Chargement du portfolio…</p>
+      <p class="page-status" id="profile-status" role="status" hidden>Chargement du portfolio…</p>
+      <noscript>Activez JavaScript pour parcourir les portfolios et les œuvres.</noscript>
+      <button type="button" class="filter-pill" id="restart" hidden>Recharger la page</button>
+      <script>
+        // Keep the return path usable even before the gallery module arrives.
+        {
+          const params = new URLSearchParams(location.search);
+          const link = document.querySelector('.back-link');
+          const url = new URL(link.href);
+          const ids = params.getAll('id');
+          const category = params.get('categorie');
+          if (/^[a-z-]{1,48}$/.test(category || '')) url.searchParams.set('categorie', category);
+          if (params.get('tarif') === 'croissant') url.searchParams.set('tarif', 'croissant');
+          if (ids.length === 1 && /^[1-9]\d*$/.test(ids[0])) url.hash = 'artiste-' + ids[0];
+          link.href = url.href;
+        }
+        const loading = document.querySelector('.page-status');
+        loading.hidden = false;
+        const entry = document.querySelector('script[type="module"]');
+        const restart = document.getElementById('restart');
+        restart.addEventListener('click', () => location.reload());
+        const slow = setTimeout(() => { restart.hidden = false; }, 3000);
+        entry.addEventListener('load', () => {
+          clearTimeout(slow);
+          if (document.activeElement === restart) document.getElementById('main').focus();
+          restart.hidden = true;
+        });
+        entry.addEventListener('error', () => {
+          clearTimeout(slow);
+          loading.textContent = 'Impossible de charger la galerie. Vérifiez votre connexion.';
+          restart.hidden = false;
+        });
+      </script>
 
       <nav class="artist-switcher" id="artist-switcher" aria-label="Changer de photographe" hidden></nav>
 
@@ -53,7 +85,7 @@
           <div class="toolbar-right">
             <label class="sort-wrap" for="sort-select">
               Trier par
-              <select class="sort-select" id="sort-select">
+              <select class="sort-select" id="sort-select" autocomplete="off">
                 <option value="popularity">Popularité</option>
                 <option value="date">Date</option>
                 <option value="title">Titre</option>
@@ -66,9 +98,34 @@
           </div>
         </div>
 
+        <section class="proofs" hidden aria-label="Références du projet">
+          <div>
+            <h2 id="proof-count" aria-live="polite" aria-atomic="true"></h2>
+            <p id="proof-notice" role="status" hidden></p>
+            <p>Œuvres de <strong id="proof-artist"></strong></p>
+          </div>
+          <button type="button" class="filter-pill" id="proof-review" aria-haspopup="dialog">Revoir la sélection</button>
+          <button type="button" class="filter-pill" id="proof-pair" hidden aria-haspopup="dialog">Comparer deux œuvres</button>
+          <button type="button" class="primary-button" id="proof-contact">Préparer ma demande</button>
+          <div id="proof-strip"></div>
+          <details id="proof-order" hidden>
+            <summary>Modifier l’ordre</summary>
+            <p>La planche, le lien et la demande suivent cet ordre.</p>
+            <ol></ol>
+            <p role="status"></p>
+          </details>
+          <button type="button" class="filter-pill" id="proof-print">Imprimer la planche</button>
+          <details class="proof-share">
+            <summary>Partager la sélection</summary>
+            <label>Lien à copier · œuvres uniquement
+              <input id="proof-link" type="text" readonly />
+            </label>
+          </details>
+        </section>
+
         <div class="media-grid" id="media-gallery" data-density="3"></div>
 
-        <aside class="floating-summary" id="floating-summary" aria-live="polite">
+        <aside class="portfolio-totals" id="portfolio-totals" aria-live="polite">
           <span class="summary-likes" id="total-likes"></span>
           <span id="summary-rate"></span>
         </aside>
@@ -80,45 +137,98 @@
       <span>Catalogue des auteurs</span>
     </footer>
 
+    <dialog id="diptych" aria-labelledby="diptych-title">
+      <div class="diptych-head">
+        <h2 id="diptych-title">Diptyque</h2>
+        <form method="dialog"><button class="filter-pill" autofocus>Fermer ×</button></form>
+      </div>
+      <div class="diptych-grid">
+        <figure>
+          <select aria-label="Première œuvre"></select>
+          <div class="diptych-frame"></div>
+          <figcaption aria-live="polite"></figcaption>
+        </figure>
+        <figure>
+          <select aria-label="Deuxième œuvre"></select>
+          <div class="diptych-frame"></div>
+          <figcaption aria-live="polite"></figcaption>
+        </figure>
+      </div>
+    </dialog>
+
     <dialog id="contact-modal" class="contact-dialog" aria-labelledby="contact-title" aria-describedby="contact-hint">
       <div class="dialog-header">
-        <h2 id="contact-title">Contacter</h2>
+        <h2 id="contact-title" tabindex="-1" autofocus>Contacter</h2>
         <button class="icon-button" id="contact-close" type="button" aria-label="Fermer le formulaire">×</button>
       </div>
       <div class="dialog-body">
-        <p id="contact-hint" class="form-hint">Formulaire de démonstration : aucun message n’est transmis en ligne.</p>
-        <form id="contact-form">
+        <p id="contact-hint" class="form-hint">Démonstration locale. Aucun message envoyé. Fermer efface le brouillon.</p>
+        <p id="contact-references" role="status" hidden></p>
+        <form id="contact-form" method="dialog">
+          <p id="contact-issues" role="status"></p>
           <div class="name-fields">
-            <label for="first-name">Prénom
-              <input type="text" id="first-name" name="firstName" autocomplete="given-name" required autofocus />
-            </label>
-            <label for="last-name">Nom
-              <input type="text" id="last-name" name="lastName" autocomplete="family-name" required />
-            </label>
+            <div class="contact-field">
+              <label for="first-name">Prénom</label>
+              <input type="text" id="first-name" aria-describedby="first-name-error" name="firstName" autocomplete="given-name" required />
+              <span class="contact-error" id="first-name-error" hidden></span>
+            </div>
+            <div class="contact-field">
+              <label for="last-name">Nom</label>
+              <input type="text" id="last-name" aria-describedby="last-name-error" name="lastName" autocomplete="family-name" required />
+              <span class="contact-error" id="last-name-error" hidden></span>
+            </div>
           </div>
-          <label for="email">Adresse e-mail
-            <input type="email" id="email" name="email" autocomplete="email" required />
-          </label>
-          <label for="message">Votre message
-            <textarea id="message" name="message" rows="4" required></textarea>
-          </label>
+          <div class="contact-field">
+            <label for="email">Adresse e-mail</label>
+            <input type="email" id="email" aria-describedby="email-error" name="email" autocomplete="email" required />
+            <span class="contact-error" id="email-error" hidden></span>
+          </div>
+          <div class="contact-field">
+            <label for="message">Votre message</label>
+            <textarea id="message" aria-describedby="message-error" name="message" rows="4" required></textarea>
+            <span class="contact-error" id="message-error" hidden></span>
+          </div>
+          <details id="work-notes" hidden>
+            <summary>Choisir et annoter les références</summary>
+            <p>Décochez une œuvre pour l’exclure avec sa note. Votre planche reste intacte. Les notes sont facultatives.</p>
+            <label id="include-all">
+              <input type="checkbox" autocomplete="off" checked>
+              <span>Tout joindre <span id="included-count"></span></span>
+            </label>
+            <div id="work-fields"></div>
+          </details>
           <div class="form-actions">
-            <button class="primary-button" type="submit">Envoyer la demande</button>
+            <button class="primary-button" type="submit">Relire la demande</button>
           </div>
-          <p class="form-status" id="contact-status" role="status"></p>
         </form>
+        <section id="contact-review" hidden>
+          <h3 tabindex="-1">Aperçu de la demande</h3>
+          <p id="contact-preview"></p>
+          <div class="review-actions">
+            <button type="button" class="primary-button" id="edit-contact">Modifier</button>
+            <button type="button" class="filter-pill" id="save-contact">Télécharger le texte</button>
+          </div>
+          <p class="form-hint">Le fichier contient vos coordonnées et votre message. Fermer cette fenêtre efface le brouillon.</p>
+        </section>
       </div>
     </dialog>
 
     <dialog id="lightbox" class="lightbox" aria-label="Galerie plein écran">
       <div class="lightbox-header">
         <p id="lightbox-position"></p>
+        <button id="choose-work" type="button" aria-pressed="false">+ Projet</button>
+        <input id="work-link" aria-label="Lien de l’œuvre à copier" type="text" readonly hidden />
+        <button id="share-work" type="button" aria-live="polite">Copier le lien</button>
         <button class="icon-button" id="lightbox-close" type="button" aria-label="Fermer la galerie" autofocus>×</button>
       </div>
       <div id="lightbox-media" class="lightbox-media"></div>
       <div class="lightbox-footer">
         <button class="icon-button" id="lightbox-prev" type="button" aria-label="Média précédent">←</button>
-        <p class="lightbox-title" id="lightbox-title" lang="en" aria-live="polite"></p>
+        <p class="lightbox-title" aria-live="polite" aria-atomic="true">
+          <span id="lightbox-title" lang="en"></span>
+          <span id="lightbox-details"></span>
+        </p>
+        <button type="button" id="like-work"></button>
         <button class="icon-button" id="lightbox-next" type="button" aria-label="Média suivant">→</button>
       </div>
       <div class="lightbox-strip" id="lightbox-strip" role="group" aria-label="Choisir un média"></div>

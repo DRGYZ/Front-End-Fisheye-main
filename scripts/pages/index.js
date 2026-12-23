@@ -1,8 +1,10 @@
+import { setupWorkSearch } from '../utils/workSearch.js';
+import { updateVisit } from '../utils/history.js';
 import {
   CATEGORIES,
-  loadCatalogue,
   photographerTags,
 } from '../catalogue.js';
+import { catalogueWithRetry } from '../utils/catalogueRetry.js';
 import { photographerFactory } from '../factories/photographer.js';
 
 const status = document.getElementById('directory-status');
@@ -12,8 +14,28 @@ const roster = document.getElementById('photographer-roster');
 const countLabel = document.getElementById('directory-count');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-let activeCategory = 'all';
+const params = new URLSearchParams(location.search);
+let activeCategory = CATEGORIES.find(category => category.id === params.get('categorie'))?.id ?? 'all';
 let entries = [];
+const rateButton = document.getElementById('rate-order');
+let byRate = params.get('tarif') === 'croissant';
+
+function updateDirectory() {
+  const url = new URL(location.href);
+  url.hash = '';
+  url.searchParams.delete('apercu');
+  if (activeCategory === 'all') url.searchParams.delete('categorie');
+  else url.searchParams.set('categorie', activeCategory);
+  if (byRate) url.searchParams.set('tarif', 'croissant');
+  else url.searchParams.delete('tarif');
+  updateVisit(url);
+  renderRoster(true);
+}
+
+rateButton.addEventListener('click', () => {
+  byRate = !byRate;
+  updateDirectory();
+});
 
 function renderFilterPills() {
   filtersBar.replaceChildren(
@@ -33,8 +55,10 @@ function renderFilterPills() {
       button.addEventListener('click', () => {
         if (activeCategory === category.id) return;
         activeCategory = category.id;
-        renderFilterPills();
-        renderRoster(true);
+        for (const pill of filtersBar.children) {
+          pill.setAttribute('aria-pressed', String(pill === button));
+        }
+        updateDirectory();
       });
       return button;
     }),
@@ -44,16 +68,26 @@ function renderFilterPills() {
 function renderRoster(animate = false) {
   const visible =
     activeCategory === 'all'
-      ? entries
+      ? [...entries]
       : entries.filter((entry) => entry.tags.includes(activeCategory));
 
-  countLabel.textContent =
-    String(visible.length).padStart(2, '0') +
-    (visible.length === 1 ? ' photographe' : ' photographes') +
-    ' · ' +
-    visible.reduce((sum, entry) => sum + entry.mediaCount, 0) +
-    ' œuvres';
+  if (byRate) visible.sort((a, b) => a.person.price - b.person.price);
+  rateButton.setAttribute('aria-pressed', String(byRate));
 
+  const works = visible.reduce((sum, entry) => sum + entry.mediaCount, 0);
+  countLabel.textContent = String(visible.length).padStart(2, '0') +
+    (visible.length === 1 ? ' photographe' : ' photographes') + '\n' + works + (works === 1 ? ' œuvre' : ' œuvres');
+
+  for (const { card } of visible) {
+    for (const link of card.querySelectorAll('a')) {
+      const url = new URL(link.href);
+      if (activeCategory === 'all') url.searchParams.delete('categorie');
+      else url.searchParams.set('categorie', activeCategory);
+      if (byRate) url.searchParams.set('tarif', 'croissant');
+      else url.searchParams.delete('tarif');
+      link.href = url.href;
+    }
+  }
   roster.replaceChildren(...visible.map((entry) => entry.card));
 
   if (animate && !reducedMotion.matches) {
@@ -75,10 +109,11 @@ function renderRoster(animate = false) {
 }
 
 try {
-  const { photographers, media } = await loadCatalogue();
+  const { photographers, media } = await catalogueWithRetry(status);
   entries = photographers.map((person) => {
     const items = media.filter((item) => item.photographerId === person.id);
-    const card = photographerFactory(person, items).getCardDOM();
+    const preview = location.hash === '#artiste-' + person.id ? params.get('apercu') : null;
+    const card = photographerFactory(person, items, preview).getCardDOM();
     return {
       person,
       tags: photographerTags(person.id),
@@ -88,10 +123,22 @@ try {
   });
 
   if (entries.length) {
+    // A bookmark can outlive an artist's category. Reveal the requested
+    // card without discarding the preview, rate order or fragment.
+    const artist = entries.find(entry => '#' + entry.card.id === location.hash);
+    if (artist && activeCategory !== 'all' && !artist.tags.includes(activeCategory)) {
+      activeCategory = 'all';
+      const url = new URL(location.href);
+      url.searchParams.delete('categorie');
+      updateVisit(url);
+    }
     renderFilterPills();
     renderRoster(false);
     browser.hidden = false;
+    artist?.card.querySelector('.folio-name a')?.focus();
     status.hidden = true;
+    if (media.length) setupWorkSearch(photographers, media, () => ({ category: activeCategory, byRate }));
+    else document.getElementById('open-search').hidden = true;
   } else {
     status.textContent = 'Aucun portfolio disponible.';
   }

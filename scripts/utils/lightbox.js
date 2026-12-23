@@ -1,4 +1,9 @@
-import { mediaSources } from '../catalogue.js';
+import { loadThumbnail } from './dom.js';
+import { bindLike } from './likes.js';
+import { updateVisit } from './history.js';
+import { workLink } from './projectBrief.js';
+import { enableSwipe } from './swipe.js';
+import { mediaSources, videoInfo, workDetails } from '../catalogue.js';
 import { mediaFactory } from '../factories/media.js';
 import { closeOnBackdrop } from './dialog.js';
 
@@ -10,20 +15,170 @@ const strip = document.getElementById('lightbox-strip');
 const previous = document.getElementById('lightbox-prev');
 const next = document.getElementById('lightbox-next');
 
+const manualLink = document.getElementById('work-link');
+const share = document.getElementById('share-work');
+
+// WebKit limits history writes across the whole page. Keep ordinary steps
+// synchronous, but coalesce held arrows so closing can still clear the URL.
+let addressTimer;
+let nextWrite = 0;
+function syncAddress(id) {
+  clearTimeout(addressTimer);
+  function write() {
+    const url = new URL(location.href);
+    if (id == null) url.searchParams.delete('oeuvre');
+    else url.searchParams.set('oeuvre', id);
+    if (url.href !== location.href) updateVisit(url);
+  }
+  const now = performance.now();
+  // Allow a short burst, then wait for the visitor to settle on a frame.
+  if (id != null && nextWrite > now + 3200) {
+    addressTimer = setTimeout(write, 180);
+    return;
+  }
+  nextWrite = Math.max(now, nextWrite) + 400;
+  write();
+}
+
+// The same work can be revisited before a clipboard promise settles.
+// Each visit and copy attempt supersedes the last one.
+let copyAttempt = 0;
+function setWork(id) {
+  copyAttempt++;
+  syncAddress(id);
+  manualLink.hidden = true;
+  manualLink.value = '';
+  share.hidden = false;
+  share.textContent = 'Copier le lien';
+}
+
+share.addEventListener('click', async () => {
+  const work = mediaItems[activeIndex];
+  const attempt = ++copyAttempt;
+  const url = workLink(work, location.href);
+  try {
+    await navigator.clipboard.writeText(url);
+    if (attempt === copyAttempt && dialog.open) share.textContent = 'Lien copié';
+  } catch {
+    if (attempt !== copyAttempt || !dialog.open) return;
+    share.hidden = true;
+    manualLink.hidden = false;
+    manualLink.value = url;
+    manualLink.focus();
+    manualLink.select();
+  }
+});
+
 let activeIndex = 0;
 let mediaItems = [];
-let opener;
+let project;
+const choose = document.getElementById('choose-work');
+
+function showSelection(selected) {
+  choose.setAttribute('aria-pressed', String(selected));
+  choose.textContent = selected ? '✓ Projet' : '+ Projet';
+}
+
+choose.addEventListener('click', () => {
+  showSelection(project.toggle(mediaItems[activeIndex]));
+});
+
+// Removing a video from the DOM alone can leave a network request running.
+function releaseVideo() {
+  const video = mediaContainer.querySelector('video');
+  if (!video) return;
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+}
+
+function showAsset(media) {
+  releaseVideo();
+  const asset = mediaFactory(media).getLightboxDOM();
+  if (media.image) {
+    // Reuse the gallery preview until the full photo is ready, including
+    // when the visitor moves on before the request finishes.
+    const previewUrl = mediaSources(media).preview;
+    asset.style.backgroundImage = 'url(' + JSON.stringify(previewUrl) + ')';
+    asset.addEventListener('load', () => asset.style.removeProperty('background-image'), { once: true });
+  }
+  const notice = document.createElement('div');
+  notice.className = 'media-notice';
+  notice.hidden = true;
+  const message = document.createElement('span');
+  message.setAttribute('role', 'status');
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.textContent = 'Réessayer';
+  retry.addEventListener('click', () => {
+    document.getElementById('lightbox-close').focus({ preventScroll: true });
+    showAsset(media);
+  });
+  notice.append(message, retry);
+  mediaContainer.replaceChildren(asset, notice);
+
+  if (media.video) {
+    // A stalled request can resume on its own. Leave playback intact.
+    asset.addEventListener('stalled', () => {
+      if (asset.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return;
+      notice.hidden = false;
+      message.textContent = 'Chargement de la vidéo interrompu';
+    });
+    asset.addEventListener('loadeddata', () => {
+      if (document.activeElement === retry) asset.focus({ preventScroll: true });
+      notice.hidden = true;
+      message.textContent = '';
+    });
+  }
+
+  let preview = false;
+  asset.addEventListener('error', () => {
+    if (!mediaContainer.contains(asset)) return;
+    notice.hidden = false;
+    if (media.image && !preview) {
+      preview = true;
+      message.textContent = 'Aperçu réduit';
+      asset.src = mediaSources(media).preview;
+      return;
+    }
+    if (media.video) {
+      message.textContent = 'Vidéo indisponible';
+      const poster = document.createElement('img');
+      poster.alt = 'Affiche · ' + media.description;
+      poster.addEventListener('error', () => poster.remove(), { once: true });
+      poster.src = mediaSources(media).preview;
+      const focused = document.activeElement === asset;
+      releaseVideo();
+      asset.replaceWith(poster);
+      if (focused) retry.focus({ preventScroll: true });
+    } else {
+      message.textContent = 'Photo indisponible · ' + media.description;
+      asset.remove();
+    }
+  });
+  return asset;
+}
 
 function render(direction = 0) {
+  // A focused retry button disappears with its asset. Keep the next
+  // keystroke inside the dialog after switching works.
+  if (mediaContainer.contains(document.activeElement)) {
+    document.getElementById('lightbox-close').focus({ preventScroll: true });
+  }
   const media = mediaItems[activeIndex];
-  const asset = mediaFactory(media).getLightboxDOM();
-  mediaContainer.replaceChildren(asset);
-  const year = media.date ? media.date.slice(0, 4) : '';
-  title.textContent = year ? media.title + ' (' + year + ')' : media.title;
+  setWork(media.id);
+  bindLike(document.getElementById('like-work'), media);
+  choose.setAttribute('aria-label', 'Référence pour mon projet : ' + media.title);
+  showSelection(project.isSelected(media));
+  const asset = showAsset(media);
+  title.textContent = media.title;
+  document.getElementById('lightbox-details').textContent = workDetails(media) +
+    (media.video ? ' · ' + videoInfo(media) : '');
   position.textContent = (activeIndex + 1) + ' / ' + mediaItems.length;
   previous.disabled = next.disabled = mediaItems.length < 2;
 
   for (const [index, button] of Array.from(strip.children).entries()) {
+    button.tabIndex = index === activeIndex ? 0 : -1;
     button.setAttribute('aria-pressed', String(index === activeIndex));
   }
   const activeFrame = strip.children[activeIndex];
@@ -47,22 +202,24 @@ function move(offset, animate) {
   render(animate ? offset : 0);
 }
 
-export function openLightbox(index, items, trigger) {
+export function openLightbox(index, items, board) {
+  project = board;
   activeIndex = index;
   mediaItems = items;
-  opener = trigger;
   strip.replaceChildren(
     ...items.map((item, idx) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'lightbox-frame';
       button.setAttribute('aria-label', item.title);
+      button.setAttribute('aria-description', item.description);
       button.setAttribute('aria-pressed', 'false');
 
       const frame = document.createElement('img');
-      frame.src = mediaSources(item).preview;
+      loadThumbnail(frame, mediaSources(item), () => {
+        button.textContent = String(idx + 1);
+      });
       frame.alt = '';
-      frame.loading = 'lazy';
       frame.decoding = 'async';
       button.append(frame);
 
@@ -79,19 +236,36 @@ export function openLightbox(index, items, trigger) {
   render();
 }
 
+enableSwipe(mediaContainer, step => {
+  if (mediaItems.length > 1 && !mediaContainer.querySelector('video')) move(step, true);
+});
+
 previous.addEventListener('click', (event) => move(-1, event.detail > 0));
 next.addEventListener('click', (event) => move(1, event.detail > 0));
 document.getElementById('lightbox-close').addEventListener('click', () => dialog.close());
 closeOnBackdrop(dialog);
 
 dialog.addEventListener('close', () => {
+  // A second work may already be open when the queued event arrives.
+  if (dialog.open) return;
+  setWork(null);
+  releaseVideo();
   mediaContainer.replaceChildren();
   strip.replaceChildren();
-  opener?.focus();
+  project.returnFocus().focus();
 });
 
 dialog.addEventListener('keydown', (event) => {
-  if (mediaItems.length < 2 || event.target instanceof HTMLVideoElement || event.altKey) return;
+  if (event.target === manualLink || mediaItems.length < 2 || event.target instanceof HTMLVideoElement || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'Home' || event.key === 'End') {
+    event.preventDefault();
+    const target = event.key === 'Home' ? 0 : mediaItems.length - 1;
+    if (target === activeIndex) return;
+    activeIndex = target;
+    render();
+    if (strip.contains(event.target)) strip.children[activeIndex].focus({ preventScroll: true });
+    return;
+  }
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     move(event.key === 'ArrowLeft' ? -1 : 1, false);

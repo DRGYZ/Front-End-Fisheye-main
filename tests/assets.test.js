@@ -1,9 +1,10 @@
+import { createWorkSearch } from '../scripts/utils/workSearch.js';
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { mediaSources, portraitSources } from '../scripts/catalogue.js';
+import { portfolioPath, mediaSources, portraitSources, validateCatalogue, videoInfo, workDetails } from '../scripts/catalogue.js';
 
 const root = new URL('../', import.meta.url);
 const catalogue = JSON.parse(await readFile(new URL('data/photographers.json', root), 'utf8'));
@@ -48,4 +49,125 @@ test('both pages reference existing scripts, styles and brand assets', async () 
       await assertFile(new URL(reference, url));
     }
   }
+});
+
+test('catalogue records have unambiguous references and usable sorting data', () => {
+  assert.equal(validateCatalogue(catalogue), catalogue);
+  const photo = catalogue.media[0];
+  const check = changes => validateCatalogue({ ...catalogue, media: [{ ...photo, ...changes }] });
+  for (const changes of [{ likes: '2' }, { photographerId: 0 }, { date: null },
+    { title: '' }, { title: '\u3164' }, { description: '\u200b' }, { description: ' ' }, { video: 'duplicate.mp4' }, { image: undefined }]) {
+    assert.throws(() => check(changes), /Œuvre/);
+  }
+  assert.throws(() => validateCatalogue({ ...catalogue, media: [photo, photo] }), /double/);
+});
+
+test('rejects unusable portraits and duplicate artists before building the directory', () => {
+  const person = catalogue.photographers[0];
+  for (const photographers of [[null], [person, person], [{ ...person, portrait: '' }]]) {
+    assert.throws(() => validateCatalogue({ photographers, media: [] }), /Photographe/);
+  }
+  assert.doesNotThrow(() => validateCatalogue({ photographers: [], media: [] }));
+});
+
+test('allows month precision but refuses nonexistent calendar days', () => {
+  const check = date => validateCatalogue({ ...catalogue, media: [{ ...catalogue.media[0], date }] });
+  for (const date of ['2013-02', '2018-02', '2024-02-29']) assert.doesNotThrow(() => check(date));
+  for (const date of ['2018-02-30', '2023-02-29', '2024-13', '2024-05-00']) {
+    assert.throws(() => check(date), /Œuvre/);
+  }
+});
+
+test('work details preserve month precision and the calendar day', () => {
+  const details = date => workDetails({ date, price: 70 }).replace(/\s/g, ' ');
+  assert.equal(details('2013-02'), 'février 2013 · 70 €');
+  assert.match(details('2020-03-01'), /^1 mars 2020 · 70 €/);
+});
+
+test('video labels use local file sizes and rounded playback durations', async () => {
+  for (const item of catalogue.media.filter(work => work.video)) {
+    const file = await stat(new URL(mediaSources(item).full, root));
+    assert.equal(item.bytes, file.size);
+    assert.match(videoInfo(item), /^\d+ s · [0-9,]+ Mo$/);
+  }
+  assert.equal(videoInfo({ seconds: 11, bytes: 1223798 }), '11 s · 1,2 Mo');
+  assert.equal(videoInfo({}), 'MP4');
+});
+
+test('search combines French descriptions, authors, series and original titles', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  const titles = query => search(query).map(({ work }) => work.title);
+  assert.deepEqual(titles('lac'), ['Boat Wonderer', 'Mountain and Lake']);
+  assert.deepEqual(titles('MIMI mariage'), ['Seaside Wedding', 'Boulder Wedding', 'Benevides Wedding']);
+  assert.deepEqual(titles('video montagne chevaux'), ['Wild horses in the mountains']);
+  assert.deepEqual(titles('sport surfer'), ['Surfer']);
+  assert.deepEqual(titles('ellie rose ski'), ['Skier']);
+  assert.deepEqual(titles('  … '), []);
+  assert.deepEqual(titles('inconnu'), []);
+});
+
+test('each work has a distinct description and is findable by title', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  assert.equal(new Set(catalogue.media.map(item => item.description)).size, catalogue.media.length);
+  for (const work of catalogue.media) {
+    assert(search(work.title).some(entry => entry.work === work && entry.theme), work.title);
+  }
+});
+
+test('singular and plural subjects find the same works without shortening proper names', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  const hits = query => search(query).map(entry => entry.work.id);
+  for (const [one, many] of [
+    ['photo', 'photos'], ['video', 'vidéos'], ['lac', 'lacs'], ['mariage', 'mariages'],
+    ['portrait', 'portraits'], ['cheval', 'chevaux'], ['animal', 'animaux'],
+    ['montagne', 'montagnes'], ['oiseau', 'oiseaux'],
+  ]) {
+    assert.ok(hits(one).length, one);
+    assert.deepEqual(hits(one), hits(many), one);
+  }
+  assert.equal(hits('photos').length, 53);
+  assert.equal(hits('vidéos').length, 6);
+  assert.equal(hits('photos vidéos').length, 0);
+  assert.deepEqual(hits('vidéos chevaux montagnes'), hits('vidéo cheval montagne'));
+  assert.ok(hits('vidéo cheval montagne').length);
+  assert.equal(hits('Paris').length, 1);
+});
+
+test('French articles need not occur in the author, title or description', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  const hits = query => search(query).map(entry => entry.work.id);
+  assert.equal(hits('photos de Mimi').length, 9);
+  assert.deepEqual(hits('photos de Mimi'), hits('photos Mimi'));
+  assert.deepEqual(hits('le lac'), hits('lac'));
+  assert.deepEqual(hits('les vidéos des chevaux'), hits('vidéos chevaux'));
+  assert.deepEqual(hits('l’architecture'), hits('architecture'));
+});
+
+test('the monochrome collection excludes colour films of black and white animals', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  const hits = search('En noir et blanc');
+  assert.equal(hits.length, 7);
+  assert(hits.every(entry => entry.work.description.includes('en noir et blanc')));
+  assert.equal(search('portraits en noir et blanc').length, 5);
+  assert.equal(search('chiot noir et blanc')[0].work.title, 'Cute puppy on sunset');
+});
+
+test('all six films describe the action independently of their posters', () => {
+  const films = catalogue.media.filter(work => work.video);
+  assert.equal(films.length, 6);
+  for (const film of films) {
+    assert.ok(film.scene.trim());
+    assert.notEqual(film.scene, film.description);
+  }
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  assert.deepEqual(search('crinière').map(entry => entry.work.title), ['Wooden sculpture of a horse']);
+});
+
+test('portfolio links keep rate order and only compatible directory categories', () => {
+  const directory = { category: 'portrait-mode', byRate: true };
+  assert.equal(portfolioPath(527, directory, 23134513),
+    'photographer.html?id=527&oeuvre=23134513&categorie=portrait-mode&tarif=croissant');
+  assert.equal(portfolioPath(195, directory, 95293534),
+    'photographer.html?id=195&oeuvre=95293534&tarif=croissant');
+  assert.equal(portfolioPath(195, { category: 'all' }), 'photographer.html?id=195');
 });

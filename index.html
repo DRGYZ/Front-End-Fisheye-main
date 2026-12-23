@@ -30,7 +30,7 @@
           </span>
         </a>
         <div class="header-right">
-          <p class="header-meta" id="directory-count">06 photographes</p>
+          <p class="header-meta" id="directory-count" role="status">06 photographes</p>
         </div>
       </div>
     </header>
@@ -38,18 +38,66 @@
     <main class="shell directory" id="main" tabindex="-1">
       <section class="dir-hero" aria-labelledby="directory-heading">
         <div>
-          <p class="eyebrow">Collection printemps · 06 auteurs</p>
-          <h1 id="directory-heading" class="dir-title">Six regards singuliers, feuilletés planche après planche.</h1>
-          <p class="dir-lead">Parcourez chaque planche-contact directement dans l’annuaire ou ouvrez un portfolio complet pour explorer les séries, trier et aimer.</p>
+          <p class="eyebrow">Les portfolios</p>
+          <h1 id="directory-heading" class="dir-title">Six regards <em>sur le monde</em></h1>
         </div>
+        <p class="dir-lead">Changez d’aperçu avec les vignettes ou ouvrez la grande image.</p>
       </section>
 
-      <p id="directory-status" class="page-status" role="status">Chargement des portfolios…</p>
+      <p id="directory-status" class="page-status" role="status" hidden>Chargement des portfolios…</p>
+      <noscript>Activez JavaScript pour parcourir les portfolios et les œuvres.</noscript>
+      <button type="button" class="filter-pill" id="restart" hidden>Recharger la page</button>
+      <script>
+        const loading = document.querySelector('.page-status');
+        loading.hidden = false;
+        const entry = document.querySelector('script[type="module"]');
+        const restart = document.getElementById('restart');
+        restart.addEventListener('click', () => location.reload());
+        const slow = setTimeout(() => { restart.hidden = false; }, 3000);
+        entry.addEventListener('load', () => {
+          clearTimeout(slow);
+          if (document.activeElement === restart) document.getElementById('main').focus();
+          restart.hidden = true;
+        });
+        entry.addEventListener('error', () => {
+          clearTimeout(slow);
+          loading.textContent = 'Impossible de charger la galerie. Vérifiez votre connexion.';
+          restart.hidden = false;
+        });
+      </script>
 
       <div id="directory-browser" hidden>
-        <div class="filter-bar" id="directory-filters" role="group" aria-label="Filtrer par spécialité"></div>
+        <div class="filter-bar">
+          <div id="directory-filters" role="group" aria-label="Filtrer par spécialité"></div>
+          <button type="button" class="filter-pill" id="open-search" aria-haspopup="dialog">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/>
+            </svg>
+            Chercher une œuvre
+          </button>
+          <button type="button" class="filter-pill" id="rate-order" aria-pressed="false" aria-controls="photographer-roster">Tarif journalier croissant <span aria-hidden="true">↑</span></button>
+        </div>
         <div class="roster-grid" id="photographer-roster"></div>
       </div>
+      <dialog id="work-search" aria-labelledby="search-title">
+        <header>
+          <h2 id="search-title">Les œuvres</h2>
+          <form method="dialog"><button class="filter-pill">Fermer</button></form>
+        </header>
+        <label for="work-query">Sujet, titre ou photographe · tous portfolios</label>
+        <input id="work-query" type="search" autocomplete="off" maxlength="100" autofocus>
+        <p id="search-count" role="status"></p>
+        <div class="search-examples" role="group" aria-label="Explorer par sujet"></div>
+        <ul id="search-hits"></ul>
+        <template id="search-hit">
+          <li>
+            <a>
+              <img alt="" width="76" height="76" loading="lazy">
+              <span><strong lang="en"></strong><small></small><span></span></span>
+            </a>
+          </li>
+        </template>
+      </dialog>
     </main>
 
     <footer class="shell site-footer">

@@ -1,0 +1,190 @@
+import { loadThumbnail } from './dom.js';
+import { updateVisit } from './history.js';
+import { mediaSources, portfolioPath } from '../catalogue.js';
+import { closeOnBackdrop } from './dialog.js';
+
+function words(text) {
+  return text.toLowerCase().replaceAll('œ', 'oe').normalize('NFD')
+    .replace(/\p{M}/gu, '').match(/[\p{L}\d]+/gu) ?? [];
+}
+
+// Normalize the collection's subject vocabulary only. A blanket rule
+// dropping the last s would change names such as Paris and Buenos Aires.
+const subjects = new Map([
+  ['chevaux', 'cheval'], ['animaux', 'animal'], ['oiseaux', 'oiseau'],
+  ['bateaux', 'bateau'], ['yeux', 'oeil'],
+]);
+for (const word of [
+  'photo', 'video', 'mariage', 'portrait', 'voyage', 'evenement', 'sport',
+  'montagne', 'lac', 'pont', 'concert', 'plage', 'ville', 'rue', 'tour',
+  'chien', 'chiot', 'modele', 'femme', 'homme', 'enfant', 'couple', 'arbre',
+]) subjects.set(word + 's', word);
+
+const articles = new Set(['le', 'la', 'les', 'du', 'de', 'des', 'un', 'une', 'au', 'aux', 'd', 'l']);
+
+function searchWords(text) {
+  return words(text).map(word => subjects.get(word) ?? word);
+}
+
+// The supplied filenames identify the series even when the English title
+// does not mention it (e.g. Jump! belongs to Sport).
+const series = new Map([
+  ['fashion', 'Mode'], ['event', 'Événement'], ['animals', 'Animaux'],
+  ['travel', 'Voyage'], ['sport', 'Sport'], ['architecture', 'Architecture'],
+  ['portrait', 'Portrait'], ['art', 'Art'],
+]);
+
+// Search across the collection. Short words such as "lac" should not
+// match an unrelated word containing those letters.
+export function createWorkSearch(photographers, media) {
+  const names = new Map(photographers.map(person => [person.id, person.name]));
+  const entries = media.map(work => {
+    const name = names.get(work.photographerId);
+    const type = work.video ? 'Vidéo' : 'Photo';
+    const theme = series.get((work.image ?? work.video).split('_')[0].toLowerCase());
+    const terms = searchWords([name, work.title, work.description, work.scene, type, theme].join(' '));
+    const monochrome = work.description.toLowerCase().includes('en noir et blanc');
+    return { work, name, type, theme, terms, monochrome };
+  });
+  return (query, previous) => {
+    if (previous) return entries.filter(entry => previous.has(workKey(entry.work)));
+    const parts = searchWords(query);
+    const content = parts.filter(word => !articles.has(word));
+    const tokens = content.length ? content : parts;
+    if (!tokens.length) return [];
+    // “En noir et blanc” is a photographic treatment. A black and
+    // white animal in a colour film can still match “chiot noir et blanc”.
+    const monochromeOnly = /\ben noir et blanc\b/.test(parts.join(' '));
+    return entries.filter(({ terms, monochrome }) => (!monochromeOnly || monochrome) &&
+      tokens.every(token => terms.some(term => token.length < 4 ? term === token : term.startsWith(token))));
+  };
+}
+
+function workKey(work) {
+  return work.photographerId + ':' + work.id;
+}
+
+export function setupWorkSearch(photographers, media, directory) {
+  const dialog = document.getElementById('work-search');
+  const input = document.getElementById('work-query');
+  const count = document.getElementById('search-count');
+  const hits = document.getElementById('search-hits');
+  const template = document.getElementById('search-hit');
+  const search = createWorkSearch(photographers, media);
+  const examples = dialog.querySelector('.search-examples');
+
+  // Use the same search for counts and activation. Fetch the six small
+  // covers only when the visitor first opens the empty search.
+  function showSubjects() {
+    if (examples.childElementCount) return;
+    for (const [subject, cover] of [
+      ['Mariage', 65235234], ['Lac', 95293534], ['En noir et blanc', 34513453],
+      ['Vidéos', 394583434], ['Architecture', 777723343], ['Sport', 235343222],
+    ]) {
+      const results = search(subject);
+      if (!results.length) continue;
+      const { work } = results.find(entry => entry.work.id === cover) ?? results[0];
+      const button = document.createElement('button');
+      button.type = 'button';
+      const image = document.createElement('img');
+      image.alt = '';
+      // Keep browsing light when the thumbnail store is offline.
+      image.addEventListener('error', () => image.remove(), { once: true });
+      image.src = mediaSources(work).thumbnail;
+      const label = document.createElement('span');
+      label.textContent = subject;
+      const total = document.createElement('small');
+      total.textContent = results.length;
+      button.append(image, label, total);
+      button.addEventListener('click', () => {
+        input.value = subject;
+        render();
+        input.focus();
+        input.select();
+      });
+      examples.append(button);
+    }
+  }
+
+  function render(previous) {
+    const matches = search(input.value, previous);
+    const total = matches.length;
+    examples.hidden = total > 0;
+    if (!total) showSubjects();
+    count.textContent = previous ? 'Résultats précédents · ' + total
+      : !input.value.trim() ? media.length + ' œuvres à explorer'
+      : !total ? 'Aucune œuvre trouvée. Essayez un autre mot.'
+        : total === 1 ? '1 œuvre trouvée' : total + ' œuvres trouvées';
+    hits.replaceChildren(...matches.map(({ work, name, type, theme }) => {
+      const row = template.content.firstElementChild.cloneNode(true);
+      const link = row.querySelector('a');
+      link.href = portfolioPath(work.photographerId, directory(), work.id);
+      link.dataset.work = workKey(work);
+      const image = row.querySelector('img');
+      loadThumbnail(image, mediaSources(work));
+      row.querySelector('strong').textContent = work.title;
+      row.querySelector('small').textContent = [name, type, theme].filter(Boolean).join(' · ');
+      row.querySelector('span span').textContent = work.scene || work.description;
+      return row;
+    }));
+  }
+
+  // Save only public references on a same-tab visit. Never write the text
+  // typed into the field, and rebuild links from the validated catalogue.
+  hits.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const ids = Array.from(hits.querySelectorAll('a'), result => result.dataset.work);
+    updateVisit(location.href, { ...history.state, searchResults: { ids, active: link.dataset.work } });
+  });
+
+  closeOnBackdrop(dialog);
+  const open = document.getElementById('open-search');
+  open.addEventListener('click', () => {
+    render();
+    dialog.showModal();
+    input.select();
+  });
+  input.addEventListener('input', () => render());
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.isComposing) {
+      event.preventDefault();
+      dialog.close();
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (['Enter', 'ArrowDown'].includes(event.key) && !event.isComposing && hits.firstElementChild) {
+      event.preventDefault();
+      hits.querySelector('a')?.focus();
+    }
+  });
+
+  hits.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const row = event.target.closest('li');
+    if (!row || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const destination = event.key === 'ArrowUp'
+      ? row.previousElementSibling?.querySelector('a') ?? input
+      : row.nextElementSibling?.querySelector('a');
+    if (destination) {
+      event.preventDefault();
+      destination.focus();
+    }
+  });
+
+  const saved = history.state?.searchResults;
+  if (Array.isArray(saved?.ids) && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+    input.value = '';
+    render(new Set(saved.ids));
+    const selected = Array.from(hits.querySelectorAll('a')).find(link => link.dataset.work === saved.active);
+    if (selected) {
+      open.focus({ preventScroll: true });
+      dialog.showModal();
+      selected.focus();
+    }
+  }
+  dialog.addEventListener('close', () => {
+    if (!dialog.open && history.state?.searchResults) {
+      updateVisit(location.href, { ...history.state, searchResults: null });
+    }
+  });
+}

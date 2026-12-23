@@ -1,12 +1,20 @@
+import { likeCount, bindLike, setPortfolio } from '../utils/likes.js';
+import { updateVisit } from '../utils/history.js';
 import {
+  CATEGORIES,
   dailyRate,
-  loadCatalogue,
   photographerSpecialty,
   portraitSources,
+  portfolioPath,
+  photographerTags,
+  workDetails,
 } from '../catalogue.js';
+import { catalogueWithRetry } from '../utils/catalogueRetry.js';
 import { mediaFactory } from '../factories/media.js';
-import { openContactModal } from '../utils/contactForm.js';
-import { openLightbox } from '../utils/lightbox.js';
+import { portraitFallback, textElement } from '../utils/dom.js';
+import {
+  createProofButton, contactArtist, restoreBoard, showWork, syncProofButtons,
+} from '../utils/proofBoard.js';
 
 const switcher = document.getElementById('artist-switcher');
 const profile = document.getElementById('photographer-info');
@@ -15,43 +23,30 @@ const portfolio = document.getElementById('portfolio');
 const gallery = document.getElementById('media-gallery');
 const mediaFilters = document.getElementById('media-filters');
 const densityToggle = document.getElementById('density-toggle');
-const likesTotalHero = () => document.getElementById('hero-total-likes');
-const likesSummary = document.getElementById('total-likes');
 const summaryRate = document.getElementById('summary-rate');
 const headerMeta = document.getElementById('header-meta');
 const sort = document.getElementById('sort-select');
 const collator = new Intl.Collator('fr', { sensitivity: 'base' });
-const euroFmt = new Intl.NumberFormat('fr-FR', {
-  style: 'currency',
-  currency: 'EUR',
-  maximumFractionDigits: 0,
-});
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const sortBy = {
-  popularity: (a, b) => b.likes - a.likes,
+  popularity: (a, b) => likeCount(b) - likeCount(a),
   date: (a, b) => b.date.localeCompare(a.date),
   title: (a, b) => collator.compare(a.title, b.title),
 };
 
-function textElement(tag, className, text) {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
-
-function renderArtistSwitcher(photographers, activeId) {
+function renderArtistSwitcher(photographers, activeId, category, byRate) {
   switcher.replaceChildren(
     ...photographers.map((artist) => {
       const link = document.createElement('a');
       link.className = 'artist-chip';
-      link.href = 'photographer.html?id=' + artist.id;
+      link.href = portfolioPath(artist.id, { category: category?.id, byRate });
       if (artist.id === activeId) {
         link.setAttribute('aria-current', 'page');
       }
 
       const avatar = document.createElement('img');
+      portraitFallback(avatar, artist.name);
       avatar.src = portraitSources(artist).thumbnail;
       avatar.alt = '';
       avatar.width = 24;
@@ -64,7 +59,18 @@ function renderArtistSwitcher(photographers, activeId) {
       return link;
     }),
   );
+  switcher.addEventListener('focusin', ({ target }) => {
+    if (switcher.scrollWidth > switcher.clientWidth) {
+      target.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+  });
   switcher.hidden = false;
+  document.fonts.ready.then(() => {
+    const active = switcher.querySelector('[aria-current="page"]');
+    if (!active || switcher.scrollWidth <= switcher.clientWidth) return;
+    switcher.scrollLeft += active.getBoundingClientRect().left - switcher.getBoundingClientRect().left -
+      (switcher.clientWidth - active.offsetWidth) / 2;
+  });
 }
 
 function renderProfile(person, items) {
@@ -86,7 +92,10 @@ function renderProfile(person, items) {
   const contact = textElement('button', 'primary-button', 'Confier un projet');
   contact.type = 'button';
   contact.setAttribute('aria-haspopup', 'dialog');
-  contact.addEventListener('click', () => openContactModal(person.name, contact));
+  contact.addEventListener('click', () => contactArtist(person, contact));
+  document.getElementById('proof-artist').textContent = person.name;
+  const prepare = document.getElementById('proof-contact');
+  prepare.addEventListener('click', () => contactArtist(person, prepare));
 
   const metrics = document.createElement('div');
   metrics.className = 'profile-metrics';
@@ -98,7 +107,7 @@ function renderProfile(person, items) {
   const sep1 = textElement('span', '', '·');
   const heroLikes = document.createElement('span');
   heroLikes.id = 'hero-total-likes';
-  const sep2 = textElement('span', '', '·');
+  const sep2 = textElement('span', 'rate-separator', '·');
   const rateSpan = textElement('span', 'profile-rate', dailyRate(person.price));
   metrics.append(countSpan, sep1, heroLikes, sep2, rateSpan);
 
@@ -109,9 +118,8 @@ function renderProfile(person, items) {
   frame.className = 'profile-portrait';
   const portraitSrc = portraitSources(person);
   const portrait = document.createElement('img');
-  portrait.src = portraitSrc.full;
-  portrait.srcset = portraitSrc.preview + ' 480w, ' + portraitSrc.full + ' 1000w';
-  portrait.sizes = '(max-width: 760px) 104px, 168px';
+  portrait.src = portraitSrc.preview;
+  portraitFallback(portrait, person.name, portraitSrc.thumbnail);
   portrait.alt = 'Portrait de ' + person.name;
   portrait.decoding = 'async';
   frame.append(portrait);
@@ -131,47 +139,11 @@ function renderProfile(person, items) {
     'Portfolio de ' + person.name + ' sur FishEye.';
 }
 
-function updateLikesTotal(items) {
-  const total = items.reduce((sum, item) => sum + item.likes, 0);
-  const hero = likesTotalHero();
-  if (hero) hero.textContent = total + ' mentions J’aime';
-  if (likesSummary) likesSummary.textContent = total + ' ♥';
-}
+const cardCache = new WeakMap();
+let currentGallery = [];
 
-function createLikeButton(media, allItems) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'like-button';
-
-  const icon = textElement('span', 'like-icon', '♥');
-  icon.setAttribute('aria-hidden', 'true');
-  const count = textElement('span', 'like-count', String(media.likes));
-  button.append(icon, count);
-
-  function sync() {
-    const liked = Boolean(media.userLiked);
-    count.textContent = String(media.likes);
-    button.setAttribute('aria-pressed', String(liked));
-    button.setAttribute('aria-label', 'Aimer ' + media.title + ', ' + media.likes + ' mentions');
-  }
-
-  button.addEventListener('click', () => {
-    if (media.userLiked) {
-      media.likes -= 1;
-      media.userLiked = false;
-    } else {
-      media.likes += 1;
-      media.userLiked = true;
-    }
-    sync();
-    updateLikesTotal(allItems);
-  });
-
-  sync();
-  return button;
-}
-
-function renderGallery(visibleItems, allItems, animateFlip = false) {
+function renderGallery(visibleItems, animateFlip = false) {
+  currentGallery = visibleItems;
   const prevBoxes = new Map();
   if (animateFlip && !reducedMotion.matches) {
     for (const card of gallery.querySelectorAll('.media-card')) {
@@ -180,12 +152,14 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
   }
 
   const cards = visibleItems.map((media, index) => {
+    const cached = cardCache.get(media);
+    if (cached) return cached;
     const card = document.createElement('article');
     card.className = 'media-card';
     card.dataset.mediaId = String(media.id);
 
-    const preview = mediaFactory(media, index < 3, index + 1).getCardDOM();
-    preview.addEventListener('click', () => openLightbox(index, visibleItems, preview));
+    const preview = mediaFactory(media, index === 0).getCardDOM();
+    preview.addEventListener('click', () => showWork(currentGallery.indexOf(media), preview, currentGallery));
 
     const caption = document.createElement('div');
     caption.className = 'media-caption';
@@ -193,23 +167,31 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
     const titleBtn = document.createElement('button');
     titleBtn.type = 'button';
     titleBtn.className = 'media-title-btn';
-    titleBtn.addEventListener('click', () => openLightbox(index, visibleItems, titleBtn));
+    titleBtn.addEventListener('click', () => showWork(currentGallery.indexOf(media), titleBtn, currentGallery));
 
     const title = textElement('span', 'media-title', media.title);
     title.lang = 'en';
-    const sub = textElement(
-      'span',
-      'media-sub',
-      (media.date ? media.date.slice(0, 4) : '') + ' · ' + euroFmt.format(media.price),
-    );
+    const sub = textElement('span', 'media-sub', workDetails(media));
     titleBtn.append(title, sub);
 
-    caption.append(titleBtn, createLikeButton(media, allItems));
-    card.append(preview, caption);
+    caption.append(titleBtn, bindLike(document.createElement('button'), media));
+    title.id = 'work-title-' + media.id;
+    const choose = createProofButton(media, title.id);
+    card.append(preview, caption, choose);
+    if (media.video && media.scene) {
+      const scene = document.createElement('details');
+      scene.className = 'film-description';
+      const summary = textElement('summary', '', 'Déroulé de la vidéo');
+      summary.setAttribute('aria-label', 'Déroulé de la vidéo · ' + media.title);
+      scene.append(summary, textElement('p', '', media.scene));
+      card.append(scene);
+    }
+    cardCache.set(media, card);
     return card;
   });
 
   gallery.replaceChildren(...cards);
+  syncProofButtons();
 
   if (animateFlip && !reducedMotion.matches && prevBoxes.size) {
     for (const card of gallery.querySelectorAll('.media-card')) {
@@ -229,14 +211,26 @@ function renderGallery(visibleItems, allItems, animateFlip = false) {
 }
 
 async function init() {
-  const id = Number(new URLSearchParams(window.location.search).get('id'));
-  if (!Number.isSafeInteger(id) || id <= 0) {
+  const params = new URLSearchParams(location.search);
+  const ids = params.getAll('id');
+  const rawId = ids.length === 1 ? ids[0] : null;
+  const id = Number(rawId);
+  const category = CATEGORIES.find(entry =>
+    entry.id === params.get('categorie') && photographerTags(id).includes(entry.id));
+  const back = document.querySelector('.back-link');
+  const byRate = params.get('tarif') === 'croissant';
+  if (!category && params.has('categorie')) {
+    const directory = new URL(back.href);
+    directory.searchParams.delete('categorie');
+    back.href = directory.href;
+  }
+  if (!Number.isSafeInteger(id) || id <= 0 || rawId !== String(id)) {
     status.textContent = 'Ce portfolio est introuvable.';
     return;
   }
 
   try {
-    const { photographers, media } = await loadCatalogue();
+    const { photographers, media } = await catalogueWithRetry(status);
     const person = photographers.find((photographer) => photographer.id === id);
     if (!person) {
       status.textContent = 'Ce portfolio est introuvable.';
@@ -244,19 +238,34 @@ async function init() {
     }
 
     const items = media.filter((item) => item.photographerId === id);
-    renderArtistSwitcher(photographers, person.id);
+    renderArtistSwitcher(photographers, person.id, category, byRate);
     renderProfile(person, items);
+    setPortfolio(items);
     status.hidden = true;
     portfolio.hidden = false;
 
     if (!items.length) {
-      sort.disabled = true;
+      portfolio.querySelector('.gallery-toolbar').hidden = true;
+      document.getElementById('portfolio-totals').hidden = true;
       gallery.append(textElement('p', 'page-status', 'Aucun média dans ce portfolio.'));
-      updateLikesTotal(items);
       return;
     }
 
-    let activeType = 'all';
+    // Keep view preferences with this visit. Copied links still open the full
+    // gallery, independently of the sender's sort, density and media filter.
+    const works = params.getAll('oeuvre');
+    const requested = works.length === 1 ? works[0] : null;
+    const saved = history.state?.gallery;
+    const type = saved?.type;
+    const target = items.find(item => String(item.id) === requested);
+    let activeType = ['image', 'video'].includes(type) && items.some(item => item[type]) &&
+      (!target || target[type]) ? type : 'all';
+    sort.value = Object.hasOwn(sortBy, saved?.sort) ? saved.sort : 'popularity';
+
+    function rememberView() {
+      const view = { type: activeType, sort: sort.value, density: gallery.dataset.density };
+      updateVisit(location.href, { ...history.state, gallery: view });
+    }
 
     function renderMediaFilters() {
       const types = [
@@ -271,10 +280,14 @@ async function init() {
           btn.className = 'filter-pill';
           btn.setAttribute('aria-pressed', String(activeType === t.id));
           btn.textContent = t.label;
+          btn.disabled = t.id !== 'all' && !items.some((item) => item[t.id]);
           btn.addEventListener('click', () => {
             if (activeType === t.id) return;
             activeType = t.id;
-            renderMediaFilters();
+            for (const filter of mediaFilters.children) {
+              filter.setAttribute('aria-pressed', String(filter === btn));
+            }
+            rememberView();
             applySort(false);
           });
           return btn;
@@ -289,24 +302,59 @@ async function init() {
         return true;
       });
       visible.sort(sortBy[sort.value] ?? sortBy.popularity);
-      renderGallery(visible, items, animateFlip);
+      renderGallery(visible, animateFlip);
+      return visible;
     }
 
     if (densityToggle) {
-      densityToggle.querySelectorAll('[data-density]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          gallery.dataset.density = btn.dataset.density;
-          densityToggle.querySelectorAll('[data-density]').forEach((other) => {
-            other.setAttribute('aria-pressed', String(other === btn));
-          });
+      const choices = densityToggle.querySelectorAll('[data-density]');
+      function setDensity(value) {
+        gallery.dataset.density = value;
+        for (const button of choices) {
+          button.setAttribute('aria-pressed', String(button.dataset.density === value));
+        }
+      }
+      setDensity(saved?.density === '2' ? '2' : '3');
+      for (const button of choices) {
+        button.addEventListener('click', () => {
+          setDensity(button.dataset.density);
+          rememberView();
         });
-      });
+      }
     }
 
     renderMediaFilters();
-    sort.addEventListener('change', () => applySort(true));
-    applySort(false);
-    updateLikesTotal(items);
+    sort.addEventListener('change', () => {
+      rememberView();
+      applySort(true);
+    });
+    const sorted = applySort(false);
+    const edited = history.state?.referenceIds;
+    if (Array.isArray(edited)) {
+      // The browser restores scroll position for this visit. Avoid moving
+      // focus to the board as we would for a freshly opened shared link.
+      restoreBoard(edited.join(','), items, false);
+    } else if (params.has('references')) {
+      const restored = restoreBoard(params.getAll('references').join(','), items, !target);
+      if (!restored && requested === null) {
+        status.textContent = 'Sélection introuvable. Voici le portfolio complet.';
+        status.hidden = false;
+      }
+    }
+    const index = sorted.findIndex((item) => String(item.id) === requested);
+    if (index >= 0) {
+      const destination = new URL(back.href);
+      destination.searchParams.set('apercu', requested);
+      back.href = destination.href;
+      const trigger = gallery.children[index].querySelector('.media-title-btn');
+      showWork(index, trigger, sorted);
+    } else if (works.length > 1) {
+      status.textContent = 'Ce lien désigne plusieurs œuvres. Choisissez-en une dans le portfolio.';
+      status.hidden = false;
+    } else if (requested !== null) {
+      status.textContent = 'Cette œuvre est introuvable. Voici le portfolio complet.';
+      status.hidden = false;
+    }
   } catch {
     status.textContent = 'Impossible de charger le portfolio. Actualisez la page pour réessayer.';
     status.hidden = false;
