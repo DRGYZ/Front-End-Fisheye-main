@@ -10,7 +10,7 @@ node qa/node_modules/playwright-core/cli.js install chromium --only-shell
 node qa/browser.cjs
 ```
 
-Pour contrôler aussi l’accessibilité de sept écrans à chacune des deux largeurs, ajoutez `axe-core@4.13.0` à la commande d’installation de Playwright et lancez `node qa/browser.cjs chromium --axe`. Un échec indique la règle et les éléments concernés. Ces contrôles automatiques ne remplacent pas un essai au clavier et au lecteur d’écran.
+Pour contrôler aussi l’accessibilité de huit écrans à chacune des deux largeurs, ajoutez `axe-core@4.13.0` à la commande d’installation de Playwright et lancez `node qa/browser.cjs chromium --axe`. Un échec indique la règle et les éléments concernés. Ces contrôles automatiques ne remplacent pas un essai au clavier et au lecteur d’écran.
 
 Le parcours vérifie que l’annulation d’un retrait rétablit l’ordre de la planche et son lien. Dans le diptyque, il inverse les deux œuvres, suit leur lien partagé et contrôle que fermer la fenêtre laisse la sélection accessible. Un paramètre de vue répété ne doit pas ouvrir la fenêtre automatiquement.
 

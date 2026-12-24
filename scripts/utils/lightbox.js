@@ -2,6 +2,7 @@ import { loadThumbnail } from './dom.js';
 import { bindLike } from './likes.js';
 import { updateVisit } from './history.js';
 import { workLink } from './projectBrief.js';
+import { setupPhotoZoom } from './photoZoom.js';
 import { enableSwipe } from './swipe.js';
 import { mediaSources, videoInfo, workDetails } from '../catalogue.js';
 import { mediaFactory } from '../factories/media.js';
@@ -9,6 +10,7 @@ import { closeOnBackdrop } from './dialog.js';
 
 const dialog = document.getElementById('lightbox');
 const mediaContainer = document.getElementById('lightbox-media');
+const zoom = setupPhotoZoom(dialog, mediaContainer);
 const title = document.getElementById('lightbox-title');
 const position = document.getElementById('lightbox-position');
 const strip = document.getElementById('lightbox-strip');
@@ -96,6 +98,7 @@ const original = document.getElementById('load-original');
 original.addEventListener('click', () => showAsset(mediaItems[activeIndex], true));
 
 function showAsset(media, requestOriginal = false) {
+  zoom.reset();
   releaseVideo();
   const previewOnly = Boolean(media.image && navigator.connection?.saveData && !requestOriginal);
   if (document.activeElement === original && !previewOnly) {
@@ -124,6 +127,15 @@ function showAsset(media, requestOriginal = false) {
   });
   notice.append(message, retry);
   mediaContainer.replaceChildren(asset, notice);
+  if (media.image) {
+    asset.addEventListener('load', () => {
+      if (!mediaContainer.contains(asset) || !notice.hidden) return;
+      zoom.enable();
+      // A cached image can finish in the same frame as the previous one.
+      // No resize fires when the final width matches the previous width.
+      centerFrame();
+    });
+  }
 
   if (media.video) {
     // A stalled request can resume on its own. Leave playback intact.
@@ -169,6 +181,19 @@ function showAsset(media, requestOriginal = false) {
   return asset;
 }
 
+// The zoom control appears only once a photo loads. Keep the current
+// thumbnail in view when that reduces the strip or the phone rotates.
+function centerFrame() {
+  const activeFrame = strip.children[activeIndex];
+  if (activeFrame) {
+    strip.scrollLeft +=
+      activeFrame.getBoundingClientRect().left -
+      strip.getBoundingClientRect().left -
+      (strip.clientWidth - activeFrame.offsetWidth) / 2;
+  }
+}
+new ResizeObserver(centerFrame).observe(strip);
+
 function render(direction = 0) {
   // A focused retry button disappears with its asset. Keep the next
   // keystroke inside the dialog after switching works.
@@ -191,13 +216,7 @@ function render(direction = 0) {
     button.tabIndex = index === activeIndex ? 0 : -1;
     button.setAttribute('aria-pressed', String(index === activeIndex));
   }
-  const activeFrame = strip.children[activeIndex];
-  if (activeFrame) {
-    strip.scrollLeft +=
-      activeFrame.getBoundingClientRect().left -
-      strip.getBoundingClientRect().left -
-      (strip.clientWidth - activeFrame.offsetWidth) / 2;
-  }
+  centerFrame();
 
   if (direction && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     asset.animate(
@@ -247,7 +266,7 @@ export function openLightbox(index, items, board) {
 }
 
 enableSwipe(mediaContainer, step => {
-  if (mediaItems.length > 1 && !mediaContainer.querySelector('video')) move(step, true);
+  if (!zoom.active && mediaItems.length > 1 && !mediaContainer.querySelector('video')) move(step, true);
 });
 
 previous.addEventListener('click', (event) => move(-1, event.detail > 0));
@@ -258,6 +277,7 @@ closeOnBackdrop(dialog);
 dialog.addEventListener('close', () => {
   // A second work may already be open when the queued event arrives.
   if (dialog.open) return;
+  zoom.reset();
   setWork(null);
   releaseVideo();
   mediaContainer.replaceChildren();
@@ -266,6 +286,7 @@ dialog.addEventListener('close', () => {
 });
 
 dialog.addEventListener('keydown', (event) => {
+  if (zoom.active && event.target === mediaContainer) return;
   if (event.target === manualLink || mediaItems.length < 2 || event.target instanceof HTMLVideoElement || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'Home' || event.key === 'End') {
     event.preventDefault();
