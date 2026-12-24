@@ -86,7 +86,9 @@ Dans « Partager ce diptyque », copiez le lien pour ouvrir directement les deux
 
 ![Diptyque de deux paysages de Mimi Keel](screenshots/diptyque.jpg)
 
-À partir de deux œuvres, ouvrez « Modifier l’ordre ». Les flèches permettent de monter ou descendre chaque œuvre au clavier ou au toucher. Le lien de la sélection, la planche imprimable, la prochaine relecture et le texte de la demande reprennent ce même ordre. Le tri de la galerie reste indépendant.
+À partir de deux œuvres, ouvrez « Organiser la planche ». Les flèches permettent de monter ou descendre chaque œuvre au clavier ou au toucher. Le lien de la sélection, la planche imprimable, la prochaine relecture et le texte de la demande reprennent ce même ordre. Le tri de la galerie reste indépendant.
+
+Pour repartir de zéro, choisissez « Vider la planche » sous la liste. « Restaurer la planche » rétablit les références dans leur ordre précédent tant que vous n’avez pas commencé une nouvelle sélection ou rechargé la page.
 
 ### Préparer une demande avec des références
 

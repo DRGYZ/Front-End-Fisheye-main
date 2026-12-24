@@ -10,8 +10,8 @@ const mediaFilters = document.getElementById('media-filters');
 const gallery = document.getElementById('media-gallery');
 let references = new Set();
 
-// Keep one removal in memory only. Selecting that same work in the
-// viewer should also restore its place in the printed contact sheet.
+// Keep one undo snapshot in memory. Selecting a removed work again in
+// the viewer also restores its place in the printed contact sheet.
 const undo = document.getElementById('proof-undo');
 let removal;
 function clearRemoval() {
@@ -37,9 +37,21 @@ function toggleReference(item) {
 
 undo.addEventListener('click', () => {
   if (!removal) return;
-  const { item } = removal;
-  toggleReference(item);
-  document.querySelector('#proof-strip [data-id="' + item.id + '"]').focus();
+  const { item, previous } = removal;
+  references = previous;
+  clearRemoval();
+  saveBoard();
+  if (item) document.querySelector('#proof-strip [data-id="' + item.id + '"]').focus();
+  else focusBoard();
+});
+
+document.getElementById('proof-clear').addEventListener('click', () => {
+  removal = { previous: references };
+  undo.textContent = 'Restaurer la planche · ' + references.size + ' références';
+  undo.hidden = false;
+  references = new Set();
+  saveBoard();
+  undo.focus();
 });
 
 const panel = document.querySelector('.proofs');
