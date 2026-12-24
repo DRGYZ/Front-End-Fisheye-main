@@ -476,7 +476,16 @@ async function checkBrief(page, { workId, title }, { sharedSelection }) {
   await page.locator('#contact-title:focus').waitFor()
   assert((await page.locator('#contact-references').innerText()).includes(title))
   await page.locator('#work-notes summary').press('Enter')
+  const previews = page.locator('#work-fields img, #proof-strip img')
+  assert(await previews.evaluateAll(images => images.length > 1 && images.every(img => getComputedStyle(img).objectFit === 'contain')))
+  const photo = await page.locator('#work-fields img').first().boundingBox()
   const note = page.locator('#work-notes textarea').first()
+  const field = await note.boundingBox()
+  if (page.viewportSize().width === 1366) {
+    assert(photo.width >= 120 && photo.x + photo.width <= field.x && photo.y + photo.height > field.y)
+  } else {
+    assert(photo.y + photo.height <= field.y)
+  }
   await note.fill('Lumière <douce>')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.locator('#first-name').fill(' \u200b ')

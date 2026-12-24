@@ -1311,7 +1311,8 @@ dialog::backdrop {
 #work-notes p { margin: 0; font-size: .9rem; }
 #work-notes label {
   margin-top: 16px;
-  grid-template-columns: auto 52px minmax(0, 1fr);
+  grid-template-columns: auto 76px minmax(0, 1fr);
+  min-height: 44px;
   align-items: center;
   cursor: pointer;
   gap: 8px;
@@ -1327,7 +1328,19 @@ dialog::backdrop {
 }
 #work-notes input { flex-shrink: 0; }
 #included-count { font-variant-numeric: tabular-nums; }
-#work-notes img { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; }
+#work-fields { container-type: inline-size; }
+#work-notes img { width: 76px; height: 76px; object-fit: contain; background: var(--surface-alt); }
+/* Keep the reference beside the note while writing, including after resizing the field. */
+@container (min-width: 24rem) {
+  #work-fields > div:has(img) {
+    position: relative;
+    padding-left: 144px;
+    min-height: 124px;
+    margin-top: 16px;
+  }
+  #work-fields label:has(img) { margin-top: 0; grid-template-columns: auto minmax(0, 1fr); }
+  #work-fields label img { position: absolute; top: 0; left: 0; width: 128px; height: 124px; }
+}
 #work-notes textarea { margin-top: 8px; min-height: 72px; }
 
 #contact-issues { margin: 0; font-weight: 700; }
@@ -1895,7 +1908,7 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
 .proofs p { font-size: .85rem; margin: .4rem 0 0; color: var(--ink-muted); }
 #proof-strip { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 14rem; }
 #proof-strip button { position: relative; border: 0; padding: 0; background: none; cursor: pointer; }
-#proof-strip img { display: block; width: 62px; height: 62px; object-fit: cover; border-radius: 8px; }
+#proof-strip img { display: block; width: 62px; height: 62px; object-fit: contain; }
 @media screen {
   #proof-strip button:not(:has(img)) strong {
     display: block;
