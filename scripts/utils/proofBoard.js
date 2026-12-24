@@ -1,6 +1,6 @@
 import { updateVisit } from './history.js';
 import { mediaSources, workDetails } from '../catalogue.js';
-import { selectOnFocus, previewFallback, textElement } from './dom.js';
+import { setupShareLink, previewFallback, textElement } from './dom.js';
 import { restoreReferences, selectionLink } from './projectBrief.js';
 import { openLightbox } from './lightbox.js';
 import { setupDiptych } from './diptych.js';
@@ -44,7 +44,7 @@ undo.addEventListener('click', () => {
 
 const panel = document.querySelector('.proofs');
 const boardLink = document.getElementById('proof-link');
-selectOnFocus(boardLink);
+const setBoardLink = setupShareLink(boardLink);
 
 document.getElementById('proof-print').addEventListener('click', () => window.print());
 const review = document.getElementById('proof-review');
@@ -123,7 +123,7 @@ function saveBoard() {
 function syncProofs() {
   syncOrder();
   panel.hidden = !references.size;
-  boardLink.value = selectionLink([...references], location.href);
+  setBoardLink(selectionLink([...references], location.href));
   if (!references.size) boardLink.closest('details').open = false;
   document.getElementById('proof-count').textContent =
     references.size + (references.size === 1 ? ' référence' : ' références');

@@ -42,7 +42,7 @@ Sans sélection, l’impression depuis le navigateur liste les œuvres affichée
 
 ### Ordre des références
 
-Une sélection partielle est signalée à l’ouverture. Les références absentes du portfolio et les doublons sont écartés. Le champ de partage conserve les œuvres disponibles dans l’ordre du lien.
+Une sélection partielle est signalée à l’ouverture. Les références absentes du portfolio et les doublons sont écartés. Le champ de partage conserve les œuvres disponibles dans l’ordre du lien. Sur la planche et dans le diptyque, « Copier le lien » copie les références sans les notes. Si le navigateur refuse l’accès au presse-papiers, le lien reste sélectionnable pour une copie manuelle.
 
 « Comparer deux œuvres » ouvre un diptyque des deux premières références. Sélectionnez une autre image dans chaque liste. Choisir celle du côté opposé inverse les positions. Les vidéos sont représentées par des images fixes. La planche, son lien et la demande conservent leur ordre.
 

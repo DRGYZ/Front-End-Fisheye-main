@@ -30,7 +30,39 @@ export function portraitFallback(image, name, thumbnail) {
   });
 }
 
-export function selectOnFocus(field) {
+export function setupShareLink(field) {
+  const panel = field.closest('details');
+  const copy = panel.querySelector('button');
+  const status = panel.querySelector('[role=status]');
+  let attempt = 0;
+  function showMessage(message) {
+    status.textContent = message;
+    if (document.activeElement === copy) status.scrollIntoView({ block: 'nearest' });
+  }
+  function reset() {
+    attempt++;
+    status.textContent = '';
+  }
+  panel.addEventListener('toggle', () => {
+    if (!panel.open) reset();
+  });
+  copy.addEventListener('click', async () => {
+    reset();
+    const current = attempt;
+    copy.focus({ preventScroll: true });
+    try {
+      await navigator.clipboard.writeText(field.value);
+      if (current === attempt && panel.open) showMessage('Lien copié');
+    } catch {
+      if (current !== attempt || !panel.open) return;
+      showMessage('Copiez le lien manuellement.');
+      if (document.activeElement === copy) {
+        field.focus();
+        field.select();
+      }
+    }
+  });
+
   function selectLink() {
     requestAnimationFrame(() => {
       if (document.activeElement === field) field.select();
@@ -38,4 +70,10 @@ export function selectOnFocus(field) {
   }
   field.addEventListener('focus', selectLink);
   field.addEventListener('click', selectLink);
+
+  // The same pair can be restored while an older permission request is pending.
+  return value => {
+    reset();
+    field.value = value;
+  };
 }

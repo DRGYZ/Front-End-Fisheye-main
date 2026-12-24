@@ -1624,9 +1624,11 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   margin: 0 0 22px;
 }
 #diptych {
+  --inset: clamp(12px, 2vw, 28px);
   width: min(1200px, calc(100vw - 24px));
   max-width: none;
-  padding: clamp(12px, 2vw, 28px);
+  padding: var(--inset);
+  scroll-padding-bottom: var(--inset);
   background: var(--bg);
   color: var(--ink);
   border: none;
@@ -1638,6 +1640,18 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   gap: clamp(10px, 1.4vw, 22px);
 }
 .diptych-head { align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
+@media (min-height: 36rem) {
+  #diptych { scroll-padding-top: calc(3.75rem + var(--inset)); }
+  .diptych-head {
+    position: sticky;
+    top: calc(-1 * var(--inset));
+    z-index: 1;
+    background: var(--bg);
+    margin-top: calc(-1 * var(--inset));
+    margin-bottom: 0;
+    padding-block: var(--inset) 12px;
+  }
+}
 .diptych-head h2 { margin: 0; font: 500 2rem/1 var(--font-display); }
 .diptych-head button { min-height: 44px; }
 .diptych-grid figure { flex: 1; min-width: 0; margin: 0; }
@@ -1685,11 +1699,14 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
 #proof-order button { margin-left: 4px; width: 44px; height: 44px; padding: 0; justify-content: center; }
 .proof-share { min-width: 0; max-width: 100%; }
 .proof-share summary { cursor: pointer; font-weight: 600; padding-block: 12px; }
+.proof-share [role=status] { font-size: .9rem; }
 .proof-share label { display: block; font-size: .9rem; }
-#proof-link, #diptych-link {
-  display: block;
-  width: 100%;
-  margin-top: 6px;
+.copy-row { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.copy-row button { min-height: 44px; }
+.copy-row input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: 44px;
   padding: 10px;
   border-radius: 8px;
   border: 1px solid var(--ink-muted);

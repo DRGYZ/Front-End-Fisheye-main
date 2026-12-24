@@ -243,6 +243,13 @@ async function check(page, width) {
     return field.selectionStart === 0 && field.selectionEnd === field.value.length && field.value
   })
   const sharedSelection = await boardField.inputValue()
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText: async value => { window.copiedSelection = value } },
+  }))
+  await page.locator('.proofs .copy-row button').click()
+  assert.equal(await page.evaluate(() => window.copiedSelection), sharedSelection)
+  assert.equal(await page.locator('.proofs .proof-share [role=status]').innerText(), 'Lien copié')
   await page.locator('#proof-pair').press('Enter')
   const pair = page.locator('#diptych select')
   const pairIds = () => pair.evaluateAll(selects => selects.map(el => el.value))
@@ -257,6 +264,32 @@ async function check(page, width) {
     return field.selectionStart === 0 && field.selectionEnd === field.value.length && field.value
   })
   const pairLink = await pairField.inputValue()
+  const copyPair = page.locator('#diptych .copy-row button')
+  const copyStatus = page.locator('#diptych .proof-share [role=status]')
+  await copyPair.press('Enter')
+  assert.equal(await page.evaluate(() => window.copiedSelection), pairLink)
+  assert.equal(await copyStatus.innerText(), 'Lien copié')
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => new Promise(resolve => { window.finishCopy = resolve })
+  })
+  await copyPair.press('Enter')
+  await pair.first().selectOption(originalOrder[0])
+  await pair.first().selectOption(originalOrder[1])
+  await page.evaluate(() => window.finishCopy())
+  assert.equal(await copyStatus.innerText(), '')
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => { throw new Error('denied') }
+  })
+  await copyPair.click()
+  await page.locator('#diptych-link:focus').waitFor()
+  assert.equal(await pairField.evaluate(input => input.value.slice(input.selectionStart, input.selectionEnd)), pairLink)
+  assert.match(await copyStatus.innerText(), /manuellement/)
+  assert(await copyStatus.evaluate(status => {
+    const dialog = status.closest('dialog')
+    const bounds = dialog.getBoundingClientRect()
+    return status.getBoundingClientRect().bottom <= bounds.bottom + 1 &&
+      dialog.querySelector('.diptych-head button').getBoundingClientRect().top >= bounds.top - 1
+  }))
   assert.equal(new URL(pairLink).searchParams.get('references'), [...originalOrder].reverse().join(','))
   assert.deepEqual(await pairIds(), [...originalOrder].reverse())
   await page.waitForFunction(() => {

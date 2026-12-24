@@ -117,9 +117,12 @@
           <button type="button" class="filter-pill" id="proof-print">Imprimer la planche</button>
           <details class="proof-share">
             <summary>Partager la sélection</summary>
-            <label>Lien à copier · œuvres uniquement
+            <label for="proof-link">Lien à copier · œuvres uniquement</label>
+            <div class="copy-row">
               <input id="proof-link" type="text" readonly />
-            </label>
+              <button type="button" class="filter-pill">Copier le lien</button>
+            </div>
+            <span role="status"></span>
           </details>
         </section>
 
@@ -157,9 +160,12 @@
       </div>
       <details class="proof-share">
         <summary>Partager ce diptyque</summary>
-        <label>Lien à copier · uniquement les deux œuvres affichées, dans cet ordre
+        <label for="diptych-link">Lien à copier · uniquement les deux œuvres affichées, dans cet ordre</label>
+        <div class="copy-row">
           <input id="diptych-link" type="text" readonly />
-        </label>
+          <button type="button" class="filter-pill">Copier le lien</button>
+        </div>
+        <span role="status"></span>
       </details>
     </dialog>
 

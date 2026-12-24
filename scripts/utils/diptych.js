@@ -1,5 +1,5 @@
 import { mediaSources, workDetails } from '../catalogue.js';
-import { selectOnFocus, previewFallback } from './dom.js';
+import { setupShareLink, previewFallback } from './dom.js';
 import { diptychLink } from './projectBrief.js';
 import { updateVisit } from './history.js';
 import { closeOnBackdrop } from './dialog.js';
@@ -29,10 +29,10 @@ export function setupDiptych(trigger, selection) {
   let items = [];
   let positions = [];
   const field = dialog.querySelector('#diptych-link');
+  const setPairLink = setupShareLink(field);
   function sharePair() {
-    field.value = diptychLink(positions.map(index => items[index]), location.href);
+    setPairLink(diptychLink(positions.map(index => items[index]), location.href));
   }
-  selectOnFocus(field);
 
   function choose(side, next) {
     const other = 1 - side;
@@ -70,7 +70,7 @@ export function setupDiptych(trigger, selection) {
     if (dialog.open) return;
     items = [];
     field.closest('details').open = false;
-    field.value = '';
+    setPairLink('');
     const url = new URL(location.href);
     if (url.searchParams.get('vue') === 'diptyque') {
       url.searchParams.delete('vue');
