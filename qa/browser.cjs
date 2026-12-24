@@ -1155,6 +1155,23 @@ async function checkTouch(page) {
   await page.locator('#contact-form button[type=submit]').tap()
   assert.equal(await page.locator('[aria-invalid=true]').count(), 4)
   await page.locator('#contact-close').tap()
+  // Repeated orientation changes alter Chromium's simulated viewport scale.
+  // Run the large-text layout checks after the touch interactions.
+  await page.goto(origin + '/photographer.html?id=243&oeuvre=623534343')
+  await page.locator('#photo-zoom').waitFor()
+  const enlarged = await page.addStyleTag({ content:
+    'html{font-size:200%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
+  for (const [width, height] of [[320, 480], [480, 320], [520, 320]]) {
+    await page.setViewportSize({ width, height })
+    const zoom = page.locator('#photo-zoom')
+    assert(await zoom.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientHeight >= 42))
+    const rect = await zoom.boundingBox()
+    for (const id of ['#share-work', '#lightbox-close']) {
+      const other = await page.locator(id).boundingBox()
+      assert(rect.x + rect.width <= other.x || rect.x >= other.x + other.width || rect.y >= other.y + other.height)
+    }
+  }
+  await enlarged.evaluate(el => el.remove())
 }
 
 async function run() {

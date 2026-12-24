@@ -1371,6 +1371,7 @@ dialog::backdrop {
    ===================================================== */
 .lightbox {
   width: min(92rem, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
   padding: 16px 20px 20px;
   border: 1px solid #2B303B;
   border-radius: 18px;
@@ -1547,12 +1548,14 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
 .lightbox-tools { display: flex; gap: 12px; margin-top: 12px; }
 #photo-zoom {
   flex: none;
-  width: 48px;
-  height: 48px;
+  padding: 0;
+  width: max(48px, 2em);
+  min-height: 48px;
+  align-self: center;
   background: #1b1f27;
   color: white;
   border: 1px solid #8a847c;
-  border-radius: 50%;
+  border-radius: 99px;
   font: 600 1rem var(--font-mono);
   cursor: pointer;
 }
@@ -1933,10 +1936,10 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   .lightbox-footer { margin-top: 4px; }
   .lightbox-strip { display: none; }
   .lightbox-tools { display: contents; }
-  #photo-zoom { position: absolute; right: 20px; top: 60px; z-index: 1; }
+  #photo-zoom { position: absolute; right: 20px; top: 72px; z-index: 1; }
   @media (min-width: 520px) {
-    .lightbox:has(#photo-zoom:not([hidden])) #lightbox-close { margin-left: 52px; }
-    #photo-zoom { right: 66px; top: 6px; height: 42px; width: 42px; }
+    .lightbox:has(#photo-zoom:not([hidden])) #lightbox-close { margin-left: max(54px, 2rem + 10px); }
+    #photo-zoom { right: 66px; top: 6px; min-height: 44px; width: max(44px, 2em); }
   }
   .lightbox-media { height: 100dvh; }
 }
