@@ -98,6 +98,8 @@ Le formulaire indique les champs à corriger en français et place le focus sur 
 
 Dans la demande, « Choisir et annoter les références » permet de préparer une sélection plus courte sans modifier la planche. À partir de deux œuvres, décochez « Tout joindre » pour repartir de zéro. Le compteur indique combien de références seront jointes. Décochez une œuvre pour retirer son lien et sa note du texte à télécharger. Recochez-la avant de fermer pour retrouver sa note. Sans œuvre cochée, la demande contient uniquement les coordonnées et le message. Les notes suivent chaque titre dans le texte téléchargé. Elles restent absentes des liens et de la planche imprimée. Fermer efface les notes avec le reste du brouillon.
 
+Si le téléchargement est bloqué, utilisez « Sélectionner le texte » puis la commande Copier de votre appareil. La sélection porte sur tout l’aperçu, coordonnées comprises. FishEye ne copie pas automatiquement le brouillon.
+
 Un clic accidentel autour du formulaire laisse le brouillon ouvert dès qu’un champ contient du texte. Le bouton de fermeture et Échap effacent toujours les coordonnées et le message.
 
 ### Partager une œuvre

@@ -8,6 +8,7 @@ const title = document.getElementById('contact-title');
 const form = document.getElementById('contact-form');
 const review = document.getElementById('contact-review');
 const preview = document.getElementById('contact-preview');
+const exportHint = document.getElementById('contact-export');
 const controls = Array.from(form.querySelectorAll('[required]'));
 const notes = document.getElementById('work-notes');
 const fields = document.getElementById('work-fields');
@@ -110,6 +111,7 @@ function clearDraft() {
   attempted = false;
   validate();
   preview.textContent = '';
+  exportHint.textContent = '';
   selectedWorks = [];
   showReferences();
   review.hidden = true;
@@ -179,14 +181,36 @@ form.addEventListener('submit', (event) => {
 document.getElementById('edit-contact').addEventListener('click', () => {
   review.hidden = true;
   form.hidden = false;
+  exportHint.textContent = '';
+  preview.textContent = '';
   form.elements.message.focus();
 });
 
+// The draft includes private details. Selecting it leaves the decision
+// to copy with the visitor, including when a browser blocks a download.
+function selectBrief(message) {
+  exportHint.textContent = message;
+  preview.focus({ preventScroll: true });
+  window.getSelection().selectAllChildren(preview);
+  exportHint.scrollIntoView({ block: 'start' });
+}
+
+document.getElementById('select-contact').addEventListener('click', () => {
+  selectBrief('Texte sélectionné. Utilisez la commande Copier de votre appareil.');
+});
+
 document.getElementById('save-contact').addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([preview.textContent], { type: 'text/plain;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'projet-fisheye.txt';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  exportHint.textContent = '';
+  let url;
+  try {
+    url = URL.createObjectURL(new Blob([preview.textContent], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'projet-fisheye.txt';
+    link.click();
+  } catch {
+    selectBrief('Téléchargement indisponible. Copiez le texte sélectionné.');
+  } finally {
+    if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 });

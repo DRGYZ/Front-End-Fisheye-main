@@ -1355,6 +1355,7 @@ dialog::backdrop {
   border-color: var(--accent);
 }
 
+#contact-export { scroll-margin-block-start: 16px; }
 #contact-preview {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

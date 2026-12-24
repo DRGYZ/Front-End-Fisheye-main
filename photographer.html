@@ -219,10 +219,12 @@
         </form>
         <section id="contact-review" hidden>
           <h3 tabindex="-1">Aperçu de la demande</h3>
-          <p id="contact-preview"></p>
+          <p id="contact-export" class="form-hint" role="status"></p>
+          <p id="contact-preview" tabindex="-1" aria-describedby="contact-export"></p>
           <div class="review-actions">
             <button type="button" class="primary-button" id="edit-contact">Modifier</button>
             <button type="button" class="filter-pill" id="save-contact">Télécharger le texte</button>
+            <button type="button" class="filter-pill" id="select-contact">Sélectionner le texte</button>
           </div>
           <p class="form-hint">Le fichier contient vos coordonnées et votre message. Fermer cette fenêtre efface le brouillon.</p>
         </section>

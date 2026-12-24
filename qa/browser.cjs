@@ -409,7 +409,13 @@ async function check(page, width) {
   const brief = await page.locator('#contact-preview').innerText()
   assert(brief.includes('Test <studio>'))
   assert(brief.includes('Lumière <douce>'))
+  // Some Windows engines return native line endings for selected text.
+  const selectedBrief = () => page.evaluate(() => getSelection().toString().replaceAll('\r\n', '\n'))
+  await page.locator('#select-contact').press('Enter')
+  assert.equal(await selectedBrief(), brief)
   await page.locator('#edit-contact').click()
+  assert.equal(await page.locator('#contact-export').textContent(), '')
+  assert.equal(await page.locator('#contact-preview').textContent(), '')
   assert.equal(await note.inputValue(), 'Lumière <douce>')
   const choices = page.locator('#work-fields input')
   const bulk = page.locator('#include-all input')
@@ -439,10 +445,18 @@ async function check(page, width) {
   await page.locator('#contact-form button[type=submit]').click()
   assert.equal(await page.locator('#contact-preview').innerText(), brief)
   assert(brief.includes(origin + '/photographer.html?id=195&oeuvre=' + workId))
+  await page.locator('#save-contact').evaluate(button => {
+    const create = URL.createObjectURL
+    URL.createObjectURL = () => { throw new DOMException('Denied', 'SecurityError') }
+    try { button.click() } finally { URL.createObjectURL = create }
+  })
+  assert.match(await page.locator('#contact-export').innerText(), /Téléchargement indisponible/)
+  assert.equal(await selectedBrief(), brief)
   const download = page.waitForEvent('download')
   await page.locator('#save-contact').click()
   const file = await download
   assert.equal(file.suggestedFilename(), 'projet-fisheye.txt')
+  assert.equal(await page.locator('#contact-export').textContent(), '')
   assert.equal(require('node:fs').readFileSync(await file.path(), 'utf8'), brief)
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('#message').value)
