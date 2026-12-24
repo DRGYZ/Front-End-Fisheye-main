@@ -105,6 +105,32 @@ export function workFormat({ previewSize }) {
   return width === height ? 'carré' : width > height ? 'horizontal' : 'vertical';
 }
 
+// The supplied filenames identify the series even when the English title
+// does not mention it (e.g. Jump! belongs to Sport).
+export function workSeries(work) {
+  return (work.image ?? work.video).split('_')[0].toLowerCase();
+}
+
+const categorySeries = new Map([
+  ['portrait-mode', ['portrait', 'fashion']],
+  ['voyage-arch', ['travel', 'architecture']],
+  ['sport-evenement', ['sport', 'event']],
+]);
+
+export function directoryFrames(person, works, category, preview) {
+  const relevant = categorySeries.get(category);
+  const matches = relevant ? works.filter(item => relevant.includes(workSeries(item))) : works;
+  const pool = matches.length ? matches : works;
+  const cover = pool.find(item => (item.image ?? item.video) === person.cover);
+  const frames = (cover ? [cover, ...pool.filter(item => item !== cover)] : pool).slice(0, 3);
+
+  // A return from work search can refer to a different series. Show that
+  // explicit choice alongside the first two relevant works.
+  const returned = works.find(item => String(item.id) === preview);
+  if (returned && !frames.includes(returned)) frames.splice(2, 1, returned);
+  return frames;
+}
+
 export function mediaSources({ photographerId, image, video }) {
   const filename = image ?? video;
   return {

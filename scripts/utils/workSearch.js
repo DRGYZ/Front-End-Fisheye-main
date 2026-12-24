@@ -1,6 +1,6 @@
 import { loadThumbnail } from './dom.js';
 import { updateVisit } from './history.js';
-import { mediaSources, portfolioPath, workFormat, workPrice } from '../catalogue.js';
+import { mediaSources, portfolioPath, workFormat, workPrice, workSeries } from '../catalogue.js';
 import { closeOnBackdrop } from './dialog.js';
 
 function words(text) {
@@ -52,8 +52,6 @@ function queryTerms(query) {
   return content.length ? content : groups;
 }
 
-// The supplied filenames identify the series even when the English title
-// does not mention it (e.g. Jump! belongs to Sport).
 const series = new Map([
   ['fashion', 'Mode'], ['event', 'Événement'], ['animals', 'Animaux'],
   ['travel', 'Voyage'], ['sport', 'Sport'], ['architecture', 'Architecture'],
@@ -67,7 +65,7 @@ export function createWorkSearch(photographers, media) {
   const entries = media.map(work => {
     const name = names.get(work.photographerId);
     const type = work.video ? 'Vidéo' : 'Photo';
-    const theme = series.get((work.image ?? work.video).split('_')[0].toLowerCase());
+    const theme = series.get(workSeries(work));
     const terms = searchWords([name, work.title, work.description, work.scene, type, theme, workFormat(work)].join(' '));
     const monochrome = work.description.toLowerCase().includes('en noir et blanc');
     return { work, name, type, theme, terms, monochrome };

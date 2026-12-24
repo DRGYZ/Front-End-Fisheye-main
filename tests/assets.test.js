@@ -4,7 +4,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { portfolioPath, mediaSources, portraitSources, validateCatalogue, videoInfo, workDetails } from '../scripts/catalogue.js';
+import { directoryFrames, photographerTags, portfolioPath, mediaSources, portraitSources, validateCatalogue, videoInfo, workDetails } from '../scripts/catalogue.js';
 
 const root = new URL('../', import.meta.url);
 const catalogue = JSON.parse(await readFile(new URL('data/photographers.json', root), 'utf8'));
@@ -215,4 +215,34 @@ test('format queries match the whole frame and preserve portrait as a subject', 
   assert.equal(search('vidéos verticales').length, 0);
   assert.equal(search('mariage horizontal').length, 1);
   assert.notDeepEqual(search('portrait'), search('vertical'));
+});
+
+test('all twelve specialty cards feature works from the corresponding series', () => {
+  const subjects = {
+    'portrait-mode': /^(portrait|fashion)_/i,
+    'voyage-arch': /^(travel|architecture)_/i,
+    'sport-evenement': /^(sport|event)_/i,
+  };
+  let count = 0;
+  for (const artist of catalogue.photographers) {
+    const works = catalogue.media.filter(item => item.photographerId === artist.id);
+    for (const category of photographerTags(artist.id)) {
+      const expected = works.filter(item => subjects[category].test(item.image ?? item.video));
+      const frames = directoryFrames(artist, works, category);
+      assert.equal(frames.length, Math.min(3, expected.length));
+      assert.ok(frames.every(work => expected.includes(work)));
+      assert.equal(new Set(frames).size, frames.length);
+      count++;
+    }
+  }
+  assert.equal(count, 12);
+});
+
+test('returning from global search can show an explicit work outside the selected series', () => {
+  const person = catalogue.photographers.find(item => item.id === 243);
+  const items = catalogue.media.filter(item => item.photographerId === person.id);
+  const ids = preview => directoryFrames(person, items, 'voyage-arch', preview).map(item => item.id);
+  assert.deepEqual(ids('2525345343'), [623534343, 625025343, 2525345343]);
+  assert.deepEqual(ids('342550'), [623534343, 625025343]);
+  assert.deepEqual(ids(), [623534343, 625025343]);
 });

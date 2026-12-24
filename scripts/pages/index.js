@@ -78,7 +78,8 @@ function renderRoster(animate = false) {
   countLabel.textContent = String(visible.length).padStart(2, '0') +
     (visible.length === 1 ? ' photographe' : ' photographes') + '\n' + works + (works === 1 ? ' œuvre' : ' œuvres');
 
-  for (const { card } of visible) {
+  const cards = visible.map(entry => entry.getCard(activeCategory));
+  for (const card of cards) {
     for (const link of card.querySelectorAll('a')) {
       const url = new URL(link.href);
       if (activeCategory === 'all') url.searchParams.delete('categorie');
@@ -88,11 +89,11 @@ function renderRoster(animate = false) {
       link.href = url.href;
     }
   }
-  roster.replaceChildren(...visible.map((entry) => entry.card));
+  roster.replaceChildren(...cards);
 
   if (animate && !reducedMotion.matches) {
-    for (const [index, entry] of visible.entries()) {
-      entry.card.animate(
+    for (const [index, card] of cards.entries()) {
+      card.animate(
         [
           { opacity: 0, transform: 'translateY(8px)' },
           { opacity: 1, transform: 'none' },
@@ -113,19 +114,27 @@ try {
   entries = photographers.map((person) => {
     const items = media.filter((item) => item.photographerId === person.id);
     const preview = location.hash === '#artiste-' + person.id ? params.get('apercu') : null;
-    const card = photographerFactory(person, items, preview).getCardDOM();
+    const tags = photographerTags(person.id);
+    const initial = tags.includes(activeCategory) ? activeCategory : 'all';
+    // Build only visible cards. Returning to a specialty keeps its chosen
+    // frame, including after a price sort, without changing other views.
+    const cards = new Map();
     return {
-      person,
-      tags: photographerTags(person.id),
-      mediaCount: items.length,
-      card,
+      person, tags, mediaCount: items.length,
+      getCard(category) {
+        if (!cards.has(category)) {
+          const selected = initial === category ? preview : null;
+          cards.set(category, photographerFactory(person, items, selected, category).getCardDOM());
+        }
+        return cards.get(category);
+      },
     };
   });
 
   if (entries.length) {
     // A bookmark can outlive an artist's category. Reveal the requested
     // card without discarding the preview, rate order or fragment.
-    const artist = entries.find(entry => '#' + entry.card.id === location.hash);
+    const artist = entries.find(entry => '#artiste-' + entry.person.id === location.hash);
     if (artist && activeCategory !== 'all' && !artist.tags.includes(activeCategory)) {
       activeCategory = 'all';
       const url = new URL(location.href);
@@ -138,9 +147,10 @@ try {
     if (artist) {
       // Firefox may reset focus when it resolves the fragment at page load.
       // Let the native jump finish and respect any intervening interaction.
+      const card = artist.getCard(activeCategory);
       const focusArtist = () => {
-        if (location.hash !== '#' + artist.card.id || document.activeElement !== document.body) return;
-        artist.card.querySelector('.folio-name a')?.focus();
+        if (location.hash !== '#' + card.id || document.activeElement !== document.body) return;
+        card.querySelector('.folio-name a')?.focus();
       };
       focusArtist();
       if (document.readyState !== 'complete') {
