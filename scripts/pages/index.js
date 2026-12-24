@@ -135,7 +135,18 @@ try {
     renderFilterPills();
     renderRoster(false);
     browser.hidden = false;
-    artist?.card.querySelector('.folio-name a')?.focus();
+    if (artist) {
+      // Firefox may reset focus when it resolves the fragment at page load.
+      // Let the native jump finish and respect any intervening interaction.
+      const focusArtist = () => {
+        if (location.hash !== '#' + artist.card.id || document.activeElement !== document.body) return;
+        artist.card.querySelector('.folio-name a')?.focus();
+      };
+      focusArtist();
+      if (document.readyState !== 'complete') {
+        window.addEventListener('load', () => requestAnimationFrame(focusArtist), { once: true });
+      }
+    }
     status.hidden = true;
     if (media.length) setupWorkSearch(photographers, media, () => ({ category: activeCategory, byRate }));
     else document.getElementById('open-search').hidden = true;
