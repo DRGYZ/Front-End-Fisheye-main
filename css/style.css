@@ -312,6 +312,8 @@ img, svg, video { display: block; max-width: 100%; }
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
 }
+#search-suggestions:not(:empty) { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+#search-suggestions button { min-height: 44px; max-width: 100%; overflow-wrap: anywhere; color: var(--ink); }
 .search-examples:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(110px, 30%)), 1fr));

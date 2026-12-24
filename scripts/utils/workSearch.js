@@ -60,6 +60,19 @@ export function createWorkSearch(photographers, media) {
   };
 }
 
+// Relax one subject at a time, keeping the monochrome treatment intact.
+// Use the real search for counts, including plurals and prefix matches.
+export function relatedQueries(query, search) {
+  const subjects = query.match(/\ben\s+noir\s+et\s+blanc\b|[\p{L}\d][\p{L}\p{M}\d]*/giu) ?? [];
+  const terms = subjects.filter(subject => !articles.has(subject.toLowerCase()));
+  if (terms.length < 2) return [];
+  const choices = new Set(terms.map((_, i) => terms.filter((_, j) => i !== j).join(' ')));
+  return Array.from(choices, text => ({ text, count: search(text).length }))
+    .filter(choice => choice.count > 0)
+    .sort((a, b) => a.count - b.count)
+    .slice(0, 3);
+}
+
 function workKey(work) {
   return work.photographerId + ':' + work.id;
 }
@@ -72,6 +85,14 @@ export function setupWorkSearch(photographers, media, directory) {
   const template = document.getElementById('search-hit');
   const search = createWorkSearch(photographers, media);
   const examples = dialog.querySelector('.search-examples');
+  const suggestions = document.getElementById('search-suggestions');
+
+  function applyQuery(text) {
+    input.value = text;
+    render();
+    input.focus();
+    input.select();
+  }
 
   // Use the same search for counts and activation. Fetch the six small
   // covers only when the visitor first opens the empty search.
@@ -96,12 +117,7 @@ export function setupWorkSearch(photographers, media, directory) {
       const total = document.createElement('small');
       total.textContent = results.length;
       button.append(image, label, total);
-      button.addEventListener('click', () => {
-        input.value = subject;
-        render();
-        input.focus();
-        input.select();
-      });
+      button.addEventListener('click', () => applyQuery(subject));
       examples.append(button);
     }
   }
@@ -109,10 +125,20 @@ export function setupWorkSearch(photographers, media, directory) {
   function render(previous) {
     const matches = search(input.value, previous);
     const total = matches.length;
+    const choices = !total && !previous ? relatedQueries(input.value, search) : [];
+    suggestions.replaceChildren(...choices.map(({ text, count }) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'filter-pill';
+      button.textContent = text + ' · ' + count + (count === 1 ? ' œuvre' : ' œuvres');
+      button.addEventListener('click', () => applyQuery(text));
+      return button;
+    }));
     examples.hidden = total > 0;
     if (!total) showSubjects();
     count.textContent = previous ? 'Résultats précédents · ' + total
       : !input.value.trim() ? media.length + ' œuvres à explorer'
+      : choices.length ? 'Aucune œuvre trouvée. Essayez une recherche plus large.'
       : !total ? 'Aucune œuvre trouvée. Essayez un autre mot.'
         : total === 1 ? '1 œuvre trouvée' : total + ' œuvres trouvées';
     hits.replaceChildren(...matches.map(({ work, name, type, theme }) => {

@@ -1,4 +1,4 @@
-import { createWorkSearch } from '../scripts/utils/workSearch.js';
+import { createWorkSearch, relatedQueries } from '../scripts/utils/workSearch.js';
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
@@ -170,4 +170,16 @@ test('portfolio links keep rate order and only compatible directory categories',
   assert.equal(portfolioPath(195, directory, 95293534),
     'photographer.html?id=195&oeuvre=95293534&tarif=croissant');
   assert.equal(portfolioPath(195, { category: 'all' }), 'photographer.html?id=195');
+});
+
+test('nearby queries preserve French wording and count only actual alternatives', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  assert.deepEqual(relatedQueries('Les vidéos du lac', search), [
+    { text: 'lac', count: 2 }, { text: 'vidéos', count: 6 },
+  ]);
+  assert.deepEqual(relatedQueries('lac en noir et blanc', search), [
+    { text: 'lac', count: 2 }, { text: 'en noir et blanc', count: 7 },
+  ]);
+  assert.deepEqual(relatedQueries('lac xyzzy qqqq', search), []);
+  assert.deepEqual(relatedQueries('la photo', search), []);
 });
