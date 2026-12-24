@@ -1,4 +1,4 @@
-import { loadThumbnail, selectOnFocus } from './dom.js';
+import { loadThumbnail, previewFallback, selectOnFocus } from './dom.js';
 import { bindLike } from './likes.js';
 import { updateVisit } from './history.js';
 import { workLink } from './projectBrief.js';
@@ -28,16 +28,18 @@ window.addEventListener('beforeprint', () => {
   figure.className = 'work-print';
   const asset = mediaContainer.querySelector('img, video');
   const media = mediaItems[activeIndex];
-  if (asset) {
+  // An unavailable poster must never send an MP4 to an image element.
+  const source = asset?.matches('video') ? asset.poster : asset?.currentSrc || asset?.src;
+  if (source) {
     const image = new Image();
     image.alt = media.description;
-    image.src = asset.poster || asset.currentSrc || asset.src;
+    image.src = source;
     figure.append(image);
   }
   const caption = document.createElement('figcaption');
   const kind = media.video ? 'Affiche vidéo' : 'Photographie';
   const details = document.getElementById('lightbox-details').textContent;
-  caption.textContent = [media.title, kind, details, !asset && media.description].filter(Boolean).join(' · ');
+  caption.textContent = [media.title, kind, details, !source && (media.scene || media.description)].filter(Boolean).join(' · ');
   figure.append(caption);
   document.getElementById('portfolio').prepend(figure);
   window.addEventListener('afterprint', () => figure.remove(), { once: true });
@@ -198,7 +200,23 @@ function showAsset(media, requestOriginal = false) {
     });
   }
 
+  // Native video error events cover playback, not a missing poster.
+  // Resolve the still independently and reuse it if playback also fails.
+  let poster;
   if (media.video) {
+    const sources = mediaSources(media);
+    poster = new Image();
+    poster.alt = 'Affiche · ' + media.description;
+    previewFallback(poster, sources.thumbnail, () => {
+      if (poster.isConnected) message.textContent = 'Vidéo indisponible · ' + (media.scene || media.description);
+      poster.remove();
+      poster = null;
+    });
+    poster.addEventListener('load', () => {
+      if (mediaContainer.contains(asset)) asset.poster = poster.src;
+    }, { once: true });
+    poster.src = sources.preview;
+
     // A stalled request can resume on its own. Leave playback intact.
     asset.addEventListener('stalled', () => {
       if (asset.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return;
@@ -226,13 +244,13 @@ function showAsset(media, requestOriginal = false) {
     }
     if (media.video) {
       message.textContent = 'Vidéo indisponible';
-      const poster = document.createElement('img');
-      poster.alt = 'Affiche · ' + media.description;
-      poster.addEventListener('error', () => poster.remove(), { once: true });
-      poster.src = mediaSources(media).preview;
       const focused = document.activeElement === asset;
       releaseVideo();
-      asset.replaceWith(poster);
+      if (poster) asset.replaceWith(poster);
+      else {
+        asset.remove();
+        message.textContent += ' · ' + (media.scene || media.description);
+      }
       if (focused) retry.focus({ preventScroll: true });
     } else {
       message.textContent = (previewOnly ? 'Aperçu indisponible · ' : 'Photo indisponible · ') + media.description;

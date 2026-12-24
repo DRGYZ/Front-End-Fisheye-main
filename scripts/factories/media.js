@@ -54,7 +54,6 @@ export function mediaFactory(media, aboveFold = false) {
       const video = document.createElement('video');
       video.preload = 'none';
       video.src = sources.full;
-      video.poster = sources.preview;
       video.controls = true;
       video.playsInline = true;
       video.setAttribute('aria-label', media.title);

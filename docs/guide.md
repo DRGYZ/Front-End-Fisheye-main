@@ -54,7 +54,7 @@ Si l’original est indisponible, la visionneuse essaie l’aperçu puis la mini
 
 La grille et la visionneuse indiquent la durée arrondie et le poids des vidéos. Le lecteur conserve les commandes du navigateur et demande d’attendre la lecture pour charger le MP4 (`preload=none`). Changer d’œuvre ou fermer la visionneuse interrompt la lecture et libère la source vidéo.
 
-Si le chargement cale avant la première image, vous pouvez réessayer ou attendre la reprise automatique. Si le fichier est inaccessible, son aperçu reste visible avec un bouton de nouvelle tentative. Si vous remplacez une vidéo, actualisez `seconds` et `bytes` dans le catalogue.
+Si le chargement cale avant la première image, vous pouvez réessayer ou attendre la reprise automatique. Si le fichier est inaccessible, son aperçu reste visible avec un bouton de nouvelle tentative. Si l’affiche manque, la visionneuse et l’impression utilisent la miniature. Si aucun de ces fichiers ne répond, la description de la scène reste disponible. Si vous remplacez une vidéo, actualisez `seconds` et `bytes` dans le catalogue.
 
 ## Composer une planche de références
 

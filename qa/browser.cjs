@@ -1236,7 +1236,10 @@ async function checkMediaRecovery(page) {
   const scene = await description.locator('p:visible').innerText()
   assert.match(scene, /crinière/)
   assert.deepEqual(clips, [])
+  const posterPattern = '**/previews/82/Art_Wooden_Horse_Sculpture.webp'
+  await page.route(posterPattern, reject)
   await page.goto(videoLink)
+  await page.waitForFunction(() => document.querySelector('#lightbox-media video')?.poster.includes('/thumbs/'))
   assert.equal(await page.locator('#lightbox-media video').getAttribute('aria-description'), scene)
   await page.emulateMedia({ media: null })
   await checkPaper(page, 'affiche vidéo')
@@ -1252,7 +1255,7 @@ async function checkMediaRecovery(page) {
       video.play().catch(() => {})
     }
   })
-  await page.getByText('Vidéo indisponible').waitFor({ timeout: 15000 })
+  await page.getByText('Vidéo indisponible').waitFor({ timeout: 20000 })
   await page.waitForFunction(() => document.querySelector('#lightbox-media img')?.naturalWidth > 0)
   await page.locator('#lightbox-next').click()
   assert(!page.url().includes('oeuvre=8328953'))
@@ -1266,6 +1269,28 @@ async function checkMediaRecovery(page) {
   await page.locator('#sort-select').selectOption('title')
   assert.equal(await page.locator('#sort-select').inputValue(), 'title')
 
+  // With neither size of still, printing must not fetch the film.
+  const thumbPattern = '**/thumbs/82/Art_Wooden_Horse_Sculpture.webp'
+  await page.route(thumbPattern, reject)
+  await page.goto(videoLink)
+  await page.locator('#lightbox[open] video').waitFor()
+  const before = clips.length
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
+  assert.equal(await page.locator('.work-print img').count(), 0)
+  assert((await page.locator('.work-print').textContent()).includes(scene))
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')))
+  assert.equal(clips.length, before)
+  await page.locator('#lightbox-media video').evaluate(video => {
+    video.muted = true
+    video.play().catch(() => {})
+  })
+  // WebKit can spend about 14 seconds in the resumable stalled state
+  // before reporting a terminal playback error.
+  await page.locator('.media-notice').filter({ hasText: scene }).waitFor({ timeout: 20000 })
+  await page.unroute(thumbPattern)
+  await page.unroute(posterPattern)
+  await page.locator('.media-notice button').click()
+  await page.waitForFunction(() => document.querySelector('#lightbox-media video')?.poster.includes('/previews/'))
   await page.unroute('**/*.mp4')
   let finish
   const held = new Promise(resolve => { finish = resolve })
