@@ -118,7 +118,38 @@ function releaseVideo() {
 }
 
 const original = document.getElementById('load-original');
-original.addEventListener('click', () => showAsset(mediaItems[activeIndex], true));
+const originalLabel = original.textContent;
+original.addEventListener('click', async () => {
+  if (original.hasAttribute('aria-disabled')) return;
+  const media = mediaItems[activeIndex];
+  const preview = mediaContainer.querySelector('img');
+  if (!preview?.naturalWidth || !mediaContainer.querySelector('.media-notice').hidden) {
+    showAsset(media, true);
+    return;
+  }
+
+  // Decode offscreen so the preview stays pannable even if the request fails.
+  // Navigating away replaces the preview, including on a return to this work.
+  zoom.remember();
+  original.setAttribute('aria-disabled', 'true');
+  original.textContent = 'Chargement…';
+  const full = mediaFactory(media).getLightboxDOM();
+  try {
+    await full.decode();
+  } catch {
+    if (!mediaContainer.contains(preview)) return;
+    original.removeAttribute('aria-disabled');
+    original.textContent = 'Original indisponible · Réessayer';
+    return;
+  }
+  if (!mediaContainer.contains(preview)) return;
+  zoom.remember();
+  preview.replaceWith(full);
+  if (document.activeElement === original) {
+    (zoom.active ? mediaContainer : document.getElementById('photo-zoom')).focus({ preventScroll: true });
+  }
+  original.hidden = true;
+});
 
 function showAsset(media, requestOriginal = false) {
   zoom.reset();
@@ -127,6 +158,8 @@ function showAsset(media, requestOriginal = false) {
   if (document.activeElement === original && !previewOnly) {
     document.getElementById('lightbox-close').focus({ preventScroll: true });
   }
+  original.removeAttribute('aria-disabled');
+  original.textContent = originalLabel;
   original.hidden = !previewOnly;
   const asset = mediaFactory(media).getLightboxDOM({ previewOnly });
   if (media.image && !previewOnly) {

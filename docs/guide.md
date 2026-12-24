@@ -46,7 +46,7 @@ Dans la visionneuse, la commande d’impression du navigateur produit une fiche 
 
 Dans la grille sans sélection, l’impression depuis le navigateur liste les œuvres affichées, avec leurs dates et leurs prix. Le formulaire et le brouillon sont exclus de toute impression, même si la fenêtre de contact est ouverte.
 
-Dans la visionneuse, « 2× » agrandit la photo chargée. Déplacez-la avec la souris, le doigt ou les flèches du clavier. Échap ou une seconde pression sur « 2× » rétablit la vue d’ensemble. Changer d’œuvre annule le zoom. En économie de données, le zoom utilise l’aperçu. Seul « Voir l’original » demande la photo haute définition. Le bouton de zoom reste masqué sur les vidéos et les images de secours.
+Dans la visionneuse, « 2× » agrandit la photo chargée. Déplacez-la avec la souris, le doigt ou les flèches du clavier. Échap ou une seconde pression sur « 2× » rétablit la vue d’ensemble. Changer d’œuvre annule le zoom. En économie de données, le zoom utilise l’aperçu. « Voir l’original » charge la photo haute définition sans quitter le détail agrandi. Vous pouvez continuer à explorer l’aperçu pendant le téléchargement et réessayer si la connexion se coupe. Le bouton de zoom reste masqué sur les vidéos et les images de secours.
 
 « Imprimer la planche » rassemble les références dans l’ordre choisi, avec leur titre, leur date, leur type et leur prix. La planche utilise les aperçus WebP, y compris les images fixes des vidéos. Le formulaire de contact et le lien de partage restent hors de la planche. Les en-têtes et pieds de page du navigateur peuvent inclure l’adresse du portfolio.
 
