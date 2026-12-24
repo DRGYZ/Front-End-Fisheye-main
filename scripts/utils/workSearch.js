@@ -114,6 +114,7 @@ export function setupWorkSearch(photographers, media, directory) {
   const hits = document.getElementById('search-hits');
   const artist = document.getElementById('search-artist');
   const price = document.getElementById('search-price');
+  const reset = document.getElementById('search-reset');
   let byPrice = false;
   let results = [];
   let restored = false;
@@ -185,6 +186,13 @@ export function setupWorkSearch(photographers, media, directory) {
     showResults();
   }
 
+  // On Back the private query stays blank. Native search clear buttons
+  // are then unavailable, so give the visitor a way back to all subjects.
+  reset.addEventListener('click', () => {
+    byPrice = false;
+    applyQuery('');
+    if (history.state?.searchResults) updateVisit(location.href, { ...history.state, searchResults: null });
+  });
   artist.addEventListener('change', showResults);
   price.addEventListener('click', () => {
     byPrice = !byPrice;
@@ -211,6 +219,7 @@ export function setupWorkSearch(photographers, media, directory) {
       button.addEventListener('click', () => applyQuery(text));
       return button;
     }));
+    reset.hidden = !restored && !input.value && !byPrice;
     formats.hidden = examples.hidden = total > 0;
     if (!total) showSubjects();
     count.textContent = restored ? 'Résultats précédents · ' + total

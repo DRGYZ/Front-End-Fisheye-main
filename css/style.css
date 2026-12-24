@@ -396,6 +396,7 @@ img, svg, video { display: block; max-width: 100%; }
   gap: 8px;
 }
 #work-search header { justify-content: space-between; margin-bottom: 16px; }
+#search-reset { margin-left: auto; }
 #search-title { margin: 0; font: 500 1.65rem/1.1 var(--font-display); }
 #work-search label { display: block; font-size: 14px; font-weight: 600; }
 #work-query {
