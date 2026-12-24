@@ -250,6 +250,10 @@ async function check(page, width) {
     const field = document.querySelector('#proof-link')
     return field.selectionStart === 0 && field.selectionEnd === field.value.length && field.value
   })
+  const boardSize = await page.addStyleTag({ content:
+    'html{font-size:200%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
+  assert(await page.locator('.proofs').evaluate(board => board.scrollWidth <= board.clientWidth))
+  await boardSize.evaluate(el => el.remove())
   const sharedSelection = await boardField.inputValue()
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
     configurable: true,

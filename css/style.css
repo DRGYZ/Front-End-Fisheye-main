@@ -1764,7 +1764,12 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   border: 1px solid var(--ink-muted);
   font-size: 1rem;
 }
-.proofs h2 { font: 500 1.6rem/1.2 var(--font-display); margin: 0; }
+.proofs h2 {
+  font: 500 min(1.6rem, .75rem + 4.25vw)/1.2 var(--font-display);
+  margin: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
 .proofs p { font-size: .85rem; margin: .4rem 0 0; color: var(--ink-muted); }
 #proof-strip { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 14rem; }
 #proof-strip button { position: relative; border: 0; padding: 0; background: none; cursor: pointer; }
