@@ -1787,15 +1787,34 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   width: 20px;
   line-height: 20px;
 }
+.proof-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+.proof-toggle[aria-pressed=false] + .proof-jump { display: none; }
+.proof-jump {
+  flex: auto;
+  background: var(--ink);
+  color: white;
+  font: 600 .8rem var(--font-sans);
+  cursor: pointer;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid currentColor;
+}
+.proof-jump:hover { background: var(--accent-hover); }
+#proof-return { white-space: normal; overflow-wrap: anywhere; min-height: 44px; }
 .proof-toggle {
+  flex: auto;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink-muted);
   font: 600 .8rem var(--font-sans);
   cursor: pointer;
-  min-height: 40px;
-  margin-top: auto;
+  min-height: 44px;
 }
 .proof-toggle:hover, .proof-toggle[aria-pressed="true"] {
   background: var(--accent-soft);
@@ -1904,7 +1923,7 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   }
   .media-caption::before { content: counter(plate, decimal-leading-zero); font: 9pt var(--font-mono); }
   .media-card:has(.media-play) .media-title::after { content: " · Vidéo"; color: var(--accent-hover); }
-  .media-button, .like-button, .proof-toggle, .film-description { display: none; }
+  .media-button, .like-button, .proof-actions, .film-description { display: none; }
   .media-title-btn { display: flex; justify-content: space-between; align-items: baseline; gap: 5mm; padding-block: 3mm; }
   .media-sub { font-size: 9pt; white-space: nowrap; }
 

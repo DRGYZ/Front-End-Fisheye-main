@@ -13,7 +13,7 @@ import { catalogueWithRetry } from '../utils/catalogueRetry.js';
 import { mediaFactory } from '../factories/media.js';
 import { portraitFallback, textElement } from '../utils/dom.js';
 import {
-  createProofButton, contactArtist, restoreBoard, showWork, syncProofButtons,
+  createProofActions, contactArtist, restoreBoard, showWork, syncProofButtons,
 } from '../utils/proofBoard.js';
 
 const switcher = document.getElementById('artist-switcher');
@@ -176,7 +176,7 @@ function renderGallery(visibleItems, animateFlip = false) {
 
     caption.append(titleBtn, bindLike(document.createElement('button'), media));
     title.id = 'work-title-' + media.id;
-    const choose = createProofButton(media, title.id);
+    const choose = createProofActions(media, title.id);
     card.append(preview, caption, choose);
     if (media.video && media.scene) {
       const scene = document.createElement('details');

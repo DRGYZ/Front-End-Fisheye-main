@@ -62,6 +62,8 @@ Dans « Partager ce diptyque », copiez le lien pour ouvrir directement les deux
 
 ### Préparer une demande avec des références
 
+Depuis une carte sélectionnée, « Ma planche » rejoint les références du projet. Après avoir revu la sélection, utilisez le bouton « Retour à » suivi du titre pour retrouver cette carte. Si un filtre masque la carte, le raccourci de retour disparaît.
+
 « Ajouter au projet » rassemble les œuvres dans une planche de références. Changez de filtre ou de tri, puis ouvrez « Préparer ma demande » pour retrouver les titres dans le formulaire. Les références sont indépendantes des mentions J’aime et restent en mémoire uniquement sur la page courante. Aucun message n’est envoyé.
 
 Le formulaire indique les champs à corriger en français et place le focus sur le premier. Il propose une relecture modifiable et un téléchargement volontaire en texte brut. Le fichier inclut les coordonnées saisies, le message et les références. Fermer la fenêtre ou quitter la page efface les champs et l’aperçu. Le site ne conserve pas de copie et ne transmet rien au photographe.

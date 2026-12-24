@@ -43,6 +43,16 @@ undo.addEventListener('click', () => {
 });
 
 const panel = document.querySelector('.proofs');
+const returnToWork = document.getElementById('proof-return');
+let origin;
+returnToWork.addEventListener('click', () => {
+  if (!origin?.isConnected) return;
+  returnToWork.hidden = true;
+  origin.focus({ preventScroll: true });
+  origin.scrollIntoView({ block: 'center', behavior: 'instant' });
+  origin = null;
+});
+
 const boardLink = document.getElementById('proof-link');
 const setBoardLink = setupShareLink(boardLink);
 
@@ -163,6 +173,10 @@ function syncProofs() {
 }
 
 export function syncProofButtons() {
+  if (!references.size || !origin?.isConnected) {
+    origin = null;
+    returnToWork.hidden = true;
+  }
   const selectedIds = new Set(Array.from(references, item => String(item.id)));
   for (const button of gallery.querySelectorAll('.proof-toggle')) {
     const selected = selectedIds.has(button.dataset.id);
@@ -182,17 +196,19 @@ export function restoreBoard(value, items, focusReview) {
     notice.hidden = false;
     review.setAttribute('aria-describedby', 'proof-count proof-artist ' + notice.id);
   }
-  if (focusReview) {
-    review.focus({ preventScroll: true });
-    panel.scrollIntoView({ block: 'start', behavior: 'instant' });
-    if (review.getBoundingClientRect().bottom > window.innerHeight) {
-      review.scrollIntoView({ block: 'center', behavior: 'instant' });
-    }
-  }
+  if (focusReview) focusBoard();
   return true;
 }
 
-export function createProofButton(media, titleId) {
+function focusBoard() {
+  review.focus({ preventScroll: true });
+  panel.scrollIntoView({ block: 'start', behavior: 'instant' });
+  if (review.getBoundingClientRect().bottom > window.innerHeight) {
+    review.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+}
+
+export function createProofActions(media, titleId) {
   const choose = document.createElement('button');
   choose.type = 'button';
   choose.className = 'proof-toggle';
@@ -207,5 +223,17 @@ export function createProofButton(media, titleId) {
     const shift = choose.getBoundingClientRect().top - top;
     if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
   });
-  return choose;
+  const jump = textElement('button', 'proof-jump', 'Ma planche ↑');
+  jump.type = 'button';
+  jump.setAttribute('aria-describedby', 'proof-count');
+  jump.addEventListener('click', () => {
+    origin = choose;
+    returnToWork.textContent = 'Retour à « ' + media.title + ' » ↓';
+    returnToWork.hidden = false;
+    focusBoard();
+  });
+  const actions = document.createElement('div');
+  actions.className = 'proof-actions';
+  actions.append(choose, jump);
+  return actions;
 }
