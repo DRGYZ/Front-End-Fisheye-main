@@ -489,6 +489,25 @@ async function checkBrief(page, { workId, title }, { sharedSelection }) {
   assert(await page.locator('#first-name').evaluate(el => el.matches(':focus')))
   await page.locator('#first-name').fill('Ada')
   assert.equal(await page.locator('#contact-issues').innerText(), '3 champs à corriger.')
+  const view = page.viewportSize()
+  if (view.width === 320) {
+    await page.setViewportSize({ width: 320, height: 460 })
+    const spacing = await page.addStyleTag({ content:
+      'html{font-size:200%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
+    for (const [field, value] of [['last-name', 'Test'], ['email', 'demo@example.org'], ['message', 'Test']]) {
+      await page.locator('#contact-form button[type=submit]').click()
+      const current = page.locator('#' + field + ':focus')
+      assert(await current.evaluate(el => {
+        const dialog = el.closest('dialog')
+        const bounds = dialog.getBoundingClientRect()
+        const group = el.closest('.contact-field').getBoundingClientRect()
+        return dialog.scrollWidth <= dialog.clientWidth && group.top >= bounds.top && group.bottom <= bounds.bottom
+      }), 'The label, field and error should fit together for ' + field)
+      await current.fill(value)
+    }
+    await spacing.evaluate(el => el.remove())
+    await page.setViewportSize(view)
+  }
   for (const [id, value] of Object.entries({
     'first-name': 'Ada', 'last-name': 'Test', email: 'demo@example.org', message: 'Test <studio>',
   })) await page.locator('#' + id).fill(value)

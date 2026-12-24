@@ -1228,6 +1228,9 @@ dialog::backdrop {
 
 .contact-dialog {
   width: min(540px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-wrap: anywhere;
   border: 2px solid #141413;
   border-radius: 16px;
   background: #F8F6F1;
@@ -1356,6 +1359,10 @@ dialog::backdrop {
   font-weight: 500;
   transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
 }
+
+/* Leave room for the label and error on short screens, including at
+   large text sizes. Keep manual resizing available after that. */
+#message { height: min(calc(4lh + 24px), 32dvh); }
 
 .contact-dialog textarea {
   resize: vertical;

@@ -169,7 +169,11 @@ form.addEventListener('submit', (event) => {
   attempted = true;
   const invalid = validate();
   if (invalid) {
-    invalid.focus();
+    // A visible input can still have its label or error outside the dialog.
+    invalid.focus({ preventScroll: true });
+    const field = invalid.closest('.contact-field');
+    const target = field.offsetHeight <= dialog.clientHeight ? field : invalid;
+    target.scrollIntoView({ block: 'center', behavior: 'instant' });
     return;
   }
   preview.textContent = projectBrief(currentRecipient, Object.fromEntries(new FormData(form)), includedWorks(), location.href);
