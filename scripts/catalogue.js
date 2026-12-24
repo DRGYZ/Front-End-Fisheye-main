@@ -56,11 +56,11 @@ export function validateCatalogue(catalogue) {
   if (!Array.isArray(catalogue?.photographers) || !Array.isArray(catalogue.media)) {
     throw new Error('Catalogue invalide');
   }
-  const id = value => Number.isSafeInteger(value) && value > 0;
+  const positiveInteger = value => Number.isSafeInteger(value) && value > 0;
   const price = value => Number.isFinite(value) && value >= 0;
   const artists = new Set();
   for (const person of catalogue.photographers) {
-    if (!id(person?.id) || artists.has(person.id) || !price(person.price) ||
+    if (!positiveInteger(person?.id) || artists.has(person.id) || !price(person.price) ||
         ![person.name, person.city, person.country, person.tagline, person.portrait].every(hasContent)) {
       throw new Error('Photographe invalide');
     }
@@ -69,9 +69,11 @@ export function validateCatalogue(catalogue) {
 
   const references = new Set();
   for (const work of catalogue.media) {
-    if (!id(work?.id) || !artists.has(work.photographerId) || !hasContent(work.title) || !hasContent(work.description) ||
+    if (!positiveInteger(work?.id) || !artists.has(work.photographerId) || !hasContent(work.title) || !hasContent(work.description) ||
         !hasContent(work.image ?? work.video) || (work.image != null && work.video != null) ||
         !price(work.price) || !Number.isSafeInteger(work.likes) || work.likes < 0 ||
+        (work.previewSize != null && (!Array.isArray(work.previewSize) ||
+          work.previewSize.length !== 2 || !work.previewSize.every(positiveInteger))) ||
         !validDate(work.date)) {
       throw new Error('Œuvre invalide');
     }
@@ -88,6 +90,19 @@ export function portraitSources({ portrait }) {
     preview: 'assets/previews/portraits/' + encodeURIComponent(webpName(portrait)),
     thumbnail: 'assets/thumbs/portraits/' + encodeURIComponent(webpName(portrait)),
   };
+}
+
+// Both the asset build and responsive srcset use the same dimensions.
+export function thumbnailSize({ previewSize }) {
+  if (!previewSize) return [192, 128];
+  const scale = 192 / Math.max(...previewSize);
+  return previewSize.map(value => Math.max(1, Math.round(scale * value)));
+}
+
+export function workFormat({ previewSize }) {
+  if (!previewSize) return '';
+  const [width, height] = previewSize;
+  return width === height ? 'carré' : width > height ? 'horizontal' : 'vertical';
 }
 
 export function mediaSources({ photographerId, image, video }) {

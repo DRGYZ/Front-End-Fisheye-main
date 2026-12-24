@@ -29,3 +29,7 @@ Chromium génère en mémoire des PDF A4 et Letter pour la liste du portfolio et
 Le test double aussi la taille de police racine et vérifie que les champs de nom et prénom du formulaire de contact ne provoquent pas de défilement horizontal.
 
 Chaque moteur vérifie aussi un parcours tactile à 360 px. Pour exécuter ce parcours seul, lancez `node qa/browser.cjs webkit --touch` ou remplacez `webkit` par `chromium` ou `firefox`. Firefox simule les gestes sur une fenêtre de bureau. Chromium et WebKit utilisent la fenêtre mobile émulée. Les vérifications sur les moteurs de bureau ne couvrent pas les appareils mobiles réels. Sous Windows, WebKit ignore certains liens avec Tab. Le test place alors directement le focus sur ces liens.
+
+## Cadrage des miniatures
+
+Avec le même Chromium, lancez `node qa/thumbnails.cjs` pour contrôler les dimensions de chaque aperçu et de sa miniature. Après remplacement d’un aperçu, renseignez sa largeur et sa hauteur dans `previewSize` puis lancez `node qa/thumbnails.cjs --write` pour régénérer les miniatures des œuvres. Le côté long mesure 192 pixels. Le script laisse les portraits des photographes et les fichiers originaux intacts.

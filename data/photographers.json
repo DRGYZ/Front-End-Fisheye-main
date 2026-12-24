@@ -65,6 +65,7 @@
 		{
 			"id": 342550,
 			"photographerId": 82,
+			"previewSize": [549, 760],
 			"title": "Fashion Yellow Beach",
 			"description": "Modèle en tenue jaune sur le front de mer, sous un ciel bleu",
 			"image": "Fashion_Yellow_Beach.jpg",
@@ -75,6 +76,7 @@
 		{
 			"id": 8520927,
 			"photographerId": 82,
+			"previewSize": [608, 760],
 			"title": "Fashion Urban Jungle",
 			"description": "Modèle en robe verte assise sur les lignes jaunes d’un pont en ville",
 			"image": "Fashion_Urban_Jungle.jpg",
@@ -85,6 +87,7 @@
 		{
 			"id": 9025895,
 			"photographerId": 82,
+			"previewSize": [507, 760],
 			"title": "Fashion Pattern on a Pattern",
 			"description": "Portrait en robe rayée avec sac rouge devant un damier gris",
 			"image": "Fashion_Pattern_on_Pattern.jpg",
@@ -95,6 +98,7 @@
 		{
 			"id": 9275938,
 			"photographerId": 82,
+			"previewSize": [507, 760],
 			"title": "Wedding Gazebo",
 			"description": "Allée de mariage entre deux rangées de chaises blanches menant à un kiosque fleuri",
 			"image": "Event_WeddingGazebo.jpg",
@@ -105,6 +109,7 @@
 		{
 			"id": 2053494,
 			"photographerId": 82,
+			"previewSize": [760, 507],
 			"title": "Sparkles",
 			"description": "Couple de dos entouré de cierges magiques lors d’une fête de nuit",
 			"image": "Event_Sparklers.jpg",
@@ -115,6 +120,7 @@
 		{
 			"id": 7324238,
 			"photographerId": 82,
+			"previewSize": [760, 507],
 			"title": "18th Anniversary",
 			"description": "Table de fête avec des ballons dorés formant le nombre 18",
 			"image": "Event_18thAnniversary.jpg",
@@ -125,6 +131,7 @@
 		{
 			"id": 8328953,
 			"photographerId": 82,
+			"previewSize": [760, 428],
 			"title": "Wooden sculpture of a horse",
 			"description": "Tête de cheval sculptée dans un assemblage de bois, en plein air",
 			"scene": "La caméra se rapproche d’une tête de cheval en bois. Les morceaux qui dessinent la crinière et le museau se détachent sur le fond flou du parc.",
@@ -138,6 +145,7 @@
 		{
 			"id": 7502053,
 			"photographerId": 82,
+			"previewSize": [710, 760],
 			"title": "Triangle Man",
 			"description": "Peinture murale aux silhouettes colorées traversées par un triangle blanc",
 			"image": "Art_Triangle_Man.jpg",
@@ -148,6 +156,7 @@
 		{
 			"id": 8523492,
 			"photographerId": 82,
+			"previewSize": [760, 507],
 			"title": "Purple Tunnel",
 			"description": "Passage souterrain bordé de graffitis roses et violets",
 			"image": "Art_Purple_light.jpg",
@@ -158,6 +167,7 @@
 		{
 			"id": 75902334,
 			"photographerId": 82,
+			"previewSize": [760, 570],
 			"title": "Art Mine",
 			"description": "Motif peint d’oiseaux rouges et bleus aux yeux ronds",
 			"image": "Art_Mine.jpg",
@@ -169,6 +179,7 @@
 		{
 			"id": 73852953,
 			"photographerId": 925,
+			"previewSize": [507, 760],
 			"title": "8 Rows",
 			"description": "Vue de dessus de rameurs et de leurs avirons sur fond sombre",
 			"image": "Sport_2000_with_8.jpg",
@@ -179,6 +190,7 @@
 		{
 			"id": 92758372,
 			"photographerId": 925,
+			"previewSize": [505, 760],
 			"title": "Fashion Wings",
 			"description": "Deux personnes bras ouverts, l’une derrière l’autre, sur fond vert pâle",
 			"image": "Fashion_Wings.jpg",
@@ -189,6 +201,7 @@
 		{
 			"id": 32958383,
 			"photographerId": 925,
+			"previewSize": [507, 760],
 			"title": "Melody Red on Stripes",
 			"description": "Robe rouge déployée dans un escalier de rue",
 			"image": "Fashion_Melody_Red_on_Stripes.jpg",
@@ -199,6 +212,7 @@
 		{
 			"id": 928587383,
 			"photographerId": 925,
+			"previewSize": [760, 507],
 			"title": "Venture Conference",
 			"description": "Réunion autour d’une table face à un mur de notes colorées",
 			"image": "Event_VentureConference.jpg",
@@ -209,6 +223,7 @@
 		{
 			"id": 725639493,
 			"photographerId": 925,
+			"previewSize": [760, 428],
 			"title": "Product Pitch",
 			"description": "Présentation devant un public assis dans un espace aux murs de briques",
 			"image": "Event_ProductPitch.jpg",
@@ -219,6 +234,7 @@
 		{
 			"id": 23394384,
 			"photographerId": 925,
+			"previewSize": [739, 760],
 			"title": "Musical Festival Keyboard",
 			"description": "Concert en noir et blanc, musicienne derrière un clavier",
 			"image": "Event_KeyboardCheck.jpg",
@@ -229,6 +245,7 @@
 		{
 			"id": 87367293,
 			"photographerId": 925,
+			"previewSize": [507, 760],
 			"title": "Musical Festival Singer",
 			"description": "Artiste au micro sur scène sous une lumière jaune",
 			"image": "Event_Emcee.jpg",
@@ -239,6 +256,7 @@
 		{
 			"id": 593834784,
 			"photographerId": 925,
+			"previewSize": [509, 760],
 			"title": "Animal Majesty",
 			"description": "Cerf dans un parc en lumière dorée",
 			"image": "Animals_Majesty.jpg",
@@ -249,6 +267,7 @@
 		{
 			"id": 83958935,
 			"photographerId": 925,
+			"previewSize": [760, 428],
 			"title": "Cute puppy on sunset",
 			"description": "Chiot sur la plage à contre-jour au coucher du soleil en bord de mer",
 			"scene": "Sur le sable, un chiot noir et blanc secoue la tête, fait quelques pas puis se couche et mordille sa laisse. Le soleil se reflète sur la mer derrière lui.",
@@ -262,6 +281,7 @@
 		{
 			"id": 394583434,
 			"photographerId": 527,
+			"previewSize": [760, 428],
 			"title": "Rocky mountains from the air",
 			"description": "Crête de montagne entre une paroi grise et une pente dorée",
 			"scene": "La caméra survole la ligne de crête. À gauche, la roche plonge dans l’ombre. À droite, la lumière dessine de longues bandes dorées sur le versant.",
@@ -275,6 +295,7 @@
 		{
 			"id": 343423425,
 			"photographerId": 527,
+			"previewSize": [601, 760],
 			"title": "Outdoor Baths",
 			"description": "Baigneurs dans une eau bleu pâle entourée de roches et de vapeur",
 			"image": "Travel_Outdoor_Baths.jpg",
@@ -285,6 +306,7 @@
 		{
 			"id": 73434243,
 			"photographerId": 527,
+			"previewSize": [760, 428],
 			"title": "Road into the Hill",
 			"description": "Route sinueuse dans des collines couvertes d’herbes dorées",
 			"image": "Travel_Road_into_Hill.jpg",
@@ -295,6 +317,7 @@
 		{
 			"id": 23425523,
 			"photographerId": 527,
+			"previewSize": [760, 507],
 			"title": "Bridge into the Forest",
 			"description": "Pont de bois traversant une forêt dense",
 			"image": "Travel_Bridge_into_Forest.jpg",
@@ -305,6 +328,7 @@
 		{
 			"id": 23134513,
 			"photographerId": 527,
+			"previewSize": [760, 507],
 			"title": "Boat Wonderer",
 			"description": "Proue d’une barque en bois sur un lac entouré de montagnes",
 			"image": "Travel_Boat_Wanderer.jpg",
@@ -315,6 +339,7 @@
 		{
 			"id": 92352352,
 			"photographerId": 527,
+			"previewSize": [507, 760],
 			"title": "Portrait Sunkiss",
 			"description": "Portrait souriant avec chignon roux et rouge à lèvres vif",
 			"image": "Portrait_Sunkissed.jpg",
@@ -325,6 +350,7 @@
 		{
 			"id": 34513453,
 			"photographerId": 527,
+			"previewSize": [760, 760],
 			"title": "Shaw Portrait",
 			"description": "Portrait en noir et blanc, visage éclairé de côté sur fond noir",
 			"image": "Portrait_Shaw.jpg",
@@ -335,6 +361,7 @@
 		{
 			"id": 23523533,
 			"photographerId": 527,
+			"previewSize": [427, 760],
 			"title": "Alexandra",
 			"description": "Portrait de face en noir et blanc avec cheveux très courts et clairs",
 			"image": "Portrait_Alexandra.jpg",
@@ -345,6 +372,7 @@
 		{
 			"id": 525834234,
 			"photographerId": 527,
+			"previewSize": [505, 760],
 			"title": "Afternoon Break",
 			"description": "Portrait en noir et blanc, main sous le menton",
 			"image": "Portrait_AfternoonBreak.jpg",
@@ -356,6 +384,7 @@
 		{
 			"id": 623534343,
 			"photographerId": 243,
+			"previewSize": [760, 505],
 			"title": "Lonesome",
 			"description": "Silhouette solitaire sur un rocher au-dessus d’une vallée de montagne",
 			"image": "Travel_Lonesome.jpg",
@@ -366,6 +395,7 @@
 		{
 			"id": 625025343,
 			"photographerId": 243,
+			"previewSize": [505, 760],
 			"title": "Hillside Color",
 			"description": "Maisons colorées à flanc de falaise en bord de mer",
 			"image": "Travel_HillsideColor.jpg",
@@ -376,6 +406,7 @@
 		{
 			"id": 2525345343,
 			"photographerId": 243,
+			"previewSize": [507, 760],
 			"title": "Wednesday Portrait",
 			"description": "Portrait en noir et blanc, enfant allongé le menton entre les mains",
 			"image": "Portrait_Wednesday.jpg",
@@ -386,6 +417,7 @@
 		{
 			"id": 2523434634,
 			"photographerId": 243,
+			"previewSize": [571, 760],
 			"title": "Nora Portrait",
 			"description": "Portrait à lunettes sous une enseigne lumineuse rouge et bleue",
 			"image": "Portrait_Nora.jpg",
@@ -396,6 +428,7 @@
 		{
 			"id": 398847109,
 			"photographerId": 243,
+			"previewSize": [507, 760],
 			"title": "Raw Black Portrait",
 			"description": "Portrait en noir et blanc, menton levé sur fond sombre",
 			"image": "Portrait_Background.jpg",
@@ -406,6 +439,7 @@
 		{
 			"id": 2534342,
 			"photographerId": 243,
+			"previewSize": [507, 760],
 			"title": "Seaside Wedding",
 			"description": "Table de mariage en bord de mer avec serviettes rouges",
 			"image": "Event_SeasideWedding.jpg",
@@ -416,6 +450,7 @@
 		{
 			"id": 65235234,
 			"photographerId": 243,
+			"previewSize": [507, 760],
 			"title": "Boulder Wedding",
 			"description": "Couple en tenue de mariage entre de grands rochers",
 			"image": "Event_PintoWedding.jpg",
@@ -426,6 +461,7 @@
 		{
 			"id": 23523434,
 			"photographerId": 243,
+			"previewSize": [760, 507],
 			"title": "Benevides Wedding",
 			"description": "Mariage sous les arbres, couple entouré de voilages et de guirlandes lumineuses",
 			"image": "Event_BenevidesWedding.jpg",
@@ -436,6 +472,7 @@
 		{
 			"id": 5234343,
 			"photographerId": 243,
+			"previewSize": [760, 428],
 			"title": "Wild horses in the mountains",
 			"description": "Troupeau de chevaux au galop devant des montagnes enneigées",
 			"scene": "Des chevaux bruns, noirs et blancs galopent en groupe vers la droite. Ils passent de plus en plus près de la caméra, jusqu’à masquer les montagnes enneigées.",
@@ -449,6 +486,7 @@
 		{
 			"id": 95234343,
 			"photographerId": 243,
+			"previewSize": [569, 760],
 			"title": "Rainbow Bird",
 			"description": "Oiseau au plumage bleu et violet perché sur une branche",
 			"image": "Animals_Rainbow.jpg",
@@ -460,6 +498,7 @@
 		{
 			"id": 52343416,
 			"photographerId": 195,
+			"previewSize": [760, 507],
 			"title": "Japanese Tower, Kyoto",
 			"description": "Rue de Kyoto au crépuscule avec une pagode au fond",
 			"image": "Travel_Tower.jpg",
@@ -470,6 +509,7 @@
 		{
 			"id": 2523434,
 			"photographerId": 195,
+			"previewSize": [760, 475],
 			"title": "Sunset on Canals, Venice",
 			"description": "Canal de Venise bordé de palais sous un ciel rose au coucher du soleil",
 			"image": "Travel_SunsetonCanals.jpg",
@@ -480,6 +520,7 @@
 		{
 			"id": 95293534,
 			"photographerId": 195,
+			"previewSize": [760, 428],
 			"title": "Mountain and Lake",
 			"description": "Montagne et forêt reflétées dans les eaux calmes d’un lac",
 			"image": "Travel_OpenMountain.jpg",
@@ -490,6 +531,7 @@
 		{
 			"id": 356234343,
 			"photographerId": 195,
+			"previewSize": [530, 760],
 			"title": "City Bike and Stair, Paris",
 			"description": "Vélo au pied d’un escalier devant une façade parisienne",
 			"image": "Travel_Bike_and_Stair.jpg",
@@ -500,6 +542,7 @@
 		{
 			"id": 235234343,
 			"photographerId": 195,
+			"previewSize": [760, 507],
 			"title": "Adventure Door, India",
 			"description": "Vue sur la ville à travers une arche sculptée en Inde",
 			"image": "Travel_Adventure_Door.jpg",
@@ -510,6 +553,7 @@
 		{
 			"id": 6234234343,
 			"photographerId": 195,
+			"previewSize": [507, 760],
 			"title": "Contrast, St Petersburg",
 			"description": "Coupoles dorées à motifs devant le ciel bleu de Saint-Pétersbourg",
 			"image": "Architecture_Contrast.jpg",
@@ -520,6 +564,7 @@
 		{
 			"id": 6525666253,
 			"photographerId": 195,
+			"previewSize": [760, 507],
 			"title": "On a Hill, Tibet",
 			"description": "Village à flanc de montagne au Tibet",
 			"image": "Architecture_On_a_hill.jpg",
@@ -530,6 +575,7 @@
 		{
 			"id": 98252523433,
 			"photographerId": 195,
+			"previewSize": [760, 507],
 			"title": "Leaning Tower, Pisa",
 			"description": "Tour de Pise en contre-plongée avec rangées de colonnes",
 			"image": "Architecture_Dome.jpg",
@@ -540,6 +586,7 @@
 		{
 			"id": 9259398453,
 			"photographerId": 195,
+			"previewSize": [760, 428],
 			"title": "Drone shot of Buenos Aires highways",
 			"description": "Vue aérienne d’un échangeur autoroutier à Buenos Aires",
 			"scene": "Vue du ciel, une autoroute traverse Buenos Aires. L’échangeur sort du cadre et la vue s’élargit sur les rues en damier qui s’étendent jusqu’à l’horizon.",
@@ -553,6 +600,7 @@
 		{
 			"id": 3523523534,
 			"photographerId": 195,
+			"previewSize": [760, 509],
 			"title": "Corner Building and Blue Sky",
 			"description": "Façade rouge et blanche à l’angle de deux rues sous un ciel bleu",
 			"image": "Architecture_Corner_Room.jpg",
@@ -563,6 +611,7 @@
 		{
 			"id": 952343423,
 			"photographerId": 930,
+			"previewSize": [760, 428],
 			"title": "Tricks in the air",
 			"description": "Figure acrobatique dans un gymnase devant des tapis bleus",
 			"scene": "Dans un gymnase, une acrobate suspendue par une main tourne au-dessus du sol. Elle écarte les jambes, bascule en arrière et poursuit sa rotation devant des tapis bleus.",
@@ -576,6 +625,7 @@
 		{
 			"id": 235234343,
 			"photographerId": 930,
+			"previewSize": [503, 760],
 			"title": "Climber",
 			"description": "Escalade sous un surplomb rocheux",
 			"image": "Sport_Next_Hold.jpg",
@@ -586,6 +636,7 @@
 		{
 			"id": 235343222,
 			"photographerId": 930,
+			"previewSize": [760, 507],
 			"title": "Surfer",
 			"description": "Surfeur au creux d’une vague turquoise",
 			"image": "sport_water_tunnel.jpg",
@@ -596,6 +647,7 @@
 		{
 			"id": 7775342343,
 			"photographerId": 930,
+			"previewSize": [427, 760],
 			"title": "Skier",
 			"description": "Ski acrobatique, saut au-dessus de la neige sous un ciel bleu",
 			"image": "Sport_Sky_Cross.jpg",
@@ -606,6 +658,7 @@
 		{
 			"id": 9253445784,
 			"photographerId": 930,
+			"previewSize": [489, 760],
 			"title": "Race End",
 			"description": "Sprint sur une piste d’athlétisme rouge",
 			"image": "Sport_Race_End.jpg",
@@ -616,6 +669,7 @@
 		{
 			"id": 22299394,
 			"photographerId": 930,
+			"previewSize": [507, 760],
 			"title": "Jump!",
 			"description": "Saut en skateboard au-dessus d’une rampe en bord de mer",
 			"image": "Sport_Jump.jpg",
@@ -626,6 +680,7 @@
 		{
 			"id": 3452342633,
 			"photographerId": 930,
+			"previewSize": [505, 760],
 			"title": "White Light",
 			"description": "Verrière circulaire au-dessus de galeries blanches en spirale",
 			"image": "Architecture_White_Light.jpg",
@@ -636,6 +691,7 @@
 		{
 			"id": 939234243,
 			"photographerId": 930,
+			"previewSize": [760, 507],
 			"title": "Water on Modern Building",
 			"description": "Bâtiment ondulé aux reflets cuivrés au bord de l’eau",
 			"image": "Architecture_Water_on_Modern.jpg",
@@ -646,6 +702,7 @@
 		{
 			"id": 222959233,
 			"photographerId": 930,
+			"previewSize": [608, 760],
 			"title": "Horseshoe",
 			"description": "Façades courbes en noir et blanc encadrant le ciel",
 			"image": "Architecture_Horseshoe.jpg",
@@ -656,6 +713,7 @@
 		{
 			"id": 965933434,
 			"photographerId": 930,
+			"previewSize": [760, 507],
 			"title": "Cross Bar",
 			"description": "Ciel en croix entre quatre façades vitrées aux reflets orangés",
 			"image": "Architecture_Cross_Bar.jpg",
@@ -666,6 +724,7 @@
 		{
 			"id": 777723343,
 			"photographerId": 930,
+			"previewSize": [596, 760],
 			"title": "Connected Curves",
 			"description": "Passerelle courbe entre deux façades striées de bleu",
 			"image": "Architecture_Connected_Curves.jpg",

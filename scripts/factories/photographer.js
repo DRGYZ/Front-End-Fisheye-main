@@ -4,6 +4,7 @@ import { enableSwipe } from '../utils/swipe.js';
 import {
   dailyRate,
   mediaSources,
+  thumbnailSize,
   photographerSpecialty,
   portraitSources,
 } from '../catalogue.js';
@@ -32,7 +33,7 @@ function loadFrame(img, frame, lead = false) {
     img.src = thumbnail;
   } else {
     img.sizes = 'auto, (max-width: 760px) 38vw, 212px';
-    img.srcset = thumbnail + ' 192w, ' + preview + ' 760w';
+    img.srcset = thumbnail + ' ' + thumbnailSize(frame)[0] + 'w, ' + preview + ' ' + (frame.previewSize?.[0] ?? 760) + 'w';
     img.src = thumbnail;
   }
 }
