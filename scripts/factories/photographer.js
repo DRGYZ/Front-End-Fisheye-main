@@ -25,6 +25,11 @@ function loadFrame(img, frame, lead = false) {
   };
   if (lead) {
     img.src = preview;
+  } else if (navigator.connection?.saveData) {
+    // A dense display would otherwise request the 760px candidate even
+    // for a small side slot. Promotion to the main frame loads it on demand.
+    img.removeAttribute('srcset');
+    img.src = thumbnail;
   } else {
     img.sizes = 'auto, (max-width: 760px) 38vw, 212px';
     img.srcset = thumbnail + ' 192w, ' + preview + ' 760w';

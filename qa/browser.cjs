@@ -671,10 +671,26 @@ async function checkCatalogueRecovery(page) {
   }
 }
 
-async function checkDataSaver(page) {
+async function checkLightDirectory(page) {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'connection', { value: { saveData: true } })
   })
+  await page.goto(origin)
+  const side = page.locator('.triptych-thumb').first()
+  await side.scrollIntoViewIfNeeded()
+  await page.waitForFunction(() => document.querySelector('.triptych-thumb img')?.naturalWidth)
+  const thumb = await side.locator('img').evaluate(img => img.currentSrc)
+  assert(thumb.includes('/thumbs/'))
+  assert.equal(await side.locator('img').getAttribute('srcset'), null)
+  await side.click()
+  await page.waitForFunction(src => {
+    const lead = document.querySelector('.triptych-lead img')
+    return lead?.naturalWidth && lead.currentSrc === src
+  }, thumb.replace('/thumbs/', '/previews/'))
+}
+
+async function checkDataSaver(page) {
+  await checkLightDirectory(page)
   const originals = []
   page.on('request', request => {
     if (/\/photographers\/82\/.*\.jpg$/i.test(request.url())) originals.push(request.url())
@@ -950,6 +966,7 @@ async function run() {
       })
       if (touch) {
         await checkTouch(page)
+        await checkLightDirectory(page)
       } else {
         await check(page, width)
         await checkWorkSearch(page)
