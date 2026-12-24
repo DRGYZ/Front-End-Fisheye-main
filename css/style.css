@@ -1560,6 +1560,7 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   cursor: pointer;
 }
 #photo-zoom[aria-pressed=true] { background: #ffb7ab; color: #14171c; }
+.lightbox:has(#photo-zoom:not([hidden])) #lightbox-media:not(.zoomed) > img { cursor: zoom-in; }
 #lightbox-media.zoomed {
   overflow: auto;
   align-items: flex-start;

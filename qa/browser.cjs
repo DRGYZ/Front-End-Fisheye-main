@@ -849,6 +849,24 @@ async function checkDataSaver(page) {
   await page.waitForFunction(() => document.querySelector('#lightbox-media img')?.naturalWidth)
   const zoom = page.getByRole('button', { name: 'Zoom 2×' })
   const surface = page.locator('#lightbox-media')
+  const point = await surface.locator('img').evaluate(photo => {
+    const rect = photo.getBoundingClientRect()
+    const height = Math.min(rect.height, rect.width * photo.naturalHeight / photo.naturalWidth)
+    const width = height * photo.naturalWidth / photo.naturalHeight
+    const x = rect.x + rect.width / 2
+    const y = rect.y + rect.height / 2
+    return {
+      detail: [x, y - height * 0.12],
+      margin: rect.width - width > 4 ? [rect.x + 1, y] : [x, rect.y + 1],
+    }
+  })
+  await page.mouse.click(...point.margin)
+  assert.equal(await zoom.getAttribute('aria-pressed'), 'false')
+  await page.mouse.click(...point.detail)
+  await page.locator('#lightbox-media.zoomed:focus').waitFor()
+  const fraction = await surface.evaluate(el => (el.scrollTop + el.clientHeight / 2) / el.scrollHeight)
+  assert(Math.abs(fraction - 0.38) < 0.015, 'Center on the clicked detail, excluding letterboxing')
+  await page.keyboard.press('Escape')
   await zoom.press('Enter')
   await page.locator('#lightbox-media.zoomed:focus').waitFor()
   await audit(page, 'Zoom sur aperçu')
