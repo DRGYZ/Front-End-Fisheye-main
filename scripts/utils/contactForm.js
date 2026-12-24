@@ -1,4 +1,4 @@
-import { hasContent, mediaSources } from '../catalogue.js';
+import { hasContent, mediaSources, selectionPrice, workPrice } from '../catalogue.js';
 import { loadThumbnail, textElement } from './dom.js';
 import { projectBrief } from './projectBrief.js';
 import { closeOnBackdrop } from './dialog.js';
@@ -39,6 +39,7 @@ function noteField(work) {
   loadThumbnail(image, mediaSources(work));
   const name = textElement('span', '', work.title);
   name.lang = 'en';
+  name.append(textElement('small', '', workPrice(work)));
   const input = document.createElement('textarea');
   input.rows = 2;
   input.autocomplete = 'off';
@@ -78,6 +79,9 @@ function showReferences() {
   all.checked = works.length === total;
   all.indeterminate = works.length > 0 && works.length < total;
   document.getElementById('included-count').textContent = '· ' + works.length + ' / ' + total;
+  const price = document.getElementById('included-price');
+  price.hidden = !works.length;
+  price.textContent = works.length ? 'Prix des œuvres jointes · ' + selectionPrice(works) : '';
   references.hidden = !total;
   if (!works.length) references.textContent = 'Demande sans référence.';
   else if (total > 2) {

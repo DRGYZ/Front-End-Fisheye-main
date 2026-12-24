@@ -1327,6 +1327,8 @@ dialog::backdrop {
   padding-block: 6px;
 }
 #work-notes input { flex-shrink: 0; }
+#included-price { font-weight: 700; padding-top: .75rem; }
+#work-fields small { display: block; font-weight: 400; }
 #included-count { font-variant-numeric: tabular-nums; }
 #work-fields { container-type: inline-size; }
 #work-notes img { width: 76px; height: 76px; object-fit: contain; background: var(--surface-alt); }

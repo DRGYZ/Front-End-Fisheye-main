@@ -70,6 +70,8 @@ Dans la grille sans sélection, l’impression depuis le navigateur liste les œ
 
 Dans la visionneuse, « 2× » agrandit la photo chargée. Déplacez-la avec la souris, le doigt ou les flèches du clavier. Échap ou une seconde pression sur « 2× » rétablit la vue d’ensemble. Changer d’œuvre annule le zoom. En économie de données, le zoom utilise l’aperçu. « Voir l’original » charge la photo haute définition sans quitter le détail agrandi. Vous pouvez continuer à explorer l’aperçu pendant le téléchargement et réessayer si la connexion se coupe. Le bouton de zoom reste masqué sur les vidéos et les images de secours.
 
+Le montant en tête de la planche additionne les prix des œuvres, hors tarif journalier. Dans « Choisir et annoter les références », le montant suit les œuvres cochées sans modifier la planche. Ces prix indicatifs restent hors du texte de la demande.
+
 « Imprimer la planche » rassemble les références dans l’ordre choisi, avec leur titre, leur date, leur type et leur prix. La planche utilise les aperçus WebP, y compris les images fixes des vidéos. Le formulaire de contact et le lien de partage restent hors de la planche. Les en-têtes et pieds de page du navigateur peuvent inclure l’adresse du portfolio.
 
 « Revoir la sélection » ouvre uniquement les références du projet, dans l’ordre où vous les avez ajoutées. Même après un changement de filtre ou de tri, vous pouvez les parcourir ensemble. Si vous retirez une œuvre par erreur, sélectionnez-la à nouveau dans la visionneuse ou choisissez « Annuler le retrait » au-dessus de la grille. Elle retrouve sa place dans la planche, le lien et l’impression. Cette option reste disponible jusqu’à la prochaine modification de la sélection ou au rechargement de la page.

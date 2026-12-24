@@ -4,7 +4,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { directoryFrames, photographerTags, portfolioPath, mediaSources, portraitSources, validateCatalogue, videoInfo, workDetails } from '../scripts/catalogue.js';
+import { directoryFrames, photographerTags, portfolioPath, mediaSources, portraitSources, validateCatalogue, videoInfo, selectionPrice, workDetails } from '../scripts/catalogue.js';
 
 const root = new URL('../', import.meta.url);
 const catalogue = JSON.parse(await readFile(new URL('data/photographers.json', root), 'utf8'));
@@ -245,4 +245,12 @@ test('returning from global search can show an explicit work outside the selecte
   assert.deepEqual(ids('2525345343'), [623534343, 625025343, 2525345343]);
   assert.deepEqual(ids('342550'), [623534343, 625025343]);
   assert.deepEqual(ids(), [623534343, 625025343]);
+});
+
+test('board price sums only selected works and keeps cents', () => {
+  const board = new Set(catalogue.media.filter(work => work.photographerId === 243));
+  assert.match(selectionPrice(board), /^480\s€$/);
+  board.delete([...board].find(item => item.price === 60));
+  assert.match(selectionPrice(board), /^420\s€$/);
+  assert.match(selectionPrice([{ price: 4.25 }, { price: 1.21 }]), /^5,46\s€$/);
 });

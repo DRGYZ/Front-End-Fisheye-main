@@ -147,7 +147,8 @@ function webpName(filename) {
 const euro = new Intl.NumberFormat('fr-FR', {
   style: 'currency',
   currency: 'EUR',
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
 });
 
 // The catalogue has both day- and month-precision dates. Format in UTC so
@@ -166,6 +167,13 @@ export function videoInfo(media) {
 
 export function workPrice(work) {
   return euro.format(work.price);
+}
+
+// The photographer's day rate is independent of the works on a board.
+export function selectionPrice(works) {
+  let cents = 0;
+  for (const work of works) cents += Math.round(work.price * 100);
+  return euro.format(cents / 100);
 }
 
 export function workDetails(work) {

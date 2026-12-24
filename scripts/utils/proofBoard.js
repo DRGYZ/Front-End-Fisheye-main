@@ -1,5 +1,5 @@
 import { updateVisit } from './history.js';
-import { mediaSources, workDetails } from '../catalogue.js';
+import { mediaSources, selectionPrice, workDetails } from '../catalogue.js';
 import { setupShareLink, previewFallback, textElement } from './dom.js';
 import { restoreReferences, selectionLink } from './projectBrief.js';
 import { openLightbox } from './lightbox.js';
@@ -148,7 +148,7 @@ function syncProofs() {
   setBoardLink(selectionLink([...references], location.href));
   if (!references.size) boardLink.closest('details').open = false;
   document.getElementById('proof-count').textContent =
-    references.size + (references.size === 1 ? ' référence' : ' références');
+    references.size + (references.size === 1 ? ' référence' : ' références') + ' · ' + selectionPrice(references);
   const strip = document.getElementById('proof-strip');
   // The set keeps insertion order. Retain the other thumbnails on removal.
   document.getElementById('proof-notice').hidden = true;
@@ -164,7 +164,6 @@ function syncProofs() {
     remove.dataset.id = item.id;
     remove.setAttribute('aria-label', 'Retirer ' + item.title);
     const thumbnail = document.createElement('img');
-    // The contact sheet uses the full composition, unlike the cropped strip.
     const sources = mediaSources(item);
     previewFallback(thumbnail, sources.thumbnail, () => thumbnail.remove());
     thumbnail.src = sources.preview;
