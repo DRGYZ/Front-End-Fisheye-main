@@ -114,6 +114,7 @@ export function setupWorkSearch(photographers, media, directory) {
   const price = document.getElementById('search-price');
   const reset = document.getElementById('search-reset');
   let byPrice = false;
+  let shape = '';
   let results = [];
   let restored = false;
   const template = document.getElementById('search-hit');
@@ -133,17 +134,6 @@ export function setupWorkSearch(photographers, media, directory) {
   // covers only when the visitor first opens the empty search.
   function showSubjects() {
     if (examples.childElementCount) return;
-    for (const format of ['Vertical', 'Horizontal', 'Carré']) {
-      const total = search(format).length;
-      if (!total) continue;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'filter-pill';
-      button.dataset.shape = format;
-      button.textContent = format + ' · ' + total;
-      button.addEventListener('click', () => applyQuery(format));
-      formats.append(button);
-    }
     for (const [subject, cover] of [
       ['Mariage', 65235234], ['Lac', 95293534], ['En noir et blanc', 34513453],
       ['Vidéos', 394583434], ['Architecture', 777723343], ['Sport', 235343222],
@@ -168,7 +158,45 @@ export function setupWorkSearch(photographers, media, directory) {
     }
   }
 
-  function render(previous, photographer = '') {
+  // The same three controls launch a search or narrow the current
+  // artist's results. Keep their nodes in place for keyboard navigation.
+  const shapes = ['Vertical', 'Horizontal', 'Carré'];
+  for (const label of shapes) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'filter-pill';
+    button.dataset.shape = label;
+    button.addEventListener('click', () => {
+      if (!results.length) return applyQuery(label);
+      shape = shape === label ? '' : label;
+      showResults();
+    });
+    formats.append(button);
+  }
+
+  function refineFormat(matches) {
+    const counts = new Map();
+    const available = matches.length ? matches.map(entry => entry.work) : media;
+    for (const work of available) {
+      const format = workFormat(work);
+      counts.set(format, (counts.get(format) ?? 0) + 1);
+    }
+    formats.hidden = matches.length > 0 && counts.size < 2;
+    if (formats.hidden || !matches.length || !shapes.includes(shape)) shape = '';
+    for (const button of formats.children) {
+      const label = button.dataset.shape;
+      const count = counts.get(label.toLowerCase()) ?? 0;
+      button.hidden = !count;
+      if (!count && shape === label) shape = '';
+      button.textContent = label + ' · ' + count;
+      if (matches.length) button.setAttribute('aria-pressed', String(shape === label));
+      else button.removeAttribute('aria-pressed');
+    }
+    return shape ? matches.filter(entry => workFormat(entry.work) === shape.toLowerCase()) : matches;
+  }
+
+  function render(previous, photographer = '', format = '') {
+    shape = format;
     results = search(input.value, previous);
     restored = Boolean(previous);
     const totals = new Map();
@@ -191,7 +219,10 @@ export function setupWorkSearch(photographers, media, directory) {
     applyQuery('');
     if (history.state?.searchResults) updateVisit(location.href, { ...history.state, searchResults: null });
   });
-  artist.addEventListener('change', showResults);
+  artist.addEventListener('change', () => {
+    shape = '';
+    showResults();
+  });
   price.addEventListener('click', () => {
     byPrice = !byPrice;
     showResults();
@@ -199,9 +230,10 @@ export function setupWorkSearch(photographers, media, directory) {
 
   function showResults() {
     artist.nextElementSibling.textContent = artist.selectedOptions[0].textContent;
-    const matches = artist.value
+    const byArtist = artist.value
       ? results.filter(entry => String(entry.work.photographerId) === artist.value)
       : results.slice();
+    const matches = refineFormat(byArtist);
     // Stable ties retain catalogue order. Don't mutate the original list
     // when the visitor switches back or narrows the search to one artist.
     price.hidden = !matches.some(entry => entry.work.price !== matches[0].work.price);
@@ -218,7 +250,7 @@ export function setupWorkSearch(photographers, media, directory) {
       return button;
     }));
     reset.hidden = !restored && !input.value && !byPrice;
-    formats.hidden = examples.hidden = total > 0;
+    examples.hidden = total > 0;
     if (!total) showSubjects();
     count.textContent = restored ? 'Résultats précédents · ' + total
       : !input.value.trim() ? media.length + ' œuvres à explorer'
@@ -259,14 +291,14 @@ export function setupWorkSearch(photographers, media, directory) {
     const link = event.target.closest('a');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const ids = results.map(entry => workKey(entry.work));
-    updateVisit(location.href, { ...history.state, searchResults: { ids, active: link.dataset.work, artist: artist.value, byPrice } });
+    updateVisit(location.href, { ...history.state, searchResults: { ids, active: link.dataset.work, artist: artist.value, byPrice, shape } });
   });
 
   closeOnBackdrop(dialog);
   const open = document.getElementById('open-search');
   open.addEventListener('click', () => {
     rowCache.clear();
-    render(undefined, artist.value);
+    render(undefined, artist.value, shape);
     dialog.showModal();
     input.select();
   });
@@ -307,7 +339,7 @@ export function setupWorkSearch(photographers, media, directory) {
   if (Array.isArray(saved?.ids) && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
     input.value = '';
     byPrice = saved.byPrice === true;
-    render(new Set(saved.ids), saved.artist);
+    render(new Set(saved.ids), saved.artist, saved.shape);
     const selected = Array.from(hits.querySelectorAll('a')).find(link => link.dataset.work === saved.active);
     if (selected) {
       open.focus({ preventScroll: true });

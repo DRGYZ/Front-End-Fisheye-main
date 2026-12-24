@@ -331,7 +331,7 @@ img, svg, video { display: block; max-width: 100%; }
   gap: 8px;
   margin-bottom: 12px;
 }
-#search-formats button {
+#search-formats button:not([hidden]) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -342,6 +342,9 @@ img, svg, video { display: block; max-width: 100%; }
   color: var(--ink);
   overflow-wrap: anywhere;
 }
+#search-formats button[aria-pressed="true"] { color: var(--accent-ink); }
+#search-formats:has([aria-pressed]) { gap: 5px; margin-bottom: 6px; }
+#search-formats button[aria-pressed] { padding-inline: 8px; gap: 5px; }
 #search-formats button::before {
   content: "";
   flex: none;
