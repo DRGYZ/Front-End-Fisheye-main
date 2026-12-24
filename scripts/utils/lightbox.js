@@ -20,6 +20,29 @@ const next = document.getElementById('lightbox-next');
 const manualLink = document.getElementById('work-link');
 const share = document.getElementById('share-work');
 
+// Print the open work independently of the selection. Reuse the loaded
+// source so zoom and data saving still apply when returning to the viewer.
+window.addEventListener('beforeprint', () => {
+  if (!dialog.open || document.querySelector('.work-print')) return;
+  const figure = document.createElement('figure');
+  figure.className = 'work-print';
+  const asset = mediaContainer.querySelector('img, video');
+  const media = mediaItems[activeIndex];
+  if (asset) {
+    const image = new Image();
+    image.alt = media.description;
+    image.src = asset.poster || asset.currentSrc || asset.src;
+    figure.append(image);
+  }
+  const caption = document.createElement('figcaption');
+  const kind = media.video ? 'Affiche vidéo' : 'Photographie';
+  const details = document.getElementById('lightbox-details').textContent;
+  caption.textContent = [media.title, kind, details, !asset && media.description].filter(Boolean).join(' · ');
+  figure.append(caption);
+  document.getElementById('portfolio').prepend(figure);
+  window.addEventListener('afterprint', () => figure.remove(), { once: true });
+});
+
 // WebKit limits history writes across the whole page. Keep ordinary steps
 // synchronous, but coalesce held arrows so closing can still clear the URL.
 let addressTimer;

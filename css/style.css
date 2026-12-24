@@ -1890,7 +1890,23 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
 
 #proof-strip :is(strong, small) { display: none; }
 
+.work-print { display: none; }
+
 @media print {
+  #portfolio:has(.work-print) > :not(.work-print) { display: none !important; }
+  .work-print {
+    display: block;
+    margin: 5mm 0 0;
+    padding-top: 5mm;
+    border-top: 1pt solid;
+    text-align: center;
+    font: 500 11pt/1.5 var(--font-sans);
+  }
+  .work-print img { width: 100%; height: 175mm; object-fit: contain; margin-bottom: 4mm; }
+  @media (orientation: landscape) {
+    .work-print img { height: 125mm; }
+  }
+
   /* A contact draft is private, even with no references selected. */
   #contact-modal, #lightbox { display: none !important; }
 
