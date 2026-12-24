@@ -42,6 +42,7 @@ function noteField(work) {
   name.append(textElement('small', '', workPrice(work)));
   const input = document.createElement('textarea');
   input.rows = 2;
+  input.dir = 'auto';
   input.autocomplete = 'off';
   input.name = 'note-' + work.id;
   input.setAttribute('aria-label', 'Note sur ' + work.title);

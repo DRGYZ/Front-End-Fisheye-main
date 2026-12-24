@@ -521,13 +521,16 @@ async function checkBrief(page, { workId, title }, { sharedSelection }) {
     await page.setViewportSize(view)
   }
   for (const [id, value] of Object.entries({
-    'first-name': 'Ada', 'last-name': 'Test', email: 'demo@example.org', message: 'Test <studio>',
+    'first-name': 'ليلى (Léa)', 'last-name': 'منصور', email: 'demo@example.org', message: 'Test <studio>\nصورة؟',
   })) await page.locator('#' + id).fill(value)
   await page.locator('#contact-form button[type=submit]').click()
   await page.mouse.click(2, 2)
   assert(await page.locator('#contact-review').isVisible())
   const brief = await page.locator('#contact-preview').innerText()
-  assert(brief.includes('Test <studio>'))
+  assert(brief.includes('Test <studio>\nصورة؟'))
+  assert(brief.includes('ليلى (Léa) منصور · demo@example.org'))
+  assert.equal(await page.locator('#first-name').evaluate(el => getComputedStyle(el).direction), 'rtl')
+  assert.equal(await page.locator('#contact-preview').evaluate(el => getComputedStyle(el).unicodeBidi), 'plaintext')
   assert(brief.includes('Lumière <douce>'))
   // Some Windows engines return native line endings for selected text.
   const selectedBrief = () => page.evaluate(() => getSelection().toString().replaceAll('\r\n', '\n'))
