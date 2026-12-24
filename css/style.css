@@ -1604,6 +1604,15 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
 }
 .filter-pill:disabled { opacity: .55; cursor: default; }
 
+#proof-undo {
+  text-wrap: balance;
+  min-height: 44px;
+  max-width: 100%;
+  margin-bottom: 22px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
 .proofs {
   display: flex;
   align-items: center;
@@ -1789,7 +1798,7 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   body:has(.profile) > :not(main),
   .profile > :not(#photographer-info, #portfolio, #profile-status),
   #photographer-info :not(.profile-copy, .profile-title),
-  .gallery-toolbar, .portfolio-totals,
+  .gallery-toolbar, .portfolio-totals, #proof-undo,
   #portfolio:has(.proofs:not([hidden])) #media-gallery,
   .proofs > :not(div), .proofs p, #proof-strip span { display: none !important; }
   .profile, #photographer-info, #portfolio, .proofs {

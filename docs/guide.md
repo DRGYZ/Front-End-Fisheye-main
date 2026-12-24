@@ -38,7 +38,7 @@ Sans sélection, l’impression depuis le navigateur liste les œuvres affichée
 
 « Imprimer la planche » rassemble les références dans l’ordre choisi, avec leur titre, leur date, leur type et leur prix. La planche utilise les aperçus WebP, y compris les images fixes des vidéos. Le formulaire de contact et le lien de partage restent hors de la planche. Les en-têtes et pieds de page du navigateur peuvent inclure l’adresse du portfolio.
 
-« Revoir la sélection » ouvre uniquement les références du projet, dans l’ordre où vous les avez ajoutées. Même après un changement de filtre ou de tri, vous pouvez les parcourir ensemble. Si vous retirez une œuvre par erreur, vous pouvez la rétablir avant de fermer la visionneuse.
+« Revoir la sélection » ouvre uniquement les références du projet, dans l’ordre où vous les avez ajoutées. Même après un changement de filtre ou de tri, vous pouvez les parcourir ensemble. Si vous retirez une œuvre par erreur, sélectionnez-la à nouveau dans la visionneuse ou choisissez « Annuler le retrait » au-dessus de la grille. Elle retrouve sa place dans la planche, le lien et l’impression. Cette option reste disponible jusqu’à la prochaine modification de la sélection ou au rechargement de la page.
 
 ### Ordre des références
 

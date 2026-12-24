@@ -10,12 +10,37 @@ const mediaFilters = document.getElementById('media-filters');
 const gallery = document.getElementById('media-gallery');
 let references = new Set();
 
+// Keep one removal in memory only. Selecting that same work in the
+// viewer should also restore its place in the printed contact sheet.
+const undo = document.getElementById('proof-undo');
+let removal;
+function clearRemoval() {
+  removal = undefined;
+  undo.hidden = true;
+  undo.textContent = '';
+}
+
 function toggleReference(item) {
-  if (references.has(item)) references.delete(item);
-  else references.add(item);
+  if (references.has(item)) {
+    removal = { item, previous: new Set(references) };
+    references.delete(item);
+    undo.textContent = 'Annuler le retrait de «\u00a0' + item.title + '\u00a0»';
+    undo.hidden = false;
+  } else {
+    if (removal?.item === item) references = removal.previous;
+    else references.add(item);
+    clearRemoval();
+  }
   saveBoard();
   return references.has(item);
 }
+
+undo.addEventListener('click', () => {
+  if (!removal) return;
+  const { item } = removal;
+  toggleReference(item);
+  document.querySelector('#proof-strip [data-id="' + item.id + '"]').focus();
+});
 
 const panel = document.querySelector('.proofs');
 const boardLink = document.getElementById('proof-link');
@@ -52,6 +77,7 @@ const order = document.getElementById('proof-order');
 const orderStatus = order.querySelector('[role="status"]');
 
 function reorder(index, shift) {
+  clearRemoval();
   const items = [...references];
   const [moved] = items.splice(index, 1);
   const position = index + shift;
@@ -115,7 +141,7 @@ function syncProofs() {
   for (const button of strip.querySelectorAll('button')) {
     if (!toAdd.delete(button.dataset.id)) button.remove();
   }
-  for (const item of references) {
+  for (const [index, item] of [...references].entries()) {
     if (!toAdd.has(String(item.id))) continue;
     const remove = document.createElement('button');
     remove.type = 'button';
@@ -134,9 +160,9 @@ function syncProofs() {
     remove.addEventListener('click', () => {
       const next = remove.nextElementSibling || remove.previousElementSibling;
       toggleReference(item);
-      (next || mediaFilters.querySelector('[aria-pressed="true"]')).focus();
+      (next || undo).focus();
     });
-    strip.append(remove);
+    strip.insertBefore(remove, strip.children[index] ?? null);
   }
 
   syncProofButtons();
