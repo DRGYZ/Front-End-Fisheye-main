@@ -86,7 +86,10 @@
         </header>
         <label for="work-query">Sujet, titre ou photographe · tous portfolios</label>
         <input id="work-query" type="search" autocomplete="off" maxlength="100" autofocus>
-        <p id="search-count" role="status"></p>
+        <div class="search-refine">
+          <p id="search-count" role="status"></p>
+          <select id="search-artist" aria-label="Filtrer les résultats par photographe" autocomplete="off" hidden></select>
+        </div>
         <div id="search-suggestions" role="group" aria-label="Recherches proches"></div>
         <div class="search-examples" role="group" aria-label="Explorer par sujet"></div>
         <ul id="search-hits"></ul>

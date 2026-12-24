@@ -82,6 +82,9 @@ export function setupWorkSearch(photographers, media, directory) {
   const input = document.getElementById('work-query');
   const count = document.getElementById('search-count');
   const hits = document.getElementById('search-hits');
+  const artist = document.getElementById('search-artist');
+  let results = [];
+  let restored = false;
   const template = document.getElementById('search-hit');
   const search = createWorkSearch(photographers, media);
   const examples = dialog.querySelector('.search-examples');
@@ -122,10 +125,30 @@ export function setupWorkSearch(photographers, media, directory) {
     }
   }
 
-  function render(previous) {
-    const matches = search(input.value, previous);
+  function render(previous, photographer = '') {
+    results = search(input.value, previous);
+    restored = Boolean(previous);
+    const totals = new Map();
+    for (const { work } of results) {
+      const id = work.photographerId;
+      totals.set(id, (totals.get(id) ?? 0) + 1);
+    }
+    artist.hidden = totals.size < 2;
+    artist.replaceChildren(new Option('Tous les photographes', ''),
+      ...photographers.filter(person => totals.has(person.id)).map(person =>
+        new Option(person.name + ' · ' + totals.get(person.id), String(person.id))));
+    if (!artist.hidden && totals.has(Number(photographer))) artist.value = photographer;
+    showResults();
+  }
+
+  artist.addEventListener('change', showResults);
+
+  function showResults() {
+    const matches = artist.value
+      ? results.filter(entry => String(entry.work.photographerId) === artist.value)
+      : results;
     const total = matches.length;
-    const choices = !total && !previous ? relatedQueries(input.value, search) : [];
+    const choices = !total && !restored ? relatedQueries(input.value, search) : [];
     suggestions.replaceChildren(...choices.map(({ text, count }) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -136,11 +159,12 @@ export function setupWorkSearch(photographers, media, directory) {
     }));
     examples.hidden = total > 0;
     if (!total) showSubjects();
-    count.textContent = previous ? 'Résultats précédents · ' + total
+    count.textContent = restored ? 'Résultats précédents · ' + total
       : !input.value.trim() ? media.length + ' œuvres à explorer'
       : choices.length ? 'Aucune œuvre trouvée. Essayez une recherche plus large.'
       : !total ? 'Aucune œuvre trouvée. Essayez un autre mot.'
         : total === 1 ? '1 œuvre trouvée' : total + ' œuvres trouvées';
+    hits.scrollTop = 0;
     hits.replaceChildren(...matches.map(({ work, name, type, theme }) => {
       const row = template.content.firstElementChild.cloneNode(true);
       const link = row.querySelector('a');
@@ -160,14 +184,14 @@ export function setupWorkSearch(photographers, media, directory) {
   hits.addEventListener('click', event => {
     const link = event.target.closest('a');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const ids = Array.from(hits.querySelectorAll('a'), result => result.dataset.work);
-    updateVisit(location.href, { ...history.state, searchResults: { ids, active: link.dataset.work } });
+    const ids = results.map(entry => workKey(entry.work));
+    updateVisit(location.href, { ...history.state, searchResults: { ids, active: link.dataset.work, artist: artist.value } });
   });
 
   closeOnBackdrop(dialog);
   const open = document.getElementById('open-search');
   open.addEventListener('click', () => {
-    render();
+    render(undefined, artist.value);
     dialog.showModal();
     input.select();
   });
@@ -187,7 +211,14 @@ export function setupWorkSearch(photographers, media, directory) {
   hits.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const row = event.target.closest('li');
-    if (!row || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    if (!row) return;
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      const target = event.key === 'Home' ? hits.firstElementChild : hits.lastElementChild;
+      target.querySelector('a').focus();
+      return;
+    }
+    if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
     const destination = event.key === 'ArrowUp'
       ? row.previousElementSibling?.querySelector('a') ?? input
       : row.nextElementSibling?.querySelector('a');
@@ -200,7 +231,7 @@ export function setupWorkSearch(photographers, media, directory) {
   const saved = history.state?.searchResults;
   if (Array.isArray(saved?.ids) && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
     input.value = '';
-    render(new Set(saved.ids));
+    render(new Set(saved.ids), saved.artist);
     const selected = Array.from(hits.querySelectorAll('a')).find(link => link.dataset.work === saved.active);
     if (selected) {
       open.focus({ preventScroll: true });

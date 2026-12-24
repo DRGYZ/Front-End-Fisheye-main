@@ -368,7 +368,7 @@ img, svg, video { display: block; max-width: 100%; }
 }
 #work-search header { justify-content: space-between; margin-bottom: 16px; }
 #search-title { margin: 0; font: 500 1.65rem/1.1 var(--font-display); }
-#work-search label { font-size: 14px; font-weight: 600; }
+#work-search label { display: block; font-size: 14px; font-weight: 600; }
 #work-query {
   display: block;
   width: 100%;
@@ -380,7 +380,25 @@ img, svg, video { display: block; max-width: 100%; }
   border: 1px solid var(--ink-muted);
   font: inherit;
 }
-#search-count { margin: 12px 0 8px; color: var(--ink-muted); font: 13px/1.5 var(--font-mono); }
+.search-refine { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+#search-artist {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--ink-muted);
+  border-radius: 8px;
+}
+@media (min-height: 36rem) {
+  #work-search[open]:has(#search-hits li) { display: flex; flex-direction: column; }
+  #work-search > :not(#search-hits) { flex-shrink: 0; }
+  #search-hits:not(:empty) { overflow-y: auto; min-height: 9rem; }
+  #search-hits a:focus-visible { outline-offset: -2px; }
+}
+#search-count { margin: 0; color: var(--ink-muted); font: 13px/1.5 var(--font-mono); }
 #search-hits { padding: 0; list-style: none; margin: 0; }
 #search-hits a {
   display: grid;
