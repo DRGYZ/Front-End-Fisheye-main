@@ -228,18 +228,31 @@ export function setupWorkSearch(photographers, media, directory) {
       : !total ? 'Aucune œuvre trouvée. Essayez un autre mot.'
         : total === 1 ? '1 œuvre trouvée' : total + ' œuvres trouvées';
     hits.scrollTop = 0;
-    hits.replaceChildren(...matches.map(({ work, name, type, theme }) => {
-      const row = template.content.firstElementChild.cloneNode(true);
-      const link = row.querySelector('a');
-      link.href = portfolioPath(work.photographerId, directory(), work.id);
-      link.dataset.work = workKey(work);
-      const image = row.querySelector('img');
-      loadThumbnail(image, mediaSources(work));
-      row.querySelector('strong').textContent = work.title;
-      row.querySelector('small').textContent = [name, type, theme, workFormat(work), workPrice(work)].filter(Boolean).join(' · ');
-      row.querySelector('span span').textContent = work.scene || work.description;
-      return row;
-    }));
+    const rows = matches.map(resultRow);
+    if (hits.childElementCount !== rows.length || rows.some((row, i) => row !== hits.children[i])) {
+      hits.replaceChildren(...rows);
+    }
+  }
+
+  // The directory behind the modal is inert. Reuse its public links and
+  // decoded thumbnails for this search only, then rebuild on the next visit.
+  const rowCache = new Map();
+  function resultRow({ work, name, type, theme }) {
+    if (rowCache.has(work)) return rowCache.get(work);
+    const row = template.content.firstElementChild.cloneNode(true);
+    const link = row.querySelector('a');
+    link.href = portfolioPath(work.photographerId, directory(), work.id);
+    link.dataset.work = workKey(work);
+    const image = row.querySelector('img');
+    loadThumbnail(image, mediaSources(work), () => {
+      image.remove();
+      if (rowCache.get(work) === row) rowCache.delete(work);
+    });
+    row.querySelector('strong').textContent = work.title;
+    row.querySelector('small').textContent = [name, type, theme, workFormat(work), workPrice(work)].filter(Boolean).join(' · ');
+    row.querySelector('span span').textContent = work.scene || work.description;
+    rowCache.set(work, row);
+    return row;
   }
 
   // Save only public references on a same-tab visit. Never write the text
@@ -254,6 +267,7 @@ export function setupWorkSearch(photographers, media, directory) {
   closeOnBackdrop(dialog);
   const open = document.getElementById('open-search');
   open.addEventListener('click', () => {
+    rowCache.clear();
     render(undefined, artist.value);
     dialog.showModal();
     input.select();
@@ -304,7 +318,9 @@ export function setupWorkSearch(photographers, media, directory) {
     }
   }
   dialog.addEventListener('close', () => {
-    if (!dialog.open && history.state?.searchResults) {
+    if (dialog.open) return;
+    rowCache.clear();
+    if (history.state?.searchResults) {
       updateVisit(location.href, { ...history.state, searchResults: null });
     }
   });
