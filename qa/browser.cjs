@@ -235,7 +235,7 @@ async function check(page, width) {
   await page.locator('#proof-order li:last-child button:focus').press('Enter')
   assert.deepEqual(await ids(), originalOrder)
   await page.locator('#proof-order summary').click()
-  await page.locator('.proof-share summary').click()
+  await page.locator('.proofs .proof-share summary').click()
   const boardField = page.locator('#proof-link')
   await boardField.click()
   await page.waitForFunction(() => {
@@ -247,7 +247,17 @@ async function check(page, width) {
   const pair = page.locator('#diptych select')
   const pairIds = () => pair.evaluateAll(selects => selects.map(el => el.value))
   assert.deepEqual(await pairIds(), originalOrder)
+  const pairField = page.locator('#diptych-link')
+  assert.equal(await pairField.inputValue(), sharedSelection + '&vue=diptyque')
   await pair.first().selectOption(originalOrder[1])
+  await page.locator('#diptych summary').click()
+  await pairField.click()
+  await page.waitForFunction(() => {
+    const field = document.querySelector('#diptych-link')
+    return field.selectionStart === 0 && field.selectionEnd === field.value.length && field.value
+  })
+  const pairLink = await pairField.inputValue()
+  assert.equal(new URL(pairLink).searchParams.get('references'), [...originalOrder].reverse().join(','))
   assert.deepEqual(await pairIds(), [...originalOrder].reverse())
   await page.waitForFunction(() => {
     const images = [...document.querySelectorAll('#diptych img')]
@@ -450,6 +460,18 @@ async function check(page, width) {
   await page.reload()
   await page.locator('#proof-review').waitFor()
   assert.equal(await boardField.inputValue(), localLink)
+  await page.goto(pairLink)
+  await page.locator('#diptych[open]').waitFor()
+  assert.deepEqual(await pairIds(), [...originalOrder].reverse())
+  await page.keyboard.press('Escape')
+  await page.locator('#proof-pair:focus').waitFor()
+  await page.waitForURL(url => !url.searchParams.has('vue'))
+  await page.reload()
+  await page.locator('#proof-review').waitFor()
+  assert(await page.locator('#diptych').isHidden())
+  await page.goto(pairLink + '&vue=diptyque')
+  await page.locator('#proof-review').waitFor()
+  assert(await page.locator('#diptych').isHidden())
 }
 
 async function checkWorkSearch(page) {

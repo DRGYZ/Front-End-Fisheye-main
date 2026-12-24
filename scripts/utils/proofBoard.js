@@ -1,6 +1,6 @@
 import { updateVisit } from './history.js';
 import { mediaSources, workDetails } from '../catalogue.js';
-import { previewFallback, textElement } from './dom.js';
+import { selectOnFocus, previewFallback, textElement } from './dom.js';
 import { restoreReferences, selectionLink } from './projectBrief.js';
 import { openLightbox } from './lightbox.js';
 import { setupDiptych } from './diptych.js';
@@ -44,13 +44,7 @@ undo.addEventListener('click', () => {
 
 const panel = document.querySelector('.proofs');
 const boardLink = document.getElementById('proof-link');
-function selectBoardLink() {
-  requestAnimationFrame(() => {
-    if (document.activeElement === boardLink) boardLink.select();
-  });
-}
-boardLink.addEventListener('focus', selectBoardLink);
-boardLink.addEventListener('click', selectBoardLink);
+selectOnFocus(boardLink);
 
 document.getElementById('proof-print').addEventListener('click', () => window.print());
 const review = document.getElementById('proof-review');

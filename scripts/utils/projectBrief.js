@@ -23,6 +23,12 @@ export function selectionLink(works, pageUrl) {
   return link.href;
 }
 
+export function diptychLink(pair, pageUrl) {
+  const link = new URL(selectionLink(pair, pageUrl));
+  link.searchParams.set('vue', 'diptyque');
+  return link.href;
+}
+
 export function projectBrief(recipient, fields, works, pageUrl) {
   const references = works.map(work => {
     const note = fields['note-' + work.id]?.trim();

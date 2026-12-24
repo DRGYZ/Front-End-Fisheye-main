@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { projectBrief, restoreReferences } from '../scripts/utils/projectBrief.js';
+import { diptychLink, projectBrief, restoreReferences } from '../scripts/utils/projectBrief.js';
 
 const fields = { firstName: ' Ada ', lastName: ' Test', email: 'demo@example.org', message: ' Ligne 1\nLigne 2 ' };
 
@@ -29,4 +29,10 @@ test('notes follow work IDs and never enter a shared URL', () => {
   assert.ok(brief.includes('Image 2\n  https:'));
   assert.ok(brief.includes('Image 1\n  Cadrage\n  Lumière\n  https:'));
   assert.doesNotMatch(brief, /Oubliée|https:[^\n]*Cadrage/);
+});
+
+test('a diptych shares only the displayed pair in viewing order', () => {
+  const works = [3, 1, 2].map(id => ({ id, photographerId: 243, note: 'Private' }));
+  assert.equal(diptychLink([works[2], works[0]], 'https://example.org/studio/photographer.html?id=243&references=3,1,2&oeuvre=1#notes'),
+    'https://example.org/studio/photographer.html?id=243&references=2%2C3&vue=diptyque');
 });

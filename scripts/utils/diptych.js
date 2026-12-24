@@ -1,5 +1,7 @@
 import { mediaSources, workDetails } from '../catalogue.js';
-import { previewFallback } from './dom.js';
+import { selectOnFocus, previewFallback } from './dom.js';
+import { diptychLink } from './projectBrief.js';
+import { updateVisit } from './history.js';
 import { closeOnBackdrop } from './dialog.js';
 
 // Use the same uncropped previews as the printed board, including stills
@@ -26,6 +28,11 @@ export function setupDiptych(trigger, selection) {
   const choices = figures.map(figure => figure.querySelector('select'));
   let items = [];
   let positions = [];
+  const field = dialog.querySelector('#diptych-link');
+  function sharePair() {
+    field.value = diptychLink(positions.map(index => items[index]), location.href);
+  }
+  selectOnFocus(field);
 
   function choose(side, next) {
     const other = 1 - side;
@@ -37,6 +44,7 @@ export function setupDiptych(trigger, selection) {
     }
     positions[side] = next;
     display(figures[side], items[next]);
+    sharePair();
   }
 
   choices.forEach((select, side) => {
@@ -52,6 +60,7 @@ export function setupDiptych(trigger, selection) {
       select.selectedIndex = side;
       display(figures[side], items[side]);
     });
+    sharePair();
     trigger.focus({ preventScroll: true });
     dialog.showModal();
     dialog.scrollTop = 0;
@@ -60,6 +69,13 @@ export function setupDiptych(trigger, selection) {
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     items = [];
+    field.closest('details').open = false;
+    field.value = '';
+    const url = new URL(location.href);
+    if (url.searchParams.get('vue') === 'diptyque') {
+      url.searchParams.delete('vue');
+      updateVisit(url);
+    }
     for (const figure of figures) figure.querySelector('.diptych-frame').replaceChildren();
   });
 }

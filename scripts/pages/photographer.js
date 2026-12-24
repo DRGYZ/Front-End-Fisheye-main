@@ -335,7 +335,14 @@ async function init() {
       // focus to the board as we would for a freshly opened shared link.
       restoreBoard(edited.join(','), items, false);
     } else if (params.has('references')) {
-      const restored = restoreBoard(params.getAll('references').join(','), items, !target);
+      const boards = params.getAll('references');
+      const restored = restoreBoard(boards.join(','), items, !target);
+      const views = params.getAll('vue');
+      if (restored && !works.length && views.length === 1 && views[0] === 'diptyque' &&
+        boards.length === 1 && boards[0].split(',').length === 2) {
+        const pair = document.getElementById('proof-pair');
+        if (!pair.hidden) pair.click();
+      }
       if (!restored && requested === null) {
         status.textContent = 'Sélection introuvable. Voici le portfolio complet.';
         status.hidden = false;

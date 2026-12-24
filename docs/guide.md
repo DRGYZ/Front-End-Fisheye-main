@@ -44,7 +44,9 @@ Sans sélection, l’impression depuis le navigateur liste les œuvres affichée
 
 Une sélection partielle est signalée à l’ouverture. Les références absentes du portfolio et les doublons sont écartés. Le champ de partage conserve les œuvres disponibles dans l’ordre du lien.
 
-« Comparer deux œuvres » ouvre un diptyque des deux premières références. Sélectionnez une autre image dans chaque liste. Choisir celle du côté opposé inverse les positions. Les vidéos sont représentées par des images fixes. La planche, le lien et la demande conservent leur ordre.
+« Comparer deux œuvres » ouvre un diptyque des deux premières références. Sélectionnez une autre image dans chaque liste. Choisir celle du côté opposé inverse les positions. Les vidéos sont représentées par des images fixes. La planche, son lien et la demande conservent leur ordre.
+
+Dans « Partager ce diptyque », copiez le lien pour ouvrir directement les deux œuvres affichées dans l’ordre choisi. Les autres références et les annotations restent privées. Fermer le diptyque sur la page reçue laisse les deux références dans la planche.
 
 ![Diptyque de deux paysages de Mimi Keel](screenshots/diptyque.jpg)
 

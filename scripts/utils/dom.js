@@ -29,3 +29,13 @@ export function portraitFallback(image, name, thumbnail) {
     image.replaceWith(monogram);
   });
 }
+
+export function selectOnFocus(field) {
+  function selectLink() {
+    requestAnimationFrame(() => {
+      if (document.activeElement === field) field.select();
+    });
+  }
+  field.addEventListener('focus', selectLink);
+  field.addEventListener('click', selectLink);
+}
