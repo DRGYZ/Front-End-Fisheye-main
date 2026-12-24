@@ -54,6 +54,8 @@ Une sélection partielle est signalée à l’ouverture. Les références absent
 
 « Comparer deux œuvres » ouvre un diptyque des deux premières références. Sélectionnez une autre image dans chaque liste. Choisir celle du côté opposé inverse les positions. Les vidéos sont représentées par des images fixes. La planche, son lien et la demande conservent leur ordre.
 
+« Imprimer ce diptyque » et la commande d’impression du navigateur conservent uniquement la paire affichée, avec ses titres et le nom du photographe. Choisissez le format paysage pour les voir côte à côte, ou portrait pour les superposer. Fermez le diptyque pour imprimer la planche entière.
+
 Dans « Partager ce diptyque », copiez le lien pour ouvrir directement les deux œuvres affichées dans l’ordre choisi. Les autres références et les annotations restent privées. Fermer le diptyque sur la page reçue laisse les deux références dans la planche.
 
 ![Diptyque de deux paysages de Mimi Keel](screenshots/diptyque.jpg)

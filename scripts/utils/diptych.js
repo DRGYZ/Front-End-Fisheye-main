@@ -24,6 +24,7 @@ function display(figure, work) {
 
 export function setupDiptych(trigger, selection) {
   const dialog = document.getElementById('diptych');
+  dialog.querySelector('#diptych-print').addEventListener('click', () => window.print());
   const figures = [...dialog.querySelectorAll('figure')];
   const choices = figures.map(figure => figure.querySelector('select'));
   let items = [];
@@ -53,6 +54,7 @@ export function setupDiptych(trigger, selection) {
 
   trigger.addEventListener('click', () => {
     items = selection();
+    dialog.querySelector('.diptych-credit').textContent = document.querySelector('.profile-title').textContent;
     positions = [0, 1];
     choices.forEach((select, side) => {
       select.replaceChildren(...items.map((item, index) =>

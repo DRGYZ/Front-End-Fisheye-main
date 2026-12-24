@@ -1673,6 +1673,8 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   border-radius: var(--radius-card);
   margin: 0 0 22px;
 }
+.diptych-credit { display: none; }
+#diptych-print { margin-top: 12px; min-height: 44px; }
 #diptych {
   --inset: clamp(12px, 2vw, 28px);
   width: min(1200px, calc(100vw - 24px));
@@ -1885,9 +1887,49 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
 
 @media print {
   /* A contact draft is private, even with no references selected. */
-  #contact-modal, #lightbox, #diptych { display: none !important; }
+  #contact-modal, #lightbox { display: none !important; }
+
+  /* Print only the active pair in its visual order. The contact sheet
+     remains untouched and is available again when the dialog closes. */
+  body:has(#diptych[open]) > main,
+  #diptych :is(button, form, select, details) { display: none !important; }
+  #diptych[open] {
+    position: static;
+    width: 100%;
+    max-height: none;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    background: white;
+    color: black;
+  }
+  #diptych::backdrop { background: transparent; }
+  .diptych-head {
+    position: static;
+    margin: 0 0 5mm;
+    padding: 0 0 3mm;
+    border-bottom: 1pt solid;
+    background: white;
+  }
+  .diptych-head h2 { font-size: 19pt; }
+  .diptych-head h2::before { content: "FishEye · "; color: var(--accent-hover); }
+  .diptych-credit { display: block; font: 500 11pt var(--font-mono); }
+  .diptych-grid { flex-direction: column; gap: 7mm; }
+  .diptych-frame { margin: 0 0 2mm; background: white; }
+  .diptych-frame, .diptych-frame img { min-height: 0; height: 85mm; }
+  .diptych-grid figcaption { color: black; font-size: 9pt; text-align: center; }
+  .diptych-grid .sr-only {
+    position: static;
+    clip-path: none;
+    white-space: normal;
+    font: 700 11pt var(--font-sans);
+  }
+  @media (orientation: landscape) {
+    .diptych-grid { flex-direction: row; }
+    .diptych-frame, .diptych-frame img { height: 105mm; }
+  }
   body:has(.profile) { background: white; color: black; overflow: visible; }
-  body:has(.profile) > :not(main),
+  body:has(.profile) > :not(main, #diptych),
   .profile > :not(#photographer-info, #portfolio, #profile-status),
   #photographer-info :not(.profile-copy, .profile-title),
   .gallery-toolbar, .portfolio-totals, #proof-undo,
