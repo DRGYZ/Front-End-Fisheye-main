@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const engine = process.argv[2] ?? 'chromium'
+const motion = process.argv.includes('--motion')
 assert(['chromium', 'firefox', 'webkit'].includes(engine), 'Unknown browser engine')
 const browserType = require('playwright-core')[engine]
 
@@ -59,7 +60,13 @@ async function check(page, width) {
   const thumb = page.locator('.triptych-thumb').first()
   await thumb.press('Enter')
   assert(await thumb.evaluate(el => el.matches(':focus')))
-  assert.equal(await page.locator('.folio-card').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s')
+  // Exercise an element that really transitions, then restore the run's preference.
+  const transition = () => page.locator('.triptych-thumb').first().evaluate(el =>
+    getComputedStyle(el).transitionDuration.split(',').some(time => parseFloat(time) > 0))
+  assert.equal(await transition(), motion)
+  await page.emulateMedia({ reducedMotion: motion ? 'reduce' : 'no-preference' })
+  assert.equal(await transition(), !motion)
+  await page.emulateMedia({ reducedMotion: motion ? 'no-preference' : 'reduce' })
   const count = page.locator('#directory-count')
   assert(await count.isVisible())
   assert.match(await count.innerText(), /06 photographes\s+59 œuvres/)
@@ -155,7 +162,19 @@ async function check(page, width) {
   const prices = await page.locator('.media-sub').allTextContents()
   assert.match(prices[0], /60\s*€$/)
   assert.match(prices.at(-1), /65\s*€$/)
-  await page.locator('#sort-select').selectOption('title')
+  // Pause in the same task as the reorder. Even fast browsers must
+  // produce a stable paper layout while cards are still moving.
+  const sorted = await page.locator('#sort-select').evaluate(sort => {
+    sort.value = 'title'
+    sort.dispatchEvent(new Event('change'))
+    const moves = document.getAnimations().filter(a => a.effect.target.matches('.media-card'))
+    for (const move of moves) {
+      move.pause()
+      move.currentTime = 20
+    }
+    return moves.length
+  })
+  assert.equal(sorted > 0, motion)
   assert(await image.evaluate(el => el.isConnected))
   // Ctrl+P before selecting a work must not print a private draft.
   await page.locator('.profile-actions button').click()
@@ -164,7 +183,14 @@ async function check(page, width) {
   assert(await page.locator('#contact-modal').isHidden())
   assert(await page.locator('.media-title').first().isVisible())
   assert(await page.locator('.media-button').first().isHidden())
+  assert(await page.locator('.media-card').evaluateAll(cards =>
+    cards.every(card => getComputedStyle(card).transform === 'none')))
   await checkPaper(page, 'portfolio list')
+  if (motion) await page.evaluate(() => {
+    for (const card of document.querySelectorAll('.media-card')) {
+      for (const animation of card.getAnimations()) animation.finish()
+    }
+  })
   await page.emulateMedia({ media: 'screen' })
   assert.equal(await page.locator('#message').inputValue(), 'Brouillon privé')
   await page.keyboard.press('Escape')
@@ -1284,7 +1310,7 @@ async function run() {
         hasTouch: touch,
         isMobile: touch && engine !== 'firefox',
         deviceScaleFactor: touch ? 3 : 1,
-        reducedMotion: 'reduce',
+        reducedMotion: motion ? 'no-preference' : 'reduce',
       })
       page.setDefaultTimeout(5000)
       const errors = []
