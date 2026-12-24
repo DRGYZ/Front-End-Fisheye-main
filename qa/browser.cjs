@@ -37,6 +37,16 @@ async function audit(page, state) {
 }
 
 async function check(page, width) {
+  await checkDirectory(page, width)
+  await checkPortfolio(page, width)
+  const work = await checkWorkReview(page)
+  const selection = await checkProofBoard(page, width, work)
+  const board = await checkBrief(page, work, selection)
+  await checkSharedBoard(page, work, board, selection)
+  await checkSelectionHistory(page, selection)
+}
+
+async function checkDirectory(page, width) {
   await page.goto(origin)
   const spacing = await page.addStyleTag({ content:
     'html{font-size:150%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
@@ -153,6 +163,9 @@ async function check(page, width) {
   await page.locator('.back-link').click()
   await page.locator('#artiste-195 .folio-name a:focus').waitFor()
   assert.equal(await page.locator('[data-category="voyage-arch"]').getAttribute('aria-pressed'), 'true')
+}
+
+async function checkPortfolio(page, width) {
   await page.goto(origin + '/photographer.html?id=195')
   await page.locator('.media-title').first().waitFor()
   await page.evaluate(() => document.fonts.ready)
@@ -221,6 +234,9 @@ async function check(page, width) {
   assert.equal(await page.locator('#lightbox-media :is(img,video)').count(), 1)
   assert.equal(new URL(page.url()).searchParams.get('oeuvre'), await page.locator('.proof-toggle').nth(1).getAttribute('data-id'))
   await page.keyboard.press('Escape')
+}
+
+async function checkWorkReview(page) {
   const workId = await page.locator('.proof-toggle').first().getAttribute('data-id')
   await page.locator('.proof-toggle').first().click()
   const title = await page.locator('.media-title').first().innerText()
@@ -285,6 +301,10 @@ async function check(page, width) {
   await page.keyboard.press('Escape')
   await page.locator('#media-filters [aria-pressed=true]:focus').waitFor()
   assert(await review.isHidden())
+  return { workId, title, review }
+}
+
+async function checkProofBoard(page, width, { review, title }) {
   await page.locator('#sort-select').selectOption('title')
   await page.locator('.proof-toggle').first().click()
   await page.locator('.proof-toggle').nth(1).click()
@@ -448,6 +468,10 @@ async function check(page, width) {
   await checkPaper(page, 'contact sheet')
   await page.emulateMedia({ media: 'screen' })
   assert(await page.locator('#proof-print').isVisible())
+  return { originalOrder, boardField, sharedSelection, pairIds, pairLink }
+}
+
+async function checkBrief(page, { workId, title }, { sharedSelection }) {
   await page.locator('#proof-contact').click()
   await page.locator('#contact-title:focus').waitFor()
   assert((await page.locator('#contact-references').innerText()).includes(title))
@@ -531,6 +555,10 @@ async function check(page, width) {
   const board = brief.split('\n').find(line => line.includes('&references='))
   assert.equal(board, sharedSelection)
   assert(board.startsWith(origin + '/photographer.html?id=195&references=' + workId + '%2C'))
+  return board
+}
+
+async function checkSharedBoard(page, { workId, title, review }, board, { boardField }) {
   await page.goto(board + '&references=99999999')
   await page.locator('#proof-review:focus').waitFor()
   assert(await page.locator('#proof-notice').isVisible())
@@ -633,6 +661,9 @@ async function check(page, width) {
   await page.locator('#work-notes textarea').fill('Note confidentielle')
   const visit = await page.evaluate(() => JSON.stringify(history.state))
   assert(!visit.includes('Navigation privée') && !visit.includes('Note confidentielle'))
+}
+
+async function checkSelectionHistory(page, { originalOrder, boardField, pairIds, pairLink }) {
   await page.goto(origin)
   await page.goBack()
   await page.locator('#proof-review').waitFor()
