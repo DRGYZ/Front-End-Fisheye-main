@@ -48,23 +48,33 @@ window.addEventListener('beforeprint', () => {
 // WebKit limits history writes across the whole page. Keep ordinary steps
 // synchronous, but coalesce held arrows so closing can still clear the URL.
 let addressTimer;
+let pendingId;
+function flushAddress() {
+  if (pendingId === undefined) return;
+  clearTimeout(addressTimer);
+  const url = new URL(location.href);
+  if (pendingId === null) url.searchParams.delete('oeuvre');
+  else url.searchParams.set('oeuvre', pendingId);
+  pendingId = undefined;
+  if (url.href !== location.href) updateVisit(url);
+}
+
+// Keep the final frame when the visitor switches tabs or leaves mid-burst.
+window.addEventListener('pagehide', flushAddress);
+window.addEventListener('blur', flushAddress);
+
 let nextWrite = 0;
 function syncAddress(id) {
-  clearTimeout(addressTimer);
-  function write() {
-    const url = new URL(location.href);
-    if (id == null) url.searchParams.delete('oeuvre');
-    else url.searchParams.set('oeuvre', id);
-    if (url.href !== location.href) updateVisit(url);
-  }
+  pendingId = id;
   const now = performance.now();
   // Allow a short burst, then wait for the visitor to settle on a frame.
   if (id != null && nextWrite > now + 3200) {
-    addressTimer = setTimeout(write, 180);
+    clearTimeout(addressTimer);
+    addressTimer = setTimeout(flushAddress, 180);
     return;
   }
   nextWrite = Math.max(now, nextWrite) + 400;
-  write();
+  flushAddress();
 }
 
 // The same work can be revisited before a clipboard promise settles.

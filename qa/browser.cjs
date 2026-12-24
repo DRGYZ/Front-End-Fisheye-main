@@ -971,6 +971,19 @@ async function checkCatalogueRecovery(page) {
   assert.equal(await page.locator('#sort-select').inputValue(), 'popularity')
   assert(await page.locator('.media-title').count() > titles.length)
 
+  // Leave before the held-arrow debounce expires and return to the last frame.
+  const lastFrame = await page.evaluate(() => {
+    const next = document.querySelector('#lightbox-next')
+    for (let i = 0; i < 13; i++) next.click()
+    const title = document.querySelector('#lightbox-title').textContent
+    location.assign('/')
+    return title
+  })
+  await page.waitForURL(origin + '/')
+  await page.goBack()
+  await page.locator('#lightbox[open]').waitFor()
+  assert.equal(await page.locator('#lightbox-title').textContent(), lastFrame)
+
   const direct = origin + '/photographer.html?id=82&oeuvre=342550'
   await page.route('**/scripts/utils/lightbox.js', route => route.abort(), { times: 1 })
   await page.goto(direct)
