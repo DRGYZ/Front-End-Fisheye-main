@@ -139,14 +139,16 @@ function showAsset(media, requestOriginal = false) {
     });
   }
 
-  let preview = previewOnly;
+  // The thumbnail can still be cached when a larger file goes missing.
+  // Never escalate a failed preview to an original without consent.
+  const alternatives = previewOnly ? ['thumbnail'] : ['preview', 'thumbnail'];
   asset.addEventListener('error', () => {
     if (!mediaContainer.contains(asset)) return;
     notice.hidden = false;
-    if (media.image && !preview) {
-      preview = true;
-      message.textContent = 'Aperçu réduit';
-      asset.src = mediaSources(media).preview;
+    if (media.image && alternatives.length) {
+      const size = alternatives.shift();
+      message.textContent = size === 'preview' ? 'Aperçu réduit' : 'Miniature uniquement';
+      asset.src = mediaSources(media)[size];
       return;
     }
     if (media.video) {
@@ -160,7 +162,7 @@ function showAsset(media, requestOriginal = false) {
       asset.replaceWith(poster);
       if (focused) retry.focus({ preventScroll: true });
     } else {
-      message.textContent = 'Photo indisponible · ' + media.description;
+      message.textContent = (previewOnly ? 'Aperçu indisponible · ' : 'Photo indisponible · ') + media.description;
       asset.remove();
     }
   });

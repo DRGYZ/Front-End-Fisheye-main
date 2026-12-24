@@ -642,6 +642,23 @@ async function checkDataSaver(page) {
   await upgrade.waitFor()
   await page.waitForFunction(() => document.querySelector('#lightbox-media img[src$=".webp"]')?.naturalWidth)
   assert.equal(originals.length, 1)
+
+  const preview = '**/previews/82/Fashion_Yellow_Beach.webp'
+  const thumbnail = '**/thumbs/82/Fashion_Yellow_Beach.webp'
+  const offline = route => route.abort()
+  await page.route(preview, offline)
+  await page.reload()
+  await page.waitForFunction(() => document.querySelector('#lightbox-media img[src*="/thumbs/"]')?.naturalWidth)
+  await page.getByText('Miniature uniquement').waitFor()
+  await page.route(thumbnail, offline)
+  await page.reload()
+  await page.getByText(/Aperçu indisponible · Modèle/).waitFor()
+  assert.equal(originals.length, 1)
+  await page.unroute(preview, offline)
+  await page.unroute(thumbnail, offline)
+  await page.locator('#lightbox-media button').click()
+  await page.waitForFunction(() => document.querySelector('#lightbox-media img[src*="/previews/"]')?.naturalWidth)
+  assert.equal(originals.length, 1)
 }
 
 async function checkMediaRecovery(page) {
