@@ -252,11 +252,12 @@ img, svg, video { display: block; max-width: 100%; }
 .dir-title em { color: var(--accent); }
 
 .dir-lead {
-  margin: 10px 0 0;
+  margin: 0;
   font-size: 15px;
   line-height: 1.55;
   color: var(--ink-muted);
-  max-width: 32ch;
+  /* A ch-based width could push this onto another row when the font arrived. */
+  max-width: min(22rem, 34vw);
   align-self: center;
 }
 
@@ -289,6 +290,14 @@ img, svg, video { display: block; max-width: 100%; }
 #open-search:hover { background: var(--accent-hover); }
 #open-search svg { flex: none; }
 #directory-browser .filter-pill { border-radius: 3px; }
+@media (min-width: 621px) and (max-width: 1099px) {
+  #directory-browser .filter-pill { padding-inline: 9px; }
+}
+@media (min-width: 621px) and (max-width: 999px) {
+  #directory-filters { flex-basis: 100%; }
+  #directory-filters button, #directory-browser .filter-bar > button { flex-grow: 1; }
+  #open-search { margin-left: 0; }
+}
 @media (max-width: 620px) {
   #directory-browser .filter-bar, #directory-filters {
     display: grid;
@@ -531,6 +540,19 @@ img, svg, video { display: block; max-width: 100%; }
   border-top: 2px solid var(--ink);
   padding-block: 16px;
   overflow-wrap: anywhere;
+}
+
+/* Keep adjacent previews level when a name or tagline wraps. */
+@media (min-width: 761px) {
+  @supports (grid-template-rows: subgrid) {
+    .folio-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      grid-row: span 4;
+    }
+    .triptych { width: 100%; }
+  }
 }
 
 .folio-card:is(:hover, :focus-within) { border-color: var(--accent); }
@@ -1659,7 +1681,7 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
     padding-bottom: 0;
   }
   .folio-card { gap: 10px; }
-  .dir-lead { max-width: none; margin: 0; font-size: .875rem; }
+  .dir-lead { max-width: none; font-size: .875rem; }
   .profile-header {
     grid-template-columns: 1fr;
     padding: 20px;

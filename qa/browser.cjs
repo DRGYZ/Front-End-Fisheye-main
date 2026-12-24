@@ -45,6 +45,21 @@ async function check(page, width) {
   await spacing.evaluate(el => el.remove())
   const lead = page.locator('.triptych-lead').first()
   const label = await lead.innerText()
+  if (width === 1366) {
+    const viewport = page.viewportSize()
+    await page.evaluate(() => document.fonts.ready)
+    for (const tablet of [768, 1024]) {
+      await page.setViewportSize({ width: tablet, height: 900 })
+      assert(await page.evaluate(() => {
+        const heading = document.querySelector('.dir-title').getBoundingClientRect()
+        const lead = document.querySelector('.dir-lead').getBoundingClientRect()
+        const previews = Array.from(document.querySelectorAll('.folio-card .triptych'))
+        return heading.right < lead.left && previews.length === 6 &&
+          previews.every((photo, i) => i % 2 === 0 || photo.offsetTop === previews[i - 1].offsetTop)
+      }))
+    }
+    await page.setViewportSize(viewport)
+  }
   await page.waitForFunction(() => document.querySelector('.folio-avatar')?.src.includes('/thumbs/'))
   if (width === 320) {
     const distant = page.locator('.folio-card').last()
