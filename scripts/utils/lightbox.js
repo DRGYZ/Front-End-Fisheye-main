@@ -1,4 +1,4 @@
-import { loadThumbnail } from './dom.js';
+import { loadThumbnail, selectOnFocus } from './dom.js';
 import { bindLike } from './likes.js';
 import { updateVisit } from './history.js';
 import { workLink } from './projectBrief.js';
@@ -77,7 +77,9 @@ function setWork(id) {
   share.textContent = 'Copier le lien';
 }
 
+selectOnFocus(manualLink);
 share.addEventListener('click', async () => {
+  share.focus({ preventScroll: true });
   const work = mediaItems[activeIndex];
   const attempt = ++copyAttempt;
   const url = workLink(work, location.href);
@@ -86,11 +88,14 @@ share.addEventListener('click', async () => {
     if (attempt === copyAttempt && dialog.open) share.textContent = 'Lien copié';
   } catch {
     if (attempt !== copyAttempt || !dialog.open) return;
+    const stillSharing = document.activeElement === share;
     share.hidden = true;
     manualLink.hidden = false;
     manualLink.value = url;
-    manualLink.focus();
-    manualLink.select();
+    if (stillSharing) {
+      manualLink.focus();
+      manualLink.select();
+    }
   }
 });
 

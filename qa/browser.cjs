@@ -306,6 +306,14 @@ async function check(page, width) {
     navigator.clipboard.writeText = () => new Promise(resolve => { window.finishCopy = resolve })
   })
   await copyPair.press('Enter')
+  await page.evaluate(() => {
+    const summary = document.querySelector('#diptych summary')
+    summary.click()
+    summary.click()
+    window.finishCopy()
+  })
+  assert.equal(await copyStatus.innerText(), '')
+  await copyPair.press('Enter')
   await pair.first().selectOption(originalOrder[0])
   await pair.first().selectOption(originalOrder[1])
   await page.evaluate(() => window.finishCopy())
@@ -462,6 +470,23 @@ async function check(page, width) {
     return !document.querySelector('#work-link').hidden || document.activeElement.id !== 'choose-work'
   })
   assert.equal(interrupted, false)
+  // The visitor may continue working on this same photo while the
+  // permission prompt is pending. The fallback stays available on return.
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => new Promise((_, reject) => { window.rejectCopy = reject })
+  })
+  await page.locator('#share-work').press('Enter')
+  await page.locator('#choose-work').focus()
+  await page.evaluate(() => window.rejectCopy(new Error('denied')))
+  await page.locator('#work-link').waitFor()
+  assert(await page.locator('#choose-work').evaluate(el => el.matches(':focus')))
+  await page.locator('#work-link').click()
+  await page.waitForFunction(() => {
+    const field = document.querySelector('#work-link')
+    return field.selectionStart === 0 && field.selectionEnd === field.value.length && field.value
+  })
+  await page.locator('#lightbox-next').click()
+  await page.locator('#lightbox-prev').click()
   // Simulate denied clipboard access without writing to the system clipboard.
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
     value: { writeText: async () => { throw new Error('denied') } },

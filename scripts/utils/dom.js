@@ -30,6 +30,16 @@ export function portraitFallback(image, name, thumbnail) {
   });
 }
 
+export function selectOnFocus(field) {
+  function selectLink() {
+    requestAnimationFrame(() => {
+      if (document.activeElement === field) field.select();
+    });
+  }
+  field.addEventListener('focus', selectLink);
+  field.addEventListener('click', selectLink);
+}
+
 export function setupShareLink(field) {
   const panel = field.closest('details');
   const copy = panel.querySelector('button');
@@ -43,6 +53,8 @@ export function setupShareLink(field) {
     attempt++;
     status.textContent = '';
   }
+  // A fast close and reopen can share a single native toggle event.
+  panel.querySelector('summary').addEventListener('click', reset);
   panel.addEventListener('toggle', () => {
     if (!panel.open) reset();
   });
@@ -63,13 +75,7 @@ export function setupShareLink(field) {
     }
   });
 
-  function selectLink() {
-    requestAnimationFrame(() => {
-      if (document.activeElement === field) field.select();
-    });
-  }
-  field.addEventListener('focus', selectLink);
-  field.addEventListener('click', selectLink);
+  selectOnFocus(field);
 
   // The same pair can be restored while an older permission request is pending.
   return value => {
