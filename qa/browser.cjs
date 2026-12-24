@@ -287,6 +287,23 @@ async function check(page, width) {
   const pair = page.locator('#diptych select')
   const pairIds = () => pair.evaluateAll(selects => selects.map(el => el.value))
   assert.deepEqual(await pairIds(), originalOrder)
+  if (width === 320) {
+    const viewport = page.viewportSize()
+    for (const w of [480, 540, 568, 812]) {
+      await page.setViewportSize({ width: w, height: 320 })
+      assert(await page.locator('#diptych').evaluate(dialog => {
+        const [left, right] = [...dialog.querySelectorAll('figure img')]
+        const a = left.getBoundingClientRect()
+        const b = right.getBoundingClientRect()
+        return a.right <= b.left && a.top === b.top && a.top >= 0 &&
+          a.height >= 160 && a.bottom <= innerHeight && b.bottom <= innerHeight &&
+          [left, right].every(img => getComputedStyle(img).objectFit === 'contain') &&
+          dialog.scrollWidth <= dialog.clientWidth
+      }), 'Show both uncropped works side by side at ' + w)
+    }
+    await page.setViewportSize(viewport)
+    assert.deepEqual(await pairIds(), originalOrder)
+  }
   const pairField = page.locator('#diptych-link')
   assert.equal(await pairField.inputValue(), sharedSelection + '&vue=diptyque')
   await pair.first().selectOption(originalOrder[1])

@@ -1798,13 +1798,17 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   .diptych-frame img { height: clamp(130px, 50dvh - 182px, 360px); }
 }
 
-@media (min-width: 561px) and (max-height: 430px) {
+/* Short landscape screens need both works on one row, even below
+   the portrait breakpoint. Keep sharing and printing below the pair. */
+@media screen and (orientation: landscape) and (min-width: 420px) and (max-height: 560px) {
+  .diptych-grid { flex-direction: row; }
+  .diptych-grid select { font-size: .875rem; text-overflow: ellipsis; }
   #diptych { max-height: calc(100dvh - 8px); padding: 8px 12px; }
   .diptych-head { margin-bottom: 4px; }
   .diptych-head h2 { font-size: 1.5rem; }
   .diptych-frame { margin-block: 4px; }
   .diptych-frame, .diptych-frame img { min-height: 0; }
-  .diptych-frame img { height: max(110px, 100dvh - 210px); }
+  .diptych-frame img { height: clamp(100px, 100dvh - 152px, 60vw); }
 }
 
 #proof-order { min-width: 0; }
