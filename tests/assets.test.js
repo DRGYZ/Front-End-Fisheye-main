@@ -152,6 +152,22 @@ test('the monochrome collection excludes colour films of black and white animals
   assert.equal(search('chiot noir et blanc')[0].work.title, 'Cute puppy on sunset');
 });
 
+test('photographic shorthand combines with subjects and stays intact in suggestions', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  const hits = query => search(query).map(entry => entry.work.id);
+  for (const alias of ['N&B', 'n / b', 'monochromes', 'en monochrome']) {
+    assert.deepEqual(hits(alias), hits('en noir et blanc'));
+    assert.equal(hits('portraits ' + alias).length, 5);
+    assert.deepEqual(hits('chiot ' + alias), []);
+  }
+  assert.deepEqual(relatedQueries('lac N&B', search), [
+    { text: 'lac', count: 2 }, { text: 'N&B', count: 7 },
+  ]);
+  assert.deepEqual(hits('photos en format carré'), hits('photos carrées'));
+  assert.deepEqual(hits('vidéos en horizontal'), hits('vidéos horizontales'));
+  assert.deepEqual(hits('format vertical'), hits('vertical'));
+});
+
 test('all six films describe the action independently of their posters', () => {
   const films = catalogue.media.filter(work => work.video);
   assert.equal(films.length, 6);

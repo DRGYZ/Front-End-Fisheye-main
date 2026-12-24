@@ -561,10 +561,13 @@ async function checkWorkSearch(page) {
   await vertical.press('Enter')
   assert.equal(await hits.count(), 31)
   await page.locator('#work-query:focus').waitFor()
-  await hits.first().locator('img').evaluate(image => image.decode())
+  // Firefox may reject decode() before the first lazy request has begun.
+  await page.waitForFunction(() => document.querySelector('#search-hits img')?.naturalWidth > 0)
   assert(await hits.first().locator('img').evaluate(image =>
     image.naturalWidth < image.naturalHeight && getComputedStyle(image).objectFit === 'contain'))
-  await query.fill('photos carrées')
+  await query.fill('portraits N&B')
+  assert.equal(await hits.count(), 5)
+  await query.fill('photos en format carré')
   assert.equal(await hits.count(), 1)
   await query.fill('')
   for (const example of await examples.all()) {

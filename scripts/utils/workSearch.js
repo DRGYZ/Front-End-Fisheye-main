@@ -34,6 +34,24 @@ function searchWords(text) {
   return words(text).map(word => subjects.get(word) ?? word);
 }
 
+// Keep photographic terms together when offering a broader search.
+// Preserve the visitor's wording for the buttons, including accents.
+function queryTerms(query) {
+  const pattern = /\b(en\s+noir\s+et\s+blanc|(?:en\s+)?(?:monochromes?|n\s*[&/]\s*b))\b|[\p{L}\d][\p{L}\p{M}\d]*/giu;
+  const groups = [];
+  for (const [text, monochrome] of query.matchAll(pattern)) {
+    const [word] = searchWords(text);
+    // Ignore format qualifiers only when they introduce a known shape.
+    if (['vertical', 'horizontal', 'carre'].includes(word)) {
+      if (groups.at(-1)?.word === 'format') groups.pop();
+      if (groups.at(-1)?.word === 'en') groups.pop();
+    }
+    groups.push({ text, word, monochrome: Boolean(monochrome) });
+  }
+  const content = groups.filter(group => !articles.has(group.word));
+  return content.length ? content : groups;
+}
+
 // The supplied filenames identify the series even when the English title
 // does not mention it (e.g. Jump! belongs to Sport).
 const series = new Map([
@@ -56,13 +74,18 @@ export function createWorkSearch(photographers, media) {
   });
   return (query, previous) => {
     if (previous) return entries.filter(entry => previous.has(workKey(entry.work)));
-    const parts = searchWords(query);
-    const content = parts.filter(word => !articles.has(word));
-    const tokens = content.length ? content : parts;
-    if (!tokens.length) return [];
-    // “En noir et blanc” is a photographic treatment. A black and
-    // white animal in a colour film can still match “chiot noir et blanc”.
-    const monochromeOnly = /\ben noir et blanc\b/.test(parts.join(' '));
+    let monochromeOnly = false;
+    const tokens = [];
+    for (const group of queryTerms(query)) {
+      // A black and white animal in a colour film can still match
+      // “chiot noir et blanc”, unlike “chiot en noir et blanc”.
+      if (group.monochrome) {
+        monochromeOnly = true;
+      } else {
+        tokens.push(group.word);
+      }
+    }
+    if (!tokens.length && !monochromeOnly) return [];
     return entries.filter(({ terms, monochrome }) => (!monochromeOnly || monochrome) &&
       tokens.every(token => terms.some(term => token.length < 4 ? term === token : term.startsWith(token))));
   };
@@ -71,8 +94,7 @@ export function createWorkSearch(photographers, media) {
 // Relax one subject at a time, keeping the monochrome treatment intact.
 // Use the real search for counts, including plurals and prefix matches.
 export function relatedQueries(query, search) {
-  const subjects = query.match(/\ben\s+noir\s+et\s+blanc\b|[\p{L}\d][\p{L}\p{M}\d]*/giu) ?? [];
-  const terms = subjects.filter(subject => !articles.has(subject.toLowerCase()));
+  const terms = queryTerms(query).map(group => group.text);
   if (terms.length < 2) return [];
   const choices = new Set(terms.map((_, i) => terms.filter((_, j) => i !== j).join(' ')));
   return Array.from(choices, text => ({ text, count: search(text).length }))
