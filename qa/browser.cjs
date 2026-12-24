@@ -1215,8 +1215,21 @@ async function checkTouch(page) {
   assert.equal(await page.locator('#like-work').getAttribute('aria-pressed'), 'true')
   await page.setViewportSize({ width: 667, height: 320 })
   assert(await viewer.evaluate(el => el.scrollHeight <= el.clientHeight + 1))
-  assert((await page.locator('#lightbox-media').boundingBox()).height >= 160)
+  const media = page.locator('#lightbox-media')
+  const landscape = await media.boundingBox()
+  assert(landscape.height >= 270)
+  for (const selector of ['#photo-zoom', '#share-work', '#lightbox-close', '#lightbox-next', '#lightbox-prev']) {
+    const rect = await page.locator(selector).boundingBox()
+    assert(rect.x >= landscape.x + landscape.width && rect.height >= 44)
+  }
+  await page.locator('#photo-zoom').tap()
+  await page.locator('#lightbox-media.zoomed').waitFor()
   await page.setViewportSize({ width: 360, height: 820 })
+  await page.waitForFunction(() => {
+    const surface = document.querySelector('#lightbox-media.zoomed')
+    return surface && surface.scrollWidth > surface.clientWidth
+  })
+  await page.locator('#photo-zoom').tap()
   const close = page.locator('#lightbox-close')
   assert((await close.boundingBox()).width >= 44)
   await close.tap()
@@ -1230,14 +1243,15 @@ async function checkTouch(page) {
   await page.locator('#photo-zoom').waitFor()
   const enlarged = await page.addStyleTag({ content:
     'html{font-size:200%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
-  for (const [width, height] of [[320, 480], [480, 320], [520, 320]]) {
+  for (const [width, height] of [[320, 480], [480, 320], [520, 320], [568, 320], [844, 390]]) {
     await page.setViewportSize({ width, height })
     const zoom = page.locator('#photo-zoom')
     assert(await zoom.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientHeight >= 42))
     const rect = await zoom.boundingBox()
-    for (const id of ['#share-work', '#lightbox-close']) {
+    for (const id of ['#share-work', '#choose-work', '#lightbox-close']) {
       const other = await page.locator(id).boundingBox()
-      assert(rect.x + rect.width <= other.x || rect.x >= other.x + other.width || rect.y >= other.y + other.height)
+      assert(rect.x + rect.width <= other.x || rect.x >= other.x + other.width ||
+        rect.y >= other.y + other.height || rect.y + rect.height <= other.y, 'Zoom overlaps ' + id + ' at ' + width)
     }
   }
   await enlarged.evaluate(el => el.remove())
