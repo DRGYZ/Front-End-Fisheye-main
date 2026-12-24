@@ -168,8 +168,7 @@ export function setupWorkSearch(photographers, media, directory) {
     button.dataset.shape = label;
     button.addEventListener('click', () => {
       if (!results.length) return applyQuery(label);
-      shape = shape === label ? '' : label;
-      showResults();
+      setFormat(shape === label ? '' : label, artist.value);
     });
     formats.append(button);
   }
@@ -181,13 +180,11 @@ export function setupWorkSearch(photographers, media, directory) {
       const format = workFormat(work);
       counts.set(format, (counts.get(format) ?? 0) + 1);
     }
-    formats.hidden = matches.length > 0 && counts.size < 2;
-    if (formats.hidden || !matches.length || !shapes.includes(shape)) shape = '';
+    formats.hidden = !shape && matches.length > 0 && counts.size < 2;
     for (const button of formats.children) {
       const label = button.dataset.shape;
       const count = counts.get(label.toLowerCase()) ?? 0;
       button.hidden = !count;
-      if (!count && shape === label) shape = '';
       button.textContent = label + ' · ' + count;
       if (matches.length) button.setAttribute('aria-pressed', String(shape === label));
       else button.removeAttribute('aria-pressed');
@@ -196,15 +193,23 @@ export function setupWorkSearch(photographers, media, directory) {
   }
 
   function render(previous, photographer = '', format = '') {
-    shape = format;
     results = search(input.value, previous);
     restored = Boolean(previous);
+    setFormat(format, photographer);
+  }
+
+  // Count each filter against the other one. Keep an active filter
+  // removable even if the remaining works have just one artist or shape.
+  function setFormat(format, photographer) {
+    shape = shapes.includes(format) && results.some(({ work }) => workFormat(work) === format.toLowerCase())
+      ? format : '';
     const totals = new Map();
     for (const { work } of results) {
+      if (shape && workFormat(work) !== shape.toLowerCase()) continue;
       const id = work.photographerId;
       totals.set(id, (totals.get(id) ?? 0) + 1);
     }
-    artist.hidden = totals.size < 2;
+    artist.hidden = !results.some(({ work }) => work.photographerId !== results[0].work.photographerId);
     artist.replaceChildren(new Option('Tous les photographes', ''),
       ...photographers.filter(person => totals.has(person.id)).map(person =>
         new Option(person.name + ' · ' + totals.get(person.id), String(person.id))));
@@ -219,10 +224,7 @@ export function setupWorkSearch(photographers, media, directory) {
     applyQuery('');
     if (history.state?.searchResults) updateVisit(location.href, { ...history.state, searchResults: null });
   });
-  artist.addEventListener('change', () => {
-    shape = '';
-    showResults();
-  });
+  artist.addEventListener('change', showResults);
   price.addEventListener('click', () => {
     byPrice = !byPrice;
     showResults();
