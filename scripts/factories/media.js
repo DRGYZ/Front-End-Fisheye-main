@@ -49,7 +49,7 @@ export function mediaFactory(media, aboveFold = false) {
     return button;
   }
 
-  function getLightboxDOM() {
+  function getLightboxDOM({ previewOnly = false } = {}) {
     if (media.video) {
       const video = document.createElement('video');
       video.preload = 'none';
@@ -63,7 +63,7 @@ export function mediaFactory(media, aboveFold = false) {
     }
 
     const photo = document.createElement('img');
-    photo.src = sources.full;
+    photo.src = previewOnly ? sources.preview : sources.full;
     photo.alt = media.description;
     photo.decoding = 'async';
     return photo;

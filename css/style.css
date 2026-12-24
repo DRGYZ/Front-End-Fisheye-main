@@ -1438,6 +1438,16 @@ video + .media-notice:not([hidden]) { top: 8px; bottom: auto; }
   overflow-wrap: anywhere;
 }
 
+#load-original {
+  color: #ffb7ab;
+  background: transparent;
+  min-height: 36px;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
 #lightbox-details {
   display: block;
   font: 400 12px/1.4 var(--font-mono);

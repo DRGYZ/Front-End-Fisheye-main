@@ -30,6 +30,8 @@ Réorganisez la sélection pour préparer une planche imprimable. Les annotation
 
 [Voir une page portfolio](docs/screenshots/photographe.jpg)
 
+Lorsque le navigateur signale l’économie de données, la galerie affiche les aperçus. « Voir l’original » charge la photo en pleine résolution pour cette vue seulement. Le changement de photo réactive les aperçus.
+
 Le catalogue se trouve dans `data/photographers.json`. Les pages et interactions sont dans `scripts/`, les aperçus dans `assets/previews/` et les fichiers plein écran dans `assets/photographers/`.
 
 ## Vérifier en local

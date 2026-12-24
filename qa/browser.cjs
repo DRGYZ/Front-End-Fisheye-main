@@ -620,6 +620,30 @@ async function checkCatalogueRecovery(page) {
   }
 }
 
+async function checkDataSaver(page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true } })
+  })
+  const originals = []
+  page.on('request', request => {
+    if (/\/photographers\/82\/.*\.jpg$/i.test(request.url())) originals.push(request.url())
+  })
+  await page.goto(origin + '/photographer.html?id=82&oeuvre=342550')
+  const upgrade = page.locator('#load-original')
+  await upgrade.waitFor()
+  await page.waitForFunction(() => document.querySelector('#lightbox-media img')?.naturalWidth)
+  assert.deepEqual(originals, [])
+  await upgrade.press('Enter')
+  await page.waitForFunction(() => document.querySelector('#lightbox-media img[src$=".jpg"]')?.naturalWidth)
+  assert.equal(originals.length, 1)
+  assert.match(originals[0], /Fashion_Yellow_Beach/)
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowLeft')
+  await upgrade.waitFor()
+  await page.waitForFunction(() => document.querySelector('#lightbox-media img[src$=".webp"]')?.naturalWidth)
+  assert.equal(originals.length, 1)
+}
+
 async function checkMediaRecovery(page) {
   const largePreviews = '**/previews/**/*.webp'
   const missingLarge = route => route.abort()
@@ -863,6 +887,7 @@ async function run() {
         await checkWorkSearch(page)
         await checkCatalogueRecovery(page)
         await checkMediaRecovery(page)
+        await checkDataSaver(page)
       }
       assert.deepEqual(errors, [])
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

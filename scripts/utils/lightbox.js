@@ -92,10 +92,18 @@ function releaseVideo() {
   video.load();
 }
 
-function showAsset(media) {
+const original = document.getElementById('load-original');
+original.addEventListener('click', () => showAsset(mediaItems[activeIndex], true));
+
+function showAsset(media, requestOriginal = false) {
   releaseVideo();
-  const asset = mediaFactory(media).getLightboxDOM();
-  if (media.image) {
+  const previewOnly = Boolean(media.image && navigator.connection?.saveData && !requestOriginal);
+  if (document.activeElement === original && !previewOnly) {
+    document.getElementById('lightbox-close').focus({ preventScroll: true });
+  }
+  original.hidden = !previewOnly;
+  const asset = mediaFactory(media).getLightboxDOM({ previewOnly });
+  if (media.image && !previewOnly) {
     // Reuse the gallery preview until the full photo is ready, including
     // when the visitor moves on before the request finishes.
     const previewUrl = mediaSources(media).preview;
@@ -112,7 +120,7 @@ function showAsset(media) {
   retry.textContent = 'Réessayer';
   retry.addEventListener('click', () => {
     document.getElementById('lightbox-close').focus({ preventScroll: true });
-    showAsset(media);
+    showAsset(media, requestOriginal);
   });
   notice.append(message, retry);
   mediaContainer.replaceChildren(asset, notice);
@@ -131,7 +139,7 @@ function showAsset(media) {
     });
   }
 
-  let preview = false;
+  let preview = previewOnly;
   asset.addEventListener('error', () => {
     if (!mediaContainer.contains(asset)) return;
     notice.hidden = false;
