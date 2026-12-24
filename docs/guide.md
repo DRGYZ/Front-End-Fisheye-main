@@ -6,7 +6,7 @@
 
 ![L’annuaire des photographes](screenshots/directory.webp)
 
-« Chercher une œuvre » explore les six portfolios, quelle que soit la spécialité affichée. [Six vignettes](screenshots/sujets.png) lancent une recherche et indiquent le nombre de résultats. « En noir et blanc » cible le traitement photographique, même si certaines vidéos en couleur montrent des animaux noirs et blancs. Essayez « lac », « mariage Mimi », « sport » ou « vidéo montagne ».
+« Chercher une œuvre » explore les six portfolios, quelle que soit la spécialité affichée. [Six vignettes](screenshots/sujets.png) lancent une recherche et indiquent le nombre de résultats. « En noir et blanc » cible le traitement photographique, même si certaines vidéos en couleur montrent des animaux noirs et blancs. Choisissez un format ou combinez les mots, par exemple « photos verticales », « mariage horizontal » ou « vidéo montagne ». Les résultats montrent le cadrage entier de chaque miniature. Le champ `previewSize` indique la largeur et la hauteur de l’aperçu en pixels, pour la photo ou l’affiche du film. « Portrait » reste un sujet, indépendamment du format.
 
 Le prix de chaque œuvre figure sous son titre dans la recherche. Si les prix varient, « Prix ↑ » place les œuvres les moins chères en premier. Appuyez à nouveau pour retrouver l’ordre initial. Le bouton Précédent retrouve aussi ce tri. Dans un portfolio où les prix diffèrent, « Trier par » propose « Prix croissant » indépendamment du classement de la recherche. Le tarif journalier concerne le travail du photographe.
 

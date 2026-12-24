@@ -557,6 +557,16 @@ async function checkWorkSearch(page) {
   const examples = page.locator('.search-examples button')
   assert.equal(await examples.count(), 6)
   await audit(page, 'Sujets')
+  const vertical = page.locator('#search-formats button').filter({ hasText: 'Vertical' })
+  await vertical.press('Enter')
+  assert.equal(await hits.count(), 31)
+  await page.locator('#work-query:focus').waitFor()
+  await hits.first().locator('img').evaluate(image => image.decode())
+  assert(await hits.first().locator('img').evaluate(image =>
+    image.naturalWidth < image.naturalHeight && getComputedStyle(image).objectFit === 'contain'))
+  await query.fill('photos carrées')
+  assert.equal(await hits.count(), 1)
+  await query.fill('')
   for (const example of await examples.all()) {
     const total = Number(await example.locator('small').innerText())
     const subject = await example.locator('span').innerText()

@@ -55,7 +55,7 @@ test('catalogue records have unambiguous references and usable sorting data', ()
   assert.equal(validateCatalogue(catalogue), catalogue);
   const photo = catalogue.media[0];
   const check = changes => validateCatalogue({ ...catalogue, media: [{ ...photo, ...changes }] });
-  for (const changes of [{ likes: '2' }, { photographerId: 0 }, { date: null },
+  for (const changes of [{ previewSize: [128, 0] }, { previewSize: 'square' }, { likes: '2' }, { photographerId: 0 }, { date: null },
     { title: '' }, { title: '\u3164' }, { description: '\u200b' }, { description: ' ' }, { video: 'duplicate.mp4' }, { image: undefined }]) {
     assert.throws(() => check(changes), /Œuvre/);
   }
@@ -182,4 +182,21 @@ test('nearby queries preserve French wording and count only actual alternatives'
   ]);
   assert.deepEqual(relatedQueries('lac xyzzy qqqq', search), []);
   assert.deepEqual(relatedQueries('la photo', search), []);
+});
+
+test('format queries match the whole frame and preserve portrait as a subject', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  for (const [format, adjective, total] of [
+    ['horizontal', 'horizontales', 27], ['vertical', 'verticales', 31], ['carré', 'carrées', 1],
+  ]) {
+    const hits = search(format);
+    assert.equal(hits.length, total);
+    assert.deepEqual(search('photos ' + adjective), hits.filter(entry => entry.work.image));
+    assert(hits.every(({ work: { previewSize: [w, h] } }) =>
+      (w > h ? 'horizontal' : w === h ? 'carré' : 'vertical') === format));
+  }
+  assert.equal(search('vidéos horizontales').length, 6);
+  assert.equal(search('vidéos verticales').length, 0);
+  assert.equal(search('mariage horizontal').length, 1);
+  assert.notDeepEqual(search('portrait'), search('vertical'));
 });

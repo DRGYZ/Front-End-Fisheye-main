@@ -1,6 +1,6 @@
 import { loadThumbnail } from './dom.js';
 import { updateVisit } from './history.js';
-import { mediaSources, portfolioPath, workPrice } from '../catalogue.js';
+import { mediaSources, portfolioPath, workFormat, workPrice } from '../catalogue.js';
 import { closeOnBackdrop } from './dialog.js';
 
 function words(text) {
@@ -19,6 +19,14 @@ for (const word of [
   'montagne', 'lac', 'pont', 'concert', 'plage', 'ville', 'rue', 'tour',
   'chien', 'chiot', 'modele', 'femme', 'homme', 'enfant', 'couple', 'arbre',
 ]) subjects.set(word + 's', word);
+
+for (const [format, variants] of [
+  ['vertical', ['verticale', 'verticales', 'verticaux']],
+  ['horizontal', ['horizontale', 'horizontales', 'horizontaux']],
+  ['carre', ['carree', 'carrees', 'carres']],
+]) {
+  for (const word of variants) subjects.set(word, format);
+}
 
 const articles = new Set(['le', 'la', 'les', 'du', 'de', 'des', 'un', 'une', 'au', 'aux', 'd', 'l']);
 
@@ -42,7 +50,7 @@ export function createWorkSearch(photographers, media) {
     const name = names.get(work.photographerId);
     const type = work.video ? 'Vidéo' : 'Photo';
     const theme = series.get((work.image ?? work.video).split('_')[0].toLowerCase());
-    const terms = searchWords([name, work.title, work.description, work.scene, type, theme].join(' '));
+    const terms = searchWords([name, work.title, work.description, work.scene, type, theme, workFormat(work)].join(' '));
     const monochrome = work.description.toLowerCase().includes('en noir et blanc');
     return { work, name, type, theme, terms, monochrome };
   });
@@ -89,6 +97,7 @@ export function setupWorkSearch(photographers, media, directory) {
   let restored = false;
   const template = document.getElementById('search-hit');
   const search = createWorkSearch(photographers, media);
+  const formats = document.getElementById('search-formats');
   const examples = dialog.querySelector('.search-examples');
   const suggestions = document.getElementById('search-suggestions');
 
@@ -103,6 +112,17 @@ export function setupWorkSearch(photographers, media, directory) {
   // covers only when the visitor first opens the empty search.
   function showSubjects() {
     if (examples.childElementCount) return;
+    for (const format of ['Vertical', 'Horizontal', 'Carré']) {
+      const total = search(format).length;
+      if (!total) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'filter-pill';
+      button.dataset.shape = format;
+      button.textContent = format + ' · ' + total;
+      button.addEventListener('click', () => applyQuery(format));
+      formats.append(button);
+    }
     for (const [subject, cover] of [
       ['Mariage', 65235234], ['Lac', 95293534], ['En noir et blanc', 34513453],
       ['Vidéos', 394583434], ['Architecture', 777723343], ['Sport', 235343222],
@@ -169,7 +189,7 @@ export function setupWorkSearch(photographers, media, directory) {
       button.addEventListener('click', () => applyQuery(text));
       return button;
     }));
-    examples.hidden = total > 0;
+    formats.hidden = examples.hidden = total > 0;
     if (!total) showSubjects();
     count.textContent = restored ? 'Résultats précédents · ' + total
       : !input.value.trim() ? media.length + ' œuvres à explorer'
@@ -185,7 +205,7 @@ export function setupWorkSearch(photographers, media, directory) {
       const image = row.querySelector('img');
       loadThumbnail(image, mediaSources(work));
       row.querySelector('strong').textContent = work.title;
-      row.querySelector('small').textContent = [name, type, theme, workPrice(work)].filter(Boolean).join(' · ');
+      row.querySelector('small').textContent = [name, type, theme, workFormat(work), workPrice(work)].filter(Boolean).join(' · ');
       row.querySelector('span span').textContent = work.scene || work.description;
       return row;
     }));

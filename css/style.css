@@ -316,6 +316,33 @@ img, svg, video { display: block; max-width: 100%; }
 }
 #search-suggestions:not(:empty) { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 #search-suggestions button { min-height: 44px; max-width: 100%; overflow-wrap: anywhere; color: var(--ink); }
+#search-formats:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#search-formats button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: auto;
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#search-formats button::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+}
+#search-formats [data-shape="Vertical"]::before { height: 20px; }
+#search-formats [data-shape="Horizontal"]::before { width: 20px; }
 .search-examples:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(110px, 30%)), 1fr));
@@ -421,14 +448,17 @@ img, svg, video { display: block; max-width: 100%; }
 #search-hits strong { font: 600 1.24rem/1.2 var(--font-display); }
 #search-hits small { display: block; color: var(--accent-hover); margin: 3px 0; font-size: 13px; }
 #search-hits a:is(:hover, :focus-visible) strong { text-decoration: underline; }
-#search-hits img { width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; border-radius: 6px; }
+#search-hits img { width: 100%; aspect-ratio: 1; height: auto; object-fit: contain; }
+
+@container (width < 15rem) {
+  #search-hits a:has(img) { grid-template-columns: 1fr; }
+  #search-hits img { width: 76px; }
+}
 
 /* Native select values cannot wrap. Keep the picker over a wrapping
    copy of its label when large text leaves too little room. */
 @container (width < 17rem) {
   #search-title { font-size: 1.12rem; }
-  #search-hits a:has(img) { grid-template-columns: 1fr; }
-  #search-hits img { width: 76px; }
   #search-hits strong { font-size: 1rem; }
   .artist-filter { position: relative; width: 100%; }
   #search-artist { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
