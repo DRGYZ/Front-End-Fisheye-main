@@ -301,7 +301,9 @@ img, svg, video { display: block; max-width: 100%; }
 }
 
 #work-search {
+  container-type: inline-size;
   width: min(660px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
   margin-top: min(6dvh, 48px);
   max-height: 88dvh;
   border: 0;
@@ -381,6 +383,9 @@ img, svg, video { display: block; max-width: 100%; }
   font: inherit;
 }
 .search-refine { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+#search-price { min-height: 44px; }
+.artist-filter { max-width: 100%; }
+.artist-filter:has(select[hidden]), .artist-filter span { display: none; }
 #search-artist {
   max-width: 100%;
   min-width: 0;
@@ -417,6 +422,31 @@ img, svg, video { display: block; max-width: 100%; }
 #search-hits small { display: block; color: var(--accent-hover); margin: 3px 0; font-size: 13px; }
 #search-hits a:is(:hover, :focus-visible) strong { text-decoration: underline; }
 #search-hits img { width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; border-radius: 6px; }
+
+/* Native select values cannot wrap. Keep the picker over a wrapping
+   copy of its label when large text leaves too little room. */
+@container (width < 17rem) {
+  #search-title { font-size: 1.12rem; }
+  #search-hits a:has(img) { grid-template-columns: 1fr; }
+  #search-hits img { width: 76px; }
+  #search-hits strong { font-size: 1rem; }
+  .artist-filter { position: relative; width: 100%; }
+  #search-artist { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .artist-filter:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .artist-filter span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 8px;
+    background: var(--surface);
+    border: 1px solid var(--ink-muted);
+    border-radius: 8px;
+    font-size: max(16px, .8rem);
+  }
+  .artist-filter span::after { content: "⌄"; }
+}
 
 @media (max-height: 520px) {
   #work-search { margin-top: 2dvh; max-height: 96dvh; padding: 10px 14px; }

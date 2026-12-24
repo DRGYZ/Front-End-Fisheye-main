@@ -1,6 +1,6 @@
 import { loadThumbnail } from './dom.js';
 import { updateVisit } from './history.js';
-import { mediaSources, portfolioPath } from '../catalogue.js';
+import { mediaSources, portfolioPath, workPrice } from '../catalogue.js';
 import { closeOnBackdrop } from './dialog.js';
 
 function words(text) {
@@ -83,6 +83,8 @@ export function setupWorkSearch(photographers, media, directory) {
   const count = document.getElementById('search-count');
   const hits = document.getElementById('search-hits');
   const artist = document.getElementById('search-artist');
+  const price = document.getElementById('search-price');
+  let byPrice = false;
   let results = [];
   let restored = false;
   const template = document.getElementById('search-hit');
@@ -142,11 +144,21 @@ export function setupWorkSearch(photographers, media, directory) {
   }
 
   artist.addEventListener('change', showResults);
+  price.addEventListener('click', () => {
+    byPrice = !byPrice;
+    showResults();
+  });
 
   function showResults() {
+    artist.nextElementSibling.textContent = artist.selectedOptions[0].textContent;
     const matches = artist.value
       ? results.filter(entry => String(entry.work.photographerId) === artist.value)
-      : results;
+      : results.slice();
+    // Stable ties retain catalogue order. Don't mutate the original list
+    // when the visitor switches back or narrows the search to one artist.
+    price.hidden = !matches.some(entry => entry.work.price !== matches[0].work.price);
+    price.setAttribute('aria-pressed', String(byPrice));
+    if (byPrice) matches.sort((a, b) => a.work.price - b.work.price);
     const total = matches.length;
     const choices = !total && !restored ? relatedQueries(input.value, search) : [];
     suggestions.replaceChildren(...choices.map(({ text, count }) => {
@@ -173,7 +185,7 @@ export function setupWorkSearch(photographers, media, directory) {
       const image = row.querySelector('img');
       loadThumbnail(image, mediaSources(work));
       row.querySelector('strong').textContent = work.title;
-      row.querySelector('small').textContent = [name, type, theme].filter(Boolean).join(' · ');
+      row.querySelector('small').textContent = [name, type, theme, workPrice(work)].filter(Boolean).join(' · ');
       row.querySelector('span span').textContent = work.scene || work.description;
       return row;
     }));
@@ -185,7 +197,7 @@ export function setupWorkSearch(photographers, media, directory) {
     const link = event.target.closest('a');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const ids = results.map(entry => workKey(entry.work));
-    updateVisit(location.href, { ...history.state, searchResults: { ids, active: link.dataset.work, artist: artist.value } });
+    updateVisit(location.href, { ...history.state, searchResults: { ids, active: link.dataset.work, artist: artist.value, byPrice } });
   });
 
   closeOnBackdrop(dialog);
@@ -231,6 +243,7 @@ export function setupWorkSearch(photographers, media, directory) {
   const saved = history.state?.searchResults;
   if (Array.isArray(saved?.ids) && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
     input.value = '';
+    byPrice = saved.byPrice === true;
     render(new Set(saved.ids), saved.artist);
     const selected = Array.from(hits.querySelectorAll('a')).find(link => link.dataset.work === saved.active);
     if (selected) {

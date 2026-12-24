@@ -33,6 +33,7 @@ const sortBy = {
   popularity: (a, b) => likeCount(b) - likeCount(a),
   date: (a, b) => b.date.localeCompare(a.date),
   title: (a, b) => collator.compare(a.title, b.title),
+  price: (a, b) => a.price - b.price,
 };
 
 function renderArtistSwitcher(photographers, activeId, category, byRate) {
@@ -260,7 +261,9 @@ async function init() {
     const target = items.find(item => String(item.id) === requested);
     let activeType = ['image', 'video'].includes(type) && items.some(item => item[type]) &&
       (!target || target[type]) ? type : 'all';
+    if (items.some(item => item.price !== items[0].price)) sort.add(new Option('Prix croissant', 'price'));
     sort.value = Object.hasOwn(sortBy, saved?.sort) ? saved.sort : 'popularity';
+    if (!sort.value) sort.value = 'popularity';
 
     function rememberView() {
       const view = { type: activeType, sort: sort.value, density: gallery.dataset.density };

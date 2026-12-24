@@ -123,9 +123,13 @@ export function videoInfo(media) {
   return media.seconds + ' s · ' + megabytes.format(media.bytes / 1e6) + ' Mo';
 }
 
+export function workPrice(work) {
+  return euro.format(work.price);
+}
+
 export function workDetails(work) {
   const format = work.date.length === 7 ? month : day;
-  return format.format(new Date(work.date)) + ' · ' + euro.format(work.price);
+  return format.format(new Date(work.date)) + ' · ' + workPrice(work);
 }
 
 export function dailyRate(price) {
