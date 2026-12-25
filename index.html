@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Parcourez les portfolios des photographes FishEye, leurs planches-contacts et leurs tarifs." />
     <title>FishEye | Studio &amp; Épreuves</title>
-    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg" />
     <link rel="stylesheet" href="css/style.css" />
     <script type="module" src="scripts/pages/index.js"></script>
   </head>
@@ -82,11 +83,23 @@
       <dialog id="work-search" aria-labelledby="search-title">
         <header>
           <h2 id="search-title">Les œuvres</h2>
+          <button type="button" class="filter-pill" id="search-reset" hidden
+            aria-label="Sujets et formats · Réinitialiser la recherche">Sujets</button>
           <form method="dialog"><button class="filter-pill">Fermer</button></form>
         </header>
         <label for="work-query">Sujet, titre ou photographe · tous portfolios</label>
         <input id="work-query" type="search" autocomplete="off" maxlength="100" autofocus>
-        <p id="search-count" role="status"></p>
+        <div class="search-refine">
+          <p id="search-count" role="status"></p>
+          <button type="button" class="filter-pill" id="search-price" aria-pressed="false"
+            aria-label="Prix croissant des œuvres" hidden>Prix ↑</button>
+          <div class="artist-filter">
+            <select id="search-artist" aria-label="Filtrer les résultats par photographe" autocomplete="off" hidden></select>
+            <span aria-hidden="true"></span>
+          </div>
+        </div>
+        <div id="search-suggestions" role="group" aria-label="Recherches proches"></div>
+        <div id="search-formats" role="group" aria-label="Explorer par format"></div>
         <div class="search-examples" role="group" aria-label="Explorer par sujet"></div>
         <ul id="search-hits"></ul>
         <template id="search-hit">

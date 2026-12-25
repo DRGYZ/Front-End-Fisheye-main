@@ -1,4 +1,4 @@
-import { hasContent, mediaSources } from '../catalogue.js';
+import { hasContent, mediaSources, selectionPrice, workPrice } from '../catalogue.js';
 import { loadThumbnail, textElement } from './dom.js';
 import { projectBrief } from './projectBrief.js';
 import { closeOnBackdrop } from './dialog.js';
@@ -8,6 +8,7 @@ const title = document.getElementById('contact-title');
 const form = document.getElementById('contact-form');
 const review = document.getElementById('contact-review');
 const preview = document.getElementById('contact-preview');
+const exportHint = document.getElementById('contact-export');
 const controls = Array.from(form.querySelectorAll('[required]'));
 const notes = document.getElementById('work-notes');
 const fields = document.getElementById('work-fields');
@@ -38,8 +39,10 @@ function noteField(work) {
   loadThumbnail(image, mediaSources(work));
   const name = textElement('span', '', work.title);
   name.lang = 'en';
+  name.append(textElement('small', '', workPrice(work)));
   const input = document.createElement('textarea');
   input.rows = 2;
+  input.dir = 'auto';
   input.autocomplete = 'off';
   input.name = 'note-' + work.id;
   input.setAttribute('aria-label', 'Note sur ' + work.title);
@@ -77,6 +80,9 @@ function showReferences() {
   all.checked = works.length === total;
   all.indeterminate = works.length > 0 && works.length < total;
   document.getElementById('included-count').textContent = '· ' + works.length + ' / ' + total;
+  const price = document.getElementById('included-price');
+  price.hidden = !works.length;
+  price.textContent = works.length ? 'Prix des œuvres jointes · ' + selectionPrice(works) : '';
   references.hidden = !total;
   if (!works.length) references.textContent = 'Demande sans référence.';
   else if (total > 2) {
@@ -110,6 +116,7 @@ function clearDraft() {
   attempted = false;
   validate();
   preview.textContent = '';
+  exportHint.textContent = '';
   selectedWorks = [];
   showReferences();
   review.hidden = true;
@@ -167,7 +174,11 @@ form.addEventListener('submit', (event) => {
   attempted = true;
   const invalid = validate();
   if (invalid) {
-    invalid.focus();
+    // A visible input can still have its label or error outside the dialog.
+    invalid.focus({ preventScroll: true });
+    const field = invalid.closest('.contact-field');
+    const target = field.offsetHeight <= dialog.clientHeight ? field : invalid;
+    target.scrollIntoView({ block: 'center', behavior: 'instant' });
     return;
   }
   preview.textContent = projectBrief(currentRecipient, Object.fromEntries(new FormData(form)), includedWorks(), location.href);
@@ -179,14 +190,36 @@ form.addEventListener('submit', (event) => {
 document.getElementById('edit-contact').addEventListener('click', () => {
   review.hidden = true;
   form.hidden = false;
+  exportHint.textContent = '';
+  preview.textContent = '';
   form.elements.message.focus();
 });
 
+// The draft includes private details. Selecting it leaves the decision
+// to copy with the visitor, including when a browser blocks a download.
+function selectBrief(message) {
+  exportHint.textContent = message;
+  preview.focus({ preventScroll: true });
+  window.getSelection().selectAllChildren(preview);
+  exportHint.scrollIntoView({ block: 'start' });
+}
+
+document.getElementById('select-contact').addEventListener('click', () => {
+  selectBrief('Texte sélectionné. Utilisez la commande Copier de votre appareil.');
+});
+
 document.getElementById('save-contact').addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([preview.textContent], { type: 'text/plain;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'projet-fisheye.txt';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  exportHint.textContent = '';
+  let url;
+  try {
+    url = URL.createObjectURL(new Blob([preview.textContent], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'projet-fisheye.txt';
+    link.click();
+  } catch {
+    selectBrief('Téléchargement indisponible. Copiez le texte sélectionné.');
+  } finally {
+    if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 });

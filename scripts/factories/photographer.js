@@ -3,7 +3,9 @@ import { whenNearby } from '../utils/nearby.js';
 import { enableSwipe } from '../utils/swipe.js';
 import {
   dailyRate,
+  directoryFrames,
   mediaSources,
+  thumbnailSize,
   photographerSpecialty,
   portraitSources,
 } from '../catalogue.js';
@@ -25,30 +27,24 @@ function loadFrame(img, frame, lead = false) {
   };
   if (lead) {
     img.src = preview;
+  } else if (navigator.connection?.saveData) {
+    // A dense display would otherwise request the 760px candidate even
+    // for a small side slot. Promotion to the main frame loads it on demand.
+    img.removeAttribute('srcset');
+    img.src = thumbnail;
   } else {
     img.sizes = 'auto, (max-width: 760px) 38vw, 212px';
-    img.srcset = thumbnail + ' 192w, ' + preview + ' 760w';
+    img.srcset = thumbnail + ' ' + thumbnailSize(frame)[0] + 'w, ' + preview + ' ' + (frame.previewSize?.[0] ?? 760) + 'w';
     img.src = thumbnail;
   }
 }
 
-export function photographerFactory(person, mediaItems = [], initialPreview = null) {
-  const { id, name, city, country, tagline, price, cover } = person;
+export function photographerFactory(person, mediaItems = [], initialPreview = null, category = 'all') {
+  const { id, name, city, country, tagline, price } = person;
   const specialty = photographerSpecialty(id);
   const portfolioHref = 'photographer.html?id=' + id;
 
-  // Put the artist's cover photograph first in the 3-frame contact-sheet triptych
-  const sorted = [...mediaItems];
-  const coverIndex = sorted.findIndex((item) => (item.image ?? item.video) === cover);
-  if (coverIndex > 0) {
-    const [coverItem] = sorted.splice(coverIndex, 1);
-    sorted.unshift(coverItem);
-  }
-  // A directory search can open a work outside the original triptych.
-  // Keep the cover and surface that work on the return journey.
-  const previewFrames = sorted.slice(0, 3);
-  const returned = sorted.find(item => String(item.id) === initialPreview);
-  if (returned && !previewFrames.includes(returned)) previewFrames[2] = returned;
+  const previewFrames = directoryFrames(person, mediaItems, category, initialPreview);
   const totalLikes = mediaItems.reduce((sum, item) => sum + item.likes, 0);
 
   function getCardDOM() {

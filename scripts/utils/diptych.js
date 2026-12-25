@@ -1,5 +1,7 @@
 import { mediaSources, workDetails } from '../catalogue.js';
-import { previewFallback } from './dom.js';
+import { setupShareLink, previewFallback } from './dom.js';
+import { diptychLink } from './projectBrief.js';
+import { updateVisit } from './history.js';
 import { closeOnBackdrop } from './dialog.js';
 
 // Use the same uncropped previews as the printed board, including stills
@@ -22,10 +24,16 @@ function display(figure, work) {
 
 export function setupDiptych(trigger, selection) {
   const dialog = document.getElementById('diptych');
+  dialog.querySelector('#diptych-print').addEventListener('click', () => window.print());
   const figures = [...dialog.querySelectorAll('figure')];
   const choices = figures.map(figure => figure.querySelector('select'));
   let items = [];
   let positions = [];
+  const field = dialog.querySelector('#diptych-link');
+  const setPairLink = setupShareLink(field);
+  function sharePair() {
+    setPairLink(diptychLink(positions.map(index => items[index]), location.href));
+  }
 
   function choose(side, next) {
     const other = 1 - side;
@@ -37,6 +45,7 @@ export function setupDiptych(trigger, selection) {
     }
     positions[side] = next;
     display(figures[side], items[next]);
+    sharePair();
   }
 
   choices.forEach((select, side) => {
@@ -45,6 +54,7 @@ export function setupDiptych(trigger, selection) {
 
   trigger.addEventListener('click', () => {
     items = selection();
+    dialog.querySelector('.diptych-credit').textContent = document.querySelector('.profile-title').textContent;
     positions = [0, 1];
     choices.forEach((select, side) => {
       select.replaceChildren(...items.map((item, index) =>
@@ -52,6 +62,7 @@ export function setupDiptych(trigger, selection) {
       select.selectedIndex = side;
       display(figures[side], items[side]);
     });
+    sharePair();
     trigger.focus({ preventScroll: true });
     dialog.showModal();
     dialog.scrollTop = 0;
@@ -60,6 +71,13 @@ export function setupDiptych(trigger, selection) {
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     items = [];
+    field.closest('details').open = false;
+    setPairLink('');
+    const url = new URL(location.href);
+    if (url.searchParams.get('vue') === 'diptyque') {
+      url.searchParams.delete('vue');
+      updateVisit(url);
+    }
     for (const figure of figures) figure.querySelector('.diptych-frame').replaceChildren();
   });
 }

@@ -5,12 +5,14 @@ import { textElement } from './dom.js';
 const liked = new WeakSet();
 const controls = new Map();
 let portfolio;
+let onVote;
 
 export function likeCount(media) {
   return media.likes + Number(liked.has(media));
 }
 
-export function setPortfolio(items) {
+export function setPortfolio(items, handleVote) {
+  onVote = handleVote;
   portfolio = items;
   updateTotal();
 }
@@ -42,6 +44,7 @@ export function bindLike(button, media) {
         if (work === current) sync(control, work);
       }
       updateTotal();
+      onVote(current, button);
     });
   }
   controls.set(button, media);

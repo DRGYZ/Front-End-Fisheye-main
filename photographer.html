@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Découvrez le portfolio de ce photographe sur FishEye." />
     <title>FishEye | Portfolio</title>
-    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg" />
     <link rel="stylesheet" href="css/style.css" />
     <script type="module" src="scripts/pages/photographer.js"></script>
   </head>
@@ -107,22 +108,28 @@
           <button type="button" class="filter-pill" id="proof-review" aria-haspopup="dialog">Revoir la sélection</button>
           <button type="button" class="filter-pill" id="proof-pair" hidden aria-haspopup="dialog">Comparer deux œuvres</button>
           <button type="button" class="primary-button" id="proof-contact">Préparer ma demande</button>
+          <button type="button" class="filter-pill" id="proof-return" hidden></button>
           <div id="proof-strip"></div>
           <details id="proof-order" hidden>
-            <summary>Modifier l’ordre</summary>
+            <summary>Organiser la planche</summary>
             <p>La planche, le lien et la demande suivent cet ordre.</p>
             <ol></ol>
             <p role="status"></p>
+            <button type="button" class="filter-pill" id="proof-clear">Vider la planche</button>
           </details>
           <button type="button" class="filter-pill" id="proof-print">Imprimer la planche</button>
           <details class="proof-share">
             <summary>Partager la sélection</summary>
-            <label>Lien à copier · œuvres uniquement
+            <label for="proof-link">Lien à copier · œuvres uniquement</label>
+            <div class="copy-row">
               <input id="proof-link" type="text" readonly />
-            </label>
+              <button type="button" class="filter-pill">Copier le lien</button>
+            </div>
+            <span role="status"></span>
           </details>
         </section>
 
+        <button type="button" class="filter-pill" id="proof-undo" hidden></button>
         <div class="media-grid" id="media-gallery" data-density="3"></div>
 
         <aside class="portfolio-totals" id="portfolio-totals" aria-live="polite">
@@ -140,6 +147,7 @@
     <dialog id="diptych" aria-labelledby="diptych-title">
       <div class="diptych-head">
         <h2 id="diptych-title">Diptyque</h2>
+        <span class="diptych-credit"></span>
         <form method="dialog"><button class="filter-pill" autofocus>Fermer ×</button></form>
       </div>
       <div class="diptych-grid">
@@ -154,6 +162,16 @@
           <figcaption aria-live="polite"></figcaption>
         </figure>
       </div>
+      <details class="proof-share">
+        <summary>Partager ce diptyque</summary>
+        <label for="diptych-link">Lien à copier · uniquement les deux œuvres affichées, dans cet ordre</label>
+        <div class="copy-row">
+          <input id="diptych-link" type="text" readonly />
+          <button type="button" class="filter-pill">Copier le lien</button>
+        </div>
+        <span role="status"></span>
+      </details>
+      <button id="diptych-print" type="button" class="filter-pill">Imprimer ce diptyque</button>
     </dialog>
 
     <dialog id="contact-modal" class="contact-dialog" aria-labelledby="contact-title" aria-describedby="contact-hint">
@@ -169,12 +187,12 @@
           <div class="name-fields">
             <div class="contact-field">
               <label for="first-name">Prénom</label>
-              <input type="text" id="first-name" aria-describedby="first-name-error" name="firstName" autocomplete="given-name" required />
+              <input type="text" id="first-name" dir="auto" aria-describedby="first-name-error" name="firstName" autocomplete="given-name" required />
               <span class="contact-error" id="first-name-error" hidden></span>
             </div>
             <div class="contact-field">
               <label for="last-name">Nom</label>
-              <input type="text" id="last-name" aria-describedby="last-name-error" name="lastName" autocomplete="family-name" required />
+              <input type="text" id="last-name" dir="auto" aria-describedby="last-name-error" name="lastName" autocomplete="family-name" required />
               <span class="contact-error" id="last-name-error" hidden></span>
             </div>
           </div>
@@ -185,7 +203,7 @@
           </div>
           <div class="contact-field">
             <label for="message">Votre message</label>
-            <textarea id="message" aria-describedby="message-error" name="message" rows="4" required></textarea>
+            <textarea id="message" dir="auto" aria-describedby="message-error" name="message" rows="4" required></textarea>
             <span class="contact-error" id="message-error" hidden></span>
           </div>
           <details id="work-notes" hidden>
@@ -195,6 +213,7 @@
               <input type="checkbox" autocomplete="off" checked>
               <span>Tout joindre <span id="included-count"></span></span>
             </label>
+            <p id="included-price" role="status"></p>
             <div id="work-fields"></div>
           </details>
           <div class="form-actions">
@@ -203,10 +222,12 @@
         </form>
         <section id="contact-review" hidden>
           <h3 tabindex="-1">Aperçu de la demande</h3>
-          <p id="contact-preview"></p>
+          <p id="contact-export" class="form-hint" role="status"></p>
+          <p id="contact-preview" tabindex="-1" aria-describedby="contact-export"></p>
           <div class="review-actions">
             <button type="button" class="primary-button" id="edit-contact">Modifier</button>
             <button type="button" class="filter-pill" id="save-contact">Télécharger le texte</button>
+            <button type="button" class="filter-pill" id="select-contact">Sélectionner le texte</button>
           </div>
           <p class="form-hint">Le fichier contient vos coordonnées et votre message. Fermer cette fenêtre efface le brouillon.</p>
         </section>
@@ -227,11 +248,15 @@
         <p class="lightbox-title" aria-live="polite" aria-atomic="true">
           <span id="lightbox-title" lang="en"></span>
           <span id="lightbox-details"></span>
+          <button type="button" id="load-original" hidden>Voir l’original</button>
         </p>
         <button type="button" id="like-work"></button>
         <button class="icon-button" id="lightbox-next" type="button" aria-label="Média suivant">→</button>
       </div>
-      <div class="lightbox-strip" id="lightbox-strip" role="group" aria-label="Choisir un média"></div>
+      <div class="lightbox-tools">
+        <button id="photo-zoom" type="button" aria-pressed="false" aria-label="Zoom 2×" aria-controls="lightbox-media" hidden>2×</button>
+        <div class="lightbox-strip" id="lightbox-strip" role="group" aria-label="Choisir un média"></div>
+      </div>
     </dialog>
   </body>
 </html>

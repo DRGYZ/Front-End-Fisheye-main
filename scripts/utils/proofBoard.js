@@ -1,6 +1,6 @@
 import { updateVisit } from './history.js';
-import { mediaSources, workDetails } from '../catalogue.js';
-import { previewFallback, textElement } from './dom.js';
+import { mediaSources, selectionPrice, workDetails } from '../catalogue.js';
+import { setupShareLink, previewFallback, textElement } from './dom.js';
 import { restoreReferences, selectionLink } from './projectBrief.js';
 import { openLightbox } from './lightbox.js';
 import { setupDiptych } from './diptych.js';
@@ -10,22 +10,63 @@ const mediaFilters = document.getElementById('media-filters');
 const gallery = document.getElementById('media-gallery');
 let references = new Set();
 
+// Keep one undo snapshot in memory. Selecting a removed work again in
+// the viewer also restores its place in the printed contact sheet.
+const undo = document.getElementById('proof-undo');
+let removal;
+function clearRemoval() {
+  removal = undefined;
+  undo.hidden = true;
+  undo.textContent = '';
+}
+
 function toggleReference(item) {
-  if (references.has(item)) references.delete(item);
-  else references.add(item);
+  if (references.has(item)) {
+    removal = { item, previous: new Set(references) };
+    references.delete(item);
+    undo.textContent = 'Annuler le retrait de «\u00a0' + item.title + '\u00a0»';
+    undo.hidden = false;
+  } else {
+    if (removal?.item === item) references = removal.previous;
+    else references.add(item);
+    clearRemoval();
+  }
   saveBoard();
   return references.has(item);
 }
 
+undo.addEventListener('click', () => {
+  if (!removal) return;
+  const { item, previous } = removal;
+  references = previous;
+  clearRemoval();
+  saveBoard();
+  if (item) document.querySelector('#proof-strip [data-id="' + item.id + '"]').focus();
+  else focusBoard();
+});
+
+document.getElementById('proof-clear').addEventListener('click', () => {
+  removal = { previous: references };
+  undo.textContent = 'Restaurer la planche · ' + references.size + ' références';
+  undo.hidden = false;
+  references = new Set();
+  saveBoard();
+  undo.focus();
+});
+
 const panel = document.querySelector('.proofs');
+const returnToWork = document.getElementById('proof-return');
+let origin;
+returnToWork.addEventListener('click', () => {
+  if (!origin?.isConnected) return;
+  returnToWork.hidden = true;
+  origin.focus({ preventScroll: true });
+  origin.scrollIntoView({ block: 'center', behavior: 'instant' });
+  origin = null;
+});
+
 const boardLink = document.getElementById('proof-link');
-function selectBoardLink() {
-  requestAnimationFrame(() => {
-    if (document.activeElement === boardLink) boardLink.select();
-  });
-}
-boardLink.addEventListener('focus', selectBoardLink);
-boardLink.addEventListener('click', selectBoardLink);
+const setBoardLink = setupShareLink(boardLink);
 
 document.getElementById('proof-print').addEventListener('click', () => window.print());
 const review = document.getElementById('proof-review');
@@ -51,7 +92,13 @@ export function contactArtist(person, trigger) {
 const order = document.getElementById('proof-order');
 const orderStatus = order.querySelector('[role="status"]');
 
+// Holding Enter must not undo the move when focus changes at either end.
+order.addEventListener('keydown', event => {
+  if (event.repeat && event.key === 'Enter' && event.target.closest('.order-actions')) event.preventDefault();
+});
+
 function reorder(index, shift) {
+  clearRemoval();
   const items = [...references];
   const [moved] = items.splice(index, 1);
   const position = index + shift;
@@ -65,8 +112,8 @@ function reorder(index, shift) {
   saveBoard();
   orderStatus.textContent = moved.title + ' · position ' + (position + 1) + ' sur ' + items.length;
   const row = order.querySelector('ol').children[position];
-  const target = row.querySelector(shift < 0 ? 'button:first-of-type' : 'button:last-of-type');
-  (target.disabled ? row.querySelector('button:enabled') : target).focus();
+  const target = row.querySelector(shift < 0 ? '.move-up' : '.move-down');
+  (target.disabled ? row.querySelector('.move-up:enabled, .move-down:enabled') : target).focus();
 }
 
 function syncOrder() {
@@ -78,15 +125,29 @@ function syncOrder() {
     const row = document.createElement('li');
     const title = textElement('span', '', item.title);
     title.lang = 'en';
-    row.append(title);
-    for (const shift of [-1, 1]) {
-      const button = textElement('button', 'filter-pill', shift < 0 ? '↑' : '↓');
+    const line = document.createElement('div');
+    const thumbnail = document.createElement('img');
+    thumbnail.alt = '';
+    thumbnail.loading = 'lazy';
+    const sources = mediaSources(item);
+    previewFallback(thumbnail, sources.thumbnail, () => thumbnail.remove());
+    thumbnail.src = sources.preview;
+    line.append(thumbnail, title);
+    row.append(line);
+    const actions = document.createElement('div');
+    actions.className = 'order-actions';
+    line.append(actions);
+    function move(shift, label, name, className) {
+      const button = textElement('button', 'filter-pill ' + className, label);
       button.type = 'button';
-      button.setAttribute('aria-label', (shift < 0 ? 'Monter ' : 'Descendre ') + item.title);
+      button.setAttribute('aria-label', name + ' ' + item.title);
       button.disabled = index + shift < 0 || index + shift >= references.size;
       button.addEventListener('click', () => reorder(index, shift));
-      row.append(button);
+      actions.append(button);
     }
+    if (index >= 2) move(-index, 'En tête', 'En tête de planche ·', 'move-first');
+    move(-1, '↑', 'Monter', 'move-up');
+    move(1, '↓', 'Descendre', 'move-down');
     return row;
   });
   order.querySelector('ol').replaceChildren(...rows);
@@ -103,10 +164,10 @@ function saveBoard() {
 function syncProofs() {
   syncOrder();
   panel.hidden = !references.size;
-  boardLink.value = selectionLink([...references], location.href);
+  setBoardLink(selectionLink([...references], location.href));
   if (!references.size) boardLink.closest('details').open = false;
   document.getElementById('proof-count').textContent =
-    references.size + (references.size === 1 ? ' référence' : ' références');
+    references.size + (references.size === 1 ? ' référence' : ' références') + ' · ' + selectionPrice(references);
   const strip = document.getElementById('proof-strip');
   // The set keeps insertion order. Retain the other thumbnails on removal.
   document.getElementById('proof-notice').hidden = true;
@@ -115,14 +176,13 @@ function syncProofs() {
   for (const button of strip.querySelectorAll('button')) {
     if (!toAdd.delete(button.dataset.id)) button.remove();
   }
-  for (const item of references) {
+  for (const [index, item] of [...references].entries()) {
     if (!toAdd.has(String(item.id))) continue;
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.dataset.id = item.id;
     remove.setAttribute('aria-label', 'Retirer ' + item.title);
     const thumbnail = document.createElement('img');
-    // The contact sheet uses the full composition, unlike the cropped strip.
     const sources = mediaSources(item);
     previewFallback(thumbnail, sources.thumbnail, () => thumbnail.remove());
     thumbnail.src = sources.preview;
@@ -134,15 +194,19 @@ function syncProofs() {
     remove.addEventListener('click', () => {
       const next = remove.nextElementSibling || remove.previousElementSibling;
       toggleReference(item);
-      (next || mediaFilters.querySelector('[aria-pressed="true"]')).focus();
+      (next || undo).focus();
     });
-    strip.append(remove);
+    strip.insertBefore(remove, strip.children[index] ?? null);
   }
 
   syncProofButtons();
 }
 
 export function syncProofButtons() {
+  if (!references.size || !origin?.isConnected) {
+    origin = null;
+    returnToWork.hidden = true;
+  }
   const selectedIds = new Set(Array.from(references, item => String(item.id)));
   for (const button of gallery.querySelectorAll('.proof-toggle')) {
     const selected = selectedIds.has(button.dataset.id);
@@ -162,17 +226,19 @@ export function restoreBoard(value, items, focusReview) {
     notice.hidden = false;
     review.setAttribute('aria-describedby', 'proof-count proof-artist ' + notice.id);
   }
-  if (focusReview) {
-    review.focus({ preventScroll: true });
-    panel.scrollIntoView({ block: 'start', behavior: 'instant' });
-    if (review.getBoundingClientRect().bottom > window.innerHeight) {
-      review.scrollIntoView({ block: 'center', behavior: 'instant' });
-    }
-  }
+  if (focusReview) focusBoard();
   return true;
 }
 
-export function createProofButton(media, titleId) {
+function focusBoard() {
+  review.focus({ preventScroll: true });
+  panel.scrollIntoView({ block: 'start', behavior: 'instant' });
+  if (review.getBoundingClientRect().bottom > window.innerHeight) {
+    review.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+}
+
+export function createProofActions(media, titleId) {
   const choose = document.createElement('button');
   choose.type = 'button';
   choose.className = 'proof-toggle';
@@ -187,5 +253,17 @@ export function createProofButton(media, titleId) {
     const shift = choose.getBoundingClientRect().top - top;
     if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
   });
-  return choose;
+  const jump = textElement('button', 'proof-jump', 'Ma planche ↑');
+  jump.type = 'button';
+  jump.setAttribute('aria-describedby', 'proof-count');
+  jump.addEventListener('click', () => {
+    origin = choose;
+    returnToWork.textContent = 'Retour à « ' + media.title + ' » ↓';
+    returnToWork.hidden = false;
+    focusBoard();
+  });
+  const actions = document.createElement('div');
+  actions.className = 'proof-actions';
+  actions.append(choose, jump);
+  return actions;
 }

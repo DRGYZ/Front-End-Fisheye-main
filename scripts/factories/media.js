@@ -49,12 +49,11 @@ export function mediaFactory(media, aboveFold = false) {
     return button;
   }
 
-  function getLightboxDOM() {
+  function getLightboxDOM({ previewOnly = false } = {}) {
     if (media.video) {
       const video = document.createElement('video');
       video.preload = 'none';
       video.src = sources.full;
-      video.poster = sources.preview;
       video.controls = true;
       video.playsInline = true;
       video.setAttribute('aria-label', media.title);
@@ -63,7 +62,7 @@ export function mediaFactory(media, aboveFold = false) {
     }
 
     const photo = document.createElement('img');
-    photo.src = sources.full;
+    photo.src = previewOnly ? sources.preview : sources.full;
     photo.alt = media.description;
     photo.decoding = 'async';
     return photo;

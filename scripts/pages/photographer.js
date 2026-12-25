@@ -13,7 +13,7 @@ import { catalogueWithRetry } from '../utils/catalogueRetry.js';
 import { mediaFactory } from '../factories/media.js';
 import { portraitFallback, textElement } from '../utils/dom.js';
 import {
-  createProofButton, contactArtist, restoreBoard, showWork, syncProofButtons,
+  createProofActions, contactArtist, restoreBoard, showWork, syncProofButtons,
 } from '../utils/proofBoard.js';
 
 const switcher = document.getElementById('artist-switcher');
@@ -33,6 +33,7 @@ const sortBy = {
   popularity: (a, b) => likeCount(b) - likeCount(a),
   date: (a, b) => b.date.localeCompare(a.date),
   title: (a, b) => collator.compare(a.title, b.title),
+  price: (a, b) => a.price - b.price,
 };
 
 function renderArtistSwitcher(photographers, activeId, category, byRate) {
@@ -176,7 +177,7 @@ function renderGallery(visibleItems, animateFlip = false) {
 
     caption.append(titleBtn, bindLike(document.createElement('button'), media));
     title.id = 'work-title-' + media.id;
-    const choose = createProofButton(media, title.id);
+    const choose = createProofActions(media, title.id);
     card.append(preview, caption, choose);
     if (media.video && media.scene) {
       const scene = document.createElement('details');
@@ -240,7 +241,22 @@ async function init() {
     const items = media.filter((item) => item.photographerId === id);
     renderArtistSwitcher(photographers, person.id, category, byRate);
     renderProfile(person, items);
-    setPortfolio(items);
+    setPortfolio(items, (work, button) => {
+      if (sort.value !== 'popularity' || !currentGallery.includes(work)) return;
+      // Start from catalogue order so undoing a vote restores tied works.
+      // The open viewer keeps its own sequence until the visitor closes it.
+      const ranked = rankedItems();
+      const position = ranked.indexOf(work);
+      if (position === currentGallery.indexOf(work)) return;
+      const direct = gallery.contains(button);
+      const focused = document.activeElement === button;
+      const top = direct && button.getBoundingClientRect().top;
+      const next = cardCache.get(ranked[position + 1]);
+      gallery.insertBefore(cardCache.get(work), next ?? null);
+      currentGallery = ranked;
+      if (focused && direct) button.focus({ preventScroll: true });
+      if (direct) window.scrollBy({ top: button.getBoundingClientRect().top - top, behavior: 'instant' });
+    });
     status.hidden = true;
     portfolio.hidden = false;
 
@@ -260,7 +276,9 @@ async function init() {
     const target = items.find(item => String(item.id) === requested);
     let activeType = ['image', 'video'].includes(type) && items.some(item => item[type]) &&
       (!target || target[type]) ? type : 'all';
+    if (items.some(item => item.price !== items[0].price)) sort.add(new Option('Prix croissant', 'price'));
     sort.value = Object.hasOwn(sortBy, saved?.sort) ? saved.sort : 'popularity';
+    if (!sort.value) sort.value = 'popularity';
 
     function rememberView() {
       const view = { type: activeType, sort: sort.value, density: gallery.dataset.density };
@@ -295,13 +313,17 @@ async function init() {
       );
     }
 
-    function applySort(animateFlip = false) {
+    function rankedItems() {
       const visible = items.filter((item) => {
         if (activeType === 'image') return Boolean(item.image);
         if (activeType === 'video') return Boolean(item.video);
         return true;
       });
-      visible.sort(sortBy[sort.value] ?? sortBy.popularity);
+      return visible.sort(sortBy[sort.value] ?? sortBy.popularity);
+    }
+
+    function applySort(animateFlip = false) {
+      const visible = rankedItems();
       renderGallery(visible, animateFlip);
       return visible;
     }
@@ -335,7 +357,14 @@ async function init() {
       // focus to the board as we would for a freshly opened shared link.
       restoreBoard(edited.join(','), items, false);
     } else if (params.has('references')) {
-      const restored = restoreBoard(params.getAll('references').join(','), items, !target);
+      const boards = params.getAll('references');
+      const restored = restoreBoard(boards.join(','), items, !target);
+      const views = params.getAll('vue');
+      if (restored && !works.length && views.length === 1 && views[0] === 'diptyque' &&
+        boards.length === 1 && boards[0].split(',').length === 2) {
+        const pair = document.getElementById('proof-pair');
+        if (!pair.hidden) pair.click();
+      }
       if (!restored && requested === null) {
         status.textContent = 'Sélection introuvable. Voici le portfolio complet.';
         status.hidden = false;

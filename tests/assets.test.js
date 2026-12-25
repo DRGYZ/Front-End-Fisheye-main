@@ -1,10 +1,10 @@
-import { createWorkSearch } from '../scripts/utils/workSearch.js';
+import { createWorkSearch, relatedQueries } from '../scripts/utils/workSearch.js';
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { portfolioPath, mediaSources, portraitSources, validateCatalogue, videoInfo, workDetails } from '../scripts/catalogue.js';
+import { directoryFrames, photographerTags, portfolioPath, mediaSources, portraitSources, validateCatalogue, videoInfo, selectionPrice, workDetails } from '../scripts/catalogue.js';
 
 const root = new URL('../', import.meta.url);
 const catalogue = JSON.parse(await readFile(new URL('data/photographers.json', root), 'utf8'));
@@ -55,7 +55,7 @@ test('catalogue records have unambiguous references and usable sorting data', ()
   assert.equal(validateCatalogue(catalogue), catalogue);
   const photo = catalogue.media[0];
   const check = changes => validateCatalogue({ ...catalogue, media: [{ ...photo, ...changes }] });
-  for (const changes of [{ likes: '2' }, { photographerId: 0 }, { date: null },
+  for (const changes of [{ previewSize: [128, 0] }, { previewSize: 'square' }, { likes: '2' }, { photographerId: 0 }, { date: null },
     { title: '' }, { title: '\u3164' }, { description: '\u200b' }, { description: ' ' }, { video: 'duplicate.mp4' }, { image: undefined }]) {
     assert.throws(() => check(changes), /Œuvre/);
   }
@@ -152,6 +152,22 @@ test('the monochrome collection excludes colour films of black and white animals
   assert.equal(search('chiot noir et blanc')[0].work.title, 'Cute puppy on sunset');
 });
 
+test('photographic shorthand combines with subjects and stays intact in suggestions', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  const hits = query => search(query).map(entry => entry.work.id);
+  for (const alias of ['N&B', 'n / b', 'monochromes', 'en monochrome']) {
+    assert.deepEqual(hits(alias), hits('en noir et blanc'));
+    assert.equal(hits('portraits ' + alias).length, 5);
+    assert.deepEqual(hits('chiot ' + alias), []);
+  }
+  assert.deepEqual(relatedQueries('lac N&B', search), [
+    { text: 'lac', count: 2 }, { text: 'N&B', count: 7 },
+  ]);
+  assert.deepEqual(hits('photos en format carré'), hits('photos carrées'));
+  assert.deepEqual(hits('vidéos en horizontal'), hits('vidéos horizontales'));
+  assert.deepEqual(hits('format vertical'), hits('vertical'));
+});
+
 test('all six films describe the action independently of their posters', () => {
   const films = catalogue.media.filter(work => work.video);
   assert.equal(films.length, 6);
@@ -170,4 +186,71 @@ test('portfolio links keep rate order and only compatible directory categories',
   assert.equal(portfolioPath(195, directory, 95293534),
     'photographer.html?id=195&oeuvre=95293534&tarif=croissant');
   assert.equal(portfolioPath(195, { category: 'all' }), 'photographer.html?id=195');
+});
+
+test('nearby queries preserve French wording and count only actual alternatives', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  assert.deepEqual(relatedQueries('Les vidéos du lac', search), [
+    { text: 'lac', count: 2 }, { text: 'vidéos', count: 6 },
+  ]);
+  assert.deepEqual(relatedQueries('lac en noir et blanc', search), [
+    { text: 'lac', count: 2 }, { text: 'en noir et blanc', count: 7 },
+  ]);
+  assert.deepEqual(relatedQueries('lac xyzzy qqqq', search), []);
+  assert.deepEqual(relatedQueries('la photo', search), []);
+});
+
+test('format queries match the whole frame and preserve portrait as a subject', () => {
+  const search = createWorkSearch(catalogue.photographers, catalogue.media);
+  for (const [format, adjective, total] of [
+    ['horizontal', 'horizontales', 27], ['vertical', 'verticales', 31], ['carré', 'carrées', 1],
+  ]) {
+    const hits = search(format);
+    assert.equal(hits.length, total);
+    assert.deepEqual(search('photos ' + adjective), hits.filter(entry => entry.work.image));
+    assert(hits.every(({ work: { previewSize: [w, h] } }) =>
+      (w > h ? 'horizontal' : w === h ? 'carré' : 'vertical') === format));
+  }
+  assert.equal(search('vidéos horizontales').length, 6);
+  assert.equal(search('vidéos verticales').length, 0);
+  assert.equal(search('mariage horizontal').length, 1);
+  assert.notDeepEqual(search('portrait'), search('vertical'));
+});
+
+test('all twelve specialty cards feature works from the corresponding series', () => {
+  const subjects = {
+    'portrait-mode': /^(portrait|fashion)_/i,
+    'voyage-arch': /^(travel|architecture)_/i,
+    'sport-evenement': /^(sport|event)_/i,
+  };
+  let count = 0;
+  for (const artist of catalogue.photographers) {
+    const works = catalogue.media.filter(item => item.photographerId === artist.id);
+    for (const category of photographerTags(artist.id)) {
+      const expected = works.filter(item => subjects[category].test(item.image ?? item.video));
+      const frames = directoryFrames(artist, works, category);
+      assert.equal(frames.length, Math.min(3, expected.length));
+      assert.ok(frames.every(work => expected.includes(work)));
+      assert.equal(new Set(frames).size, frames.length);
+      count++;
+    }
+  }
+  assert.equal(count, 12);
+});
+
+test('returning from global search can show an explicit work outside the selected series', () => {
+  const person = catalogue.photographers.find(item => item.id === 243);
+  const items = catalogue.media.filter(item => item.photographerId === person.id);
+  const ids = preview => directoryFrames(person, items, 'voyage-arch', preview).map(item => item.id);
+  assert.deepEqual(ids('2525345343'), [623534343, 625025343, 2525345343]);
+  assert.deepEqual(ids('342550'), [623534343, 625025343]);
+  assert.deepEqual(ids(), [623534343, 625025343]);
+});
+
+test('board price sums only selected works and keeps cents', () => {
+  const board = new Set(catalogue.media.filter(work => work.photographerId === 243));
+  assert.match(selectionPrice(board), /^480\s€$/);
+  board.delete([...board].find(item => item.price === 60));
+  assert.match(selectionPrice(board), /^420\s€$/);
+  assert.match(selectionPrice([{ price: 4.25 }, { price: 1.21 }]), /^5,46\s€$/);
 });

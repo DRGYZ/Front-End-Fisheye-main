@@ -56,11 +56,11 @@ export function validateCatalogue(catalogue) {
   if (!Array.isArray(catalogue?.photographers) || !Array.isArray(catalogue.media)) {
     throw new Error('Catalogue invalide');
   }
-  const id = value => Number.isSafeInteger(value) && value > 0;
+  const positiveInteger = value => Number.isSafeInteger(value) && value > 0;
   const price = value => Number.isFinite(value) && value >= 0;
   const artists = new Set();
   for (const person of catalogue.photographers) {
-    if (!id(person?.id) || artists.has(person.id) || !price(person.price) ||
+    if (!positiveInteger(person?.id) || artists.has(person.id) || !price(person.price) ||
         ![person.name, person.city, person.country, person.tagline, person.portrait].every(hasContent)) {
       throw new Error('Photographe invalide');
     }
@@ -69,9 +69,11 @@ export function validateCatalogue(catalogue) {
 
   const references = new Set();
   for (const work of catalogue.media) {
-    if (!id(work?.id) || !artists.has(work.photographerId) || !hasContent(work.title) || !hasContent(work.description) ||
+    if (!positiveInteger(work?.id) || !artists.has(work.photographerId) || !hasContent(work.title) || !hasContent(work.description) ||
         !hasContent(work.image ?? work.video) || (work.image != null && work.video != null) ||
         !price(work.price) || !Number.isSafeInteger(work.likes) || work.likes < 0 ||
+        (work.previewSize != null && (!Array.isArray(work.previewSize) ||
+          work.previewSize.length !== 2 || !work.previewSize.every(positiveInteger))) ||
         !validDate(work.date)) {
       throw new Error('Œuvre invalide');
     }
@@ -90,6 +92,45 @@ export function portraitSources({ portrait }) {
   };
 }
 
+// Both the asset build and responsive srcset use the same dimensions.
+export function thumbnailSize({ previewSize }) {
+  if (!previewSize) return [192, 128];
+  const scale = 192 / Math.max(...previewSize);
+  return previewSize.map(value => Math.max(1, Math.round(scale * value)));
+}
+
+export function workFormat({ previewSize }) {
+  if (!previewSize) return '';
+  const [width, height] = previewSize;
+  return width === height ? 'carré' : width > height ? 'horizontal' : 'vertical';
+}
+
+// The supplied filenames identify the series even when the English title
+// does not mention it (e.g. Jump! belongs to Sport).
+export function workSeries(work) {
+  return (work.image ?? work.video).split('_')[0].toLowerCase();
+}
+
+const categorySeries = new Map([
+  ['portrait-mode', ['portrait', 'fashion']],
+  ['voyage-arch', ['travel', 'architecture']],
+  ['sport-evenement', ['sport', 'event']],
+]);
+
+export function directoryFrames(person, works, category, preview) {
+  const relevant = categorySeries.get(category);
+  const matches = relevant ? works.filter(item => relevant.includes(workSeries(item))) : works;
+  const pool = matches.length ? matches : works;
+  const cover = pool.find(item => (item.image ?? item.video) === person.cover);
+  const frames = (cover ? [cover, ...pool.filter(item => item !== cover)] : pool).slice(0, 3);
+
+  // A return from work search can refer to a different series. Show that
+  // explicit choice alongside the first two relevant works.
+  const returned = works.find(item => String(item.id) === preview);
+  if (returned && !frames.includes(returned)) frames.splice(2, 1, returned);
+  return frames;
+}
+
 export function mediaSources({ photographerId, image, video }) {
   const filename = image ?? video;
   return {
@@ -106,7 +147,8 @@ function webpName(filename) {
 const euro = new Intl.NumberFormat('fr-FR', {
   style: 'currency',
   currency: 'EUR',
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
 });
 
 // The catalogue has both day- and month-precision dates. Format in UTC so
@@ -123,9 +165,20 @@ export function videoInfo(media) {
   return media.seconds + ' s · ' + megabytes.format(media.bytes / 1e6) + ' Mo';
 }
 
+export function workPrice(work) {
+  return euro.format(work.price);
+}
+
+// The photographer's day rate is independent of the works on a board.
+export function selectionPrice(works) {
+  let cents = 0;
+  for (const work of works) cents += Math.round(work.price * 100);
+  return euro.format(cents / 100);
+}
+
 export function workDetails(work) {
   const format = work.date.length === 7 ? month : day;
-  return format.format(new Date(work.date)) + ' · ' + euro.format(work.price);
+  return format.format(new Date(work.date)) + ' · ' + workPrice(work);
 }
 
 export function dailyRate(price) {
