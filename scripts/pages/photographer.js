@@ -241,7 +241,22 @@ async function init() {
     const items = media.filter((item) => item.photographerId === id);
     renderArtistSwitcher(photographers, person.id, category, byRate);
     renderProfile(person, items);
-    setPortfolio(items);
+    setPortfolio(items, (work, button) => {
+      if (sort.value !== 'popularity' || !currentGallery.includes(work)) return;
+      // Start from catalogue order so undoing a vote restores tied works.
+      // The open viewer keeps its own sequence until the visitor closes it.
+      const ranked = rankedItems();
+      const position = ranked.indexOf(work);
+      if (position === currentGallery.indexOf(work)) return;
+      const direct = gallery.contains(button);
+      const focused = document.activeElement === button;
+      const top = direct && button.getBoundingClientRect().top;
+      const next = cardCache.get(ranked[position + 1]);
+      gallery.insertBefore(cardCache.get(work), next ?? null);
+      currentGallery = ranked;
+      if (focused && direct) button.focus({ preventScroll: true });
+      if (direct) window.scrollBy({ top: button.getBoundingClientRect().top - top, behavior: 'instant' });
+    });
     status.hidden = true;
     portfolio.hidden = false;
 
@@ -298,13 +313,17 @@ async function init() {
       );
     }
 
-    function applySort(animateFlip = false) {
+    function rankedItems() {
       const visible = items.filter((item) => {
         if (activeType === 'image') return Boolean(item.image);
         if (activeType === 'video') return Boolean(item.video);
         return true;
       });
-      visible.sort(sortBy[sort.value] ?? sortBy.popularity);
+      return visible.sort(sortBy[sort.value] ?? sortBy.popularity);
+    }
+
+    function applySort(animateFlip = false) {
+      const visible = rankedItems();
       renderGallery(visible, animateFlip);
       return visible;
     }

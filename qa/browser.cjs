@@ -38,6 +38,7 @@ async function audit(page, state) {
 
 async function check(page, width) {
   await checkDirectory(page, width)
+  await checkTiedLikes(page)
   await checkPortfolio(page, width)
   const work = await checkWorkReview(page)
   const selection = await checkProofBoard(page, width, work)
@@ -163,6 +164,43 @@ async function checkDirectory(page, width) {
   await page.locator('.back-link').click()
   await page.locator('#artiste-195 .folio-name a:focus').waitFor()
   assert.equal(await page.locator('[data-category="voyage-arch"]').getAttribute('aria-pressed'), 'true')
+}
+
+async function checkTiedLikes(page) {
+  await page.goto(origin + '/photographer.html?id=925')
+  const cards = page.locator('.media-card')
+  const ids = () => cards.evaluateAll(list => list.map(el => el.dataset.mediaId))
+  await cards.first().waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  const original = await ids()
+  const card = page.locator('[data-media-id="' + original[4] + '"]')
+  const like = card.locator('.like-button')
+  const ranked = [original[0], original[4], ...original.slice(1, 4), ...original.slice(5)]
+  await like.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const top = (await like.boundingBox()).y
+  await like.press('Enter')
+  assert.deepEqual(await ids(), ranked)
+  assert(await like.evaluate(el => el === document.activeElement))
+  assert(Math.abs((await like.boundingBox()).y - top) < 2)
+  await like.press('Enter')
+  assert.deepEqual(await ids(), original)
+
+  const title = card.locator('.media-title-btn')
+  await title.press('Enter')
+  const position = page.locator('#lightbox-position')
+  const initial = await position.innerText()
+  await page.locator('#like-work').press('Enter')
+  assert.deepEqual(await ids(), ranked)
+  assert.equal(await position.innerText(), initial)
+  await page.keyboard.press('Escape')
+  await card.locator('.media-title-btn:focus').waitFor()
+  await title.press('Enter')
+  assert.match(await position.innerText(), /^2 /)
+  await page.keyboard.press('Escape')
+  await page.locator('#sort-select').selectOption('date')
+  const byDate = await ids()
+  await like.press('Enter')
+  assert.deepEqual(await ids(), byDate)
 }
 
 async function checkPortfolio(page, width) {

@@ -40,7 +40,7 @@ Sur un téléphone en paysage, quand la largeur le permet, les commandes passent
 
 - Faites glisser la photo pour passer à la suivante. Au clavier, utilisez les flèches, Début ou Fin. Quand la bande de vignettes est visible, Tab y entre une seule fois et les flèches changent de vignette.
 - Cliquez sur un détail pour l’agrandir à 2× ou utilisez le bouton de zoom pour viser le centre. Faites glisser la photo ou utilisez les flèches pour explorer les détails. Échap rétablit le cadrage initial.
-- Vous pouvez aimer une œuvre depuis la carte ou la visionneuse. Les deux boutons et le total du portfolio restent synchronisés, même pendant la revue de la planche. Le tri conserve vos mentions J’aime. Le rechargement les efface.
+- Vous pouvez aimer une œuvre depuis la carte ou la visionneuse. Les deux boutons et le total du portfolio restent synchronisés, même pendant la revue de la planche. Le tri par popularité actualise la grille après chaque vote. La visionneuse garde son ordre jusqu’à la fermeture pour éviter de sauter une photo. Le rechargement les efface.
 
 ### Aperçus et économie de données
 
