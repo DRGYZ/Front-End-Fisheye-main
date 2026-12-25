@@ -92,6 +92,11 @@ export function contactArtist(person, trigger) {
 const order = document.getElementById('proof-order');
 const orderStatus = order.querySelector('[role="status"]');
 
+// Holding Enter must not undo the move when focus changes at either end.
+order.addEventListener('keydown', event => {
+  if (event.repeat && event.key === 'Enter' && event.target.closest('.order-actions')) event.preventDefault();
+});
+
 function reorder(index, shift) {
   clearRemoval();
   const items = [...references];
@@ -107,8 +112,8 @@ function reorder(index, shift) {
   saveBoard();
   orderStatus.textContent = moved.title + ' · position ' + (position + 1) + ' sur ' + items.length;
   const row = order.querySelector('ol').children[position];
-  const target = row.querySelector(shift < 0 ? 'button:first-of-type' : 'button:last-of-type');
-  (target.disabled ? row.querySelector('button:enabled') : target).focus();
+  const target = row.querySelector(shift < 0 ? '.move-up' : '.move-down');
+  (target.disabled ? row.querySelector('.move-up:enabled, .move-down:enabled') : target).focus();
 }
 
 function syncOrder() {
@@ -120,15 +125,29 @@ function syncOrder() {
     const row = document.createElement('li');
     const title = textElement('span', '', item.title);
     title.lang = 'en';
-    row.append(title);
-    for (const shift of [-1, 1]) {
-      const button = textElement('button', 'filter-pill', shift < 0 ? '↑' : '↓');
+    const line = document.createElement('div');
+    const thumbnail = document.createElement('img');
+    thumbnail.alt = '';
+    thumbnail.loading = 'lazy';
+    const sources = mediaSources(item);
+    previewFallback(thumbnail, sources.thumbnail, () => thumbnail.remove());
+    thumbnail.src = sources.preview;
+    line.append(thumbnail, title);
+    row.append(line);
+    const actions = document.createElement('div');
+    actions.className = 'order-actions';
+    line.append(actions);
+    function move(shift, label, name, className) {
+      const button = textElement('button', 'filter-pill ' + className, label);
       button.type = 'button';
-      button.setAttribute('aria-label', (shift < 0 ? 'Monter ' : 'Descendre ') + item.title);
+      button.setAttribute('aria-label', name + ' ' + item.title);
       button.disabled = index + shift < 0 || index + shift >= references.size;
       button.addEventListener('click', () => reorder(index, shift));
-      row.append(button);
+      actions.append(button);
     }
+    if (index >= 2) move(-index, 'En tête', 'En tête de planche ·', 'move-first');
+    move(-1, '↑', 'Monter', 'move-up');
+    move(1, '↓', 'Descendre', 'move-down');
     return row;
   });
   order.querySelector('ol').replaceChildren(...rows);

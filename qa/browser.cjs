@@ -259,6 +259,22 @@ async function checkWorkReview(page) {
   await page.locator('.proof-toggle').nth(1).click()
   await page.locator('#sort-select').selectOption('date')
   await page.locator('#proof-order summary').click()
+  const strip = page.locator('#proof-strip button')
+  const secondId = await strip.last().getAttribute('data-id')
+  await page.locator('.proof-toggle[aria-pressed=false]').first().click()
+  const before = await strip.evaluateAll(items => items.map(item => item.dataset.id))
+  const last = before.pop()
+  const photo = await strip.last().locator('img').elementHandle()
+  await page.locator('#proof-order li:last-child .move-first').focus()
+  await page.keyboard.down('Enter')
+  await page.keyboard.down('Enter')
+  await page.keyboard.up('Enter')
+  await page.locator('#proof-order li:first-child .move-down:focus').waitFor()
+  assert(await photo.evaluate(el => el === document.querySelector('#proof-strip img')))
+  assert.equal(new URL(await page.locator('#proof-link').inputValue()).searchParams.get('references'),
+    [last, ...before].join(','))
+  assert.equal(await page.locator('#proof-order li:first-child img').getAttribute('src'),
+    await strip.first().locator('img').getAttribute('src'))
   await audit(page, 'Sélection')
   if (page.viewportSize().width === 320) {
     const largeOrder = await page.addStyleTag({ content: '#proof-order {font-size:2rem;letter-spacing:.12em}' })
@@ -266,7 +282,8 @@ async function checkWorkReview(page) {
       row.querySelector('span').getBoundingClientRect().bottom <= row.querySelector('button').getBoundingClientRect().top)))
     await largeOrder.evaluate(style => style.remove())
   }
-  const secondId = await page.locator('#proof-strip button').last().getAttribute('data-id')
+  await page.locator('#proof-order li:nth-child(2) .move-down').press('Enter')
+  await page.locator('#proof-order li:last-child .move-up:focus').waitFor()
   await page.locator('#proof-clear').click()
   await page.locator('#project-' + workId).click()
   assert(await page.locator('#proof-undo').isHidden())

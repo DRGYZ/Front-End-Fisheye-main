@@ -26,7 +26,7 @@ Dans **Chercher une œuvre**, choisissez la vignette **Lac** ou saisissez « lac
 
 Ouvrez le portfolio de Mimi Keel, filtrez les photos et ouvrez « Lonesome ». Ajoutez cette photo au projet, puis utilisez les flèches pour choisir deux autres références.
 
-Réorganisez la sélection pour préparer une planche imprimable. Les annotations restent dans la demande à télécharger. Aucune demande n’est envoyée par le site.
+Dans « Organiser la planche », utilisez les flèches pour déplacer une œuvre ou « En tête » pour la placer directement en première position. Les annotations restent dans la demande à télécharger. Aucune demande n’est envoyée par le site.
 
 [Voir une page portfolio](docs/screenshots/photographe.jpg)
 
